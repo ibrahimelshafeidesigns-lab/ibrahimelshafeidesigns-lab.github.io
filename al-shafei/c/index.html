@@ -235,6 +235,7 @@ function step() {
   if (!C.design) return "visit";
   if (!accepted("design")) return "design";
   if (C.quote && !accepted("terms")) return "price";
+  if (C.payments && C.payments[0] && !C.payments[0].paid) return "deposit";   // the shop marks paid only when the money is in
   return "thanks";
 }
 
@@ -266,7 +267,7 @@ function roughDetails(r) {
 const span = t => String(t || "").replace(/^\s*(\d+)\s*[–-]\s*(\d+)/, "من $1 لحد $2");
 
 function home() {
-  const s = C.stage || 0, now = step();
+  const now = step(), s = Math.max(C.stage || 0, { deposit: 4, thanks: 5 }[now] || 0);   // the dots never lag behind the step
   // Greeting only on the first page he sees; after that just the project name.
   const first = now === "missing" || now === "rough";
   let h = (first ? `<h1>أهلاً ${C.name}</h1>` : "") + `<p class="sub${first ? "" : " kicker"}">${C.project || ""}</p>
@@ -330,14 +331,28 @@ function home() {
       ${(said("terms_objection") || localStorage.getItem("obj:" + id)) ? `<p class="t sent">ملاحظتك عندنا، هنرد عليك.</p>` : ""}
       <a class="btn yes" href="#terms">أوافق على السعر</a></div>`;
 
+  // Stage 4, the deposit: the amount, how to pay (C.pay_how lines the shop fills), "I transferred" tap. A screenshot is not
+  // money: the step ends only when the shop sets payments[0].paid = true.
+  if (now === "deposit") {
+    const p0 = C.payments[0], sent = accepted("deposit_sent");
+    h += `<div class="card main"><h2>المقدم</h2>
+      <div class="big">${bigMoney(p0.amount)}</div>
+      <p class="t">${p0.pct || 60}% من الإجمالي، وبعده نبدأ التصنيع على طول.</p>
+      ${(C.pay_how || []).length ? `<div class="items">${C.pay_how.map(w => `<div class="item"><b>${w.name}</b><span>${w.detail || ""}</span></div>`).join("")}</div>`
+        : `<p class="hint">بيانات التحويل هتوصلك على واتساب.</p>`}
+      ${sent ? `<p class="t sent">✓ وصلنا كلامك، هنأكدلك أول ما المبلغ يوصل.</p>`
+        : `<button class="btn yes" id="paidDeposit" style="margin-top:34px">حوّلت المقدم</button>`}</div>`;
+  }
+
   if (now === "thanks") h += `<div class="card main thanks"><h2>شكرًا لثقتك</h2>
-      <p class="t">هنتواصل معاك في أقرب وقت لتحويل المقدم.</p></div>`;
+      <p class="t">المقدم وصل، وبدأنا التصنيع.</p></div>`;
 
   // Finished steps: one line each, no buttons.
   const done = [];
   if (accepted("visit") || C.design) { const b = JSON.parse(localStorage.getItem("visit:" + id) || "null") || C.visit; if (b && now !== "visit") done.push(["المعاينة", b.day]); }
   if (C.design && accepted("design")) done.push(["التصميم", C.design.link ? `<a href="${C.design.link}">افتحه</a>` : "✓"]);
   if (C.quote && accepted("terms")) done.push(["السعر النهائي", money(C.quote.total)], ["الشروط", `<a href="#terms">اقرأها</a>`]);
+  if (C.payments && C.payments[0] && C.payments[0].paid) done.push(["المقدم", money(C.payments[0].amount)]);
   if (done.length) h += `<div class="done-list">${done.map(d => `<div class="row"><span>✓ ${d[0]}</span><span>${d[1]}</span></div>`).join("")}</div>`;
 
   const last = q("#home").dataset.step;
@@ -353,6 +368,7 @@ function wire() {
   // Photo/height not available: price from what we have; Ibrahim gets the request, the rough quote comes on this link.
   if (q("#roughAnyway")) q("#roughAnyway").onclick = async () => { q("#roughAnyway").disabled = true; if (!(await record("rough_anyway", {}))) { q("#roughAnyway").disabled = false; return; } home(); };
   if (q("#okDesign")) q("#okDesign").onclick = async () => { q("#okDesign").disabled = true; await record("design", {}); home(); };
+  if (q("#paidDeposit")) q("#paidDeposit").onclick = async () => { q("#paidDeposit").disabled = true; if (!(await record("deposit_sent", {}))) { q("#paidDeposit").disabled = false; return; } home(); };
   // Design renders: swipe moves the dots; a tap shows the picture full screen, a tap closes it.
   const gal = q("#gal");
   if (gal) {
