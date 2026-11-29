@@ -123,6 +123,17 @@ body.terms #terms { display: block; }
 .foot { text-align: center; font: 300 9px/1 var(--latin); letter-spacing: .42em; color: var(--mute); margin-top: 80px; direction: ltr; text-transform: uppercase; }
 /* rough quote details */
 .pic { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; margin: 4px 0 30px; border-radius: 2px; }
+/* design renders: swipe, tap for full screen */
+.gal { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 4px 0 0; }
+.gal::-webkit-scrollbar { display: none; }
+.gal img { flex: 0 0 100%; width: 100%; aspect-ratio: 4/3; object-fit: cover; scroll-snap-align: center; border-radius: 2px; cursor: zoom-in; }
+.gdots { display: flex; justify-content: center; gap: 7px; margin: 14px 0 26px; }
+.gdots i { width: 5px; height: 5px; border-radius: 50%; background: var(--line); transition: background .3s; }
+.gdots i.on { background: var(--ink); }
+.gal + .t { margin-top: 26px; }
+#zoom { position: fixed; inset: 0; z-index: 50; background: rgba(20,19,18,.96); display: none; align-items: center; justify-content: center; cursor: zoom-out; }
+#zoom.on { display: flex; }
+#zoom img { max-width: 100%; max-height: 100%; object-fit: contain; }
 .items { margin: 34px 0 0; text-align: right; border-top: 1px solid var(--line); }
 .item { padding: 14px 0; border-bottom: 1px solid var(--line); }
 .item b { display: block; font-weight: 400; font-size: 15px; }
@@ -303,9 +314,12 @@ function home() {
       <p class="hint">بعتنالك التأكيد على واتساب، ولو احتجت أي حاجة إحنا معاك.</p></div>`;
   }
 
+  const ps = (C.design && C.design.pictures) || [];
   if (now === "design") h += `<div class="card main"><h2>التصميم</h2>
+      ${ps.length ? `<div class="gal" id="gal">${ps.map(p => `<img src="${pic(p)}" loading="lazy" alt="">`).join("")}</div>
+      ${ps.length > 1 ? `<div class="gdots">${ps.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : ""}` : ""}
       <p class="t">${C.design.text || ""}</p>
-      ${C.design.link ? `<a class="btn line" href="${C.design.link}" style="margin-top:34px">افتح التصميم</a>` : ""}
+      ${C.design.link && !ps.length ? `<a class="btn line" href="${C.design.link}" style="margin-top:34px">افتح التصميم</a>` : ""}
       <button class="btn yes" id="okDesign">أوافق على التصميم</button>
       <a class="btn line" href="https://wa.me/${SHOP_WA}">عندي تعديل</a></div>`;
 
@@ -339,6 +353,14 @@ function wire() {
   // Photo/height not available: price from what we have; Ibrahim gets the request, the rough quote comes on this link.
   if (q("#roughAnyway")) q("#roughAnyway").onclick = async () => { q("#roughAnyway").disabled = true; if (!(await record("rough_anyway", {}))) { q("#roughAnyway").disabled = false; return; } home(); };
   if (q("#okDesign")) q("#okDesign").onclick = async () => { q("#okDesign").disabled = true; await record("design", {}); home(); };
+  // Design renders: swipe moves the dots; a tap shows the picture full screen, a tap closes it.
+  const gal = q("#gal");
+  if (gal) {
+    const dots = document.querySelectorAll(".gdots i");
+    gal.onscroll = () => { const n = Math.round(Math.abs(gal.scrollLeft) / (gal.clientWidth + 10)); dots.forEach((d, i) => d.classList.toggle("on", i === n)); };
+    let z = q("#zoom"); if (!z) { z = document.createElement("div"); z.id = "zoom"; z.innerHTML = "<img alt=''>"; z.onclick = () => z.classList.remove("on"); document.body.appendChild(z); }
+    gal.querySelectorAll("img").forEach(im => im.onclick = () => { z.firstChild.src = im.src; z.classList.add("on"); });
+  }
   if (q("#okVisit")) {
     // Day first, then one of the hour ranges he set for that day.
     let pick = null, hour = null, where = "";
