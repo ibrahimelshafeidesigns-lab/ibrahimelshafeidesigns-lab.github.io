@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Al Shafei · Design &amp; Craft</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@300;400;500&family=IBM+Plex+Sans+Arabic:wght@300;400;500&family=Jost:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+:root { --paper:#f7f5f1; --ink:#1f1d1b; --mute:#9a938a; --line:#e4ded5; --copper:#a8714a; --ok:#6e7f5f;
+        --serif:"Cormorant Garamond", "Amiri", serif; --ar-serif:"Amiri", serif; --sans:"IBM Plex Sans Arabic", "Jost", "Segoe UI", sans-serif; --latin:"Jost", sans-serif; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); font-weight: 300; -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 520px; margin: 0 auto; padding: 34px 28px 70px; }
+
+/* wordmark */
+.brand { text-align: center; direction: ltr; }
+.brand b { display: block; font: 400 22px/1 var(--serif); letter-spacing: .38em; margin-right: -.38em; }
+.brand span { display: block; margin-top: 8px; font: 300 9px/1 var(--latin); letter-spacing: .42em; margin-right: -.42em; text-transform: uppercase; color: var(--copper); }
+
+/* greeting */
+h1 { font: 400 30px/1.35 var(--ar-serif); margin: 54px 0 2px; text-align: center; }
+.sub.kicker { margin-top: 44px; font-size: 14px; color: var(--ink); letter-spacing: .04em; }
+.sub { color: var(--mute); font-size: 13px; margin: 0; text-align: center; letter-spacing: .02em; }
+
+/* progress: hairline + step number */
+/* journey dots: done = ink, now = copper, ahead = hollow */
+.dots { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 30px 0 0; }
+.dots i { width: 6px; height: 6px; border-radius: 50%; border: 1px solid var(--line); box-sizing: border-box; }
+.dots i.done { background: var(--ink); border-color: var(--ink); }
+.dots i.now { width: 9px; height: 9px; background: var(--copper); border-color: var(--copper); box-shadow: 0 0 0 4px rgba(168,113,74,.14); }
+
+/* the one main block */
+.card { margin: 0; }
+.card.main { margin-top: 48px; text-align: center; }
+.card h2 { font: 400 13px/1 var(--latin); font-family: var(--sans); font-weight: 400; letter-spacing: .08em; color: var(--copper); margin: 0 0 18px; }
+.big { font: 300 52px/1.05 var(--serif); letter-spacing: .01em; margin: 6px 0 10px; direction: ltr; unicode-bidi: isolate; }
+.when { font: 400 22px/1.5 var(--ar-serif); margin: 6px 0 16px; color: var(--ink); }
+/* folded hands at the end of the line: grey, small, a little apart */
+.pray { display: inline-block; filter: grayscale(1) contrast(1.1); opacity: .5; font-size: .85em; margin-inline-start: 8px; vertical-align: 1px; }
+.when span { color: var(--copper); margin: 0 10px; }
+.big small { font: 300 13px var(--sans); letter-spacing: .1em; color: var(--mute); margin-left: 8px; }
+.big.small { font-size: 30px; font-family: var(--ar-serif); font-weight: 400; direction: rtl; }
+p.t { font-size: 15px; line-height: 1.9; margin: 6px auto; color: #5c5650; max-width: 34ch; }
+.row { display: flex; justify-content: space-between; font-size: 14px; padding: 14px 0; border-top: 1px solid var(--line); text-align: right; }
+.card.main .row:first-of-type, .card.main .big + .row { margin-top: 26px; }
+.row:last-of-type { border-bottom: 1px solid var(--line); }
+.row span:last-child { font-weight: 400; }
+
+/* buttons: one solid, the rest quiet text */
+.btn { display: block; width: 100%; text-align: center; padding: 17px; border-radius: 2px; font: 400 14px/1 var(--sans); letter-spacing: .04em; border: 0; cursor: pointer; text-decoration: none; margin-top: 14px; transition: opacity .2s; }
+.btn.yes, .btn.go { background: var(--ink); color: var(--paper); margin-top: 34px; }
+.btn.go + .btn.yes, a.btn.line + .btn.yes { margin-top: 10px; }
+.btn.line { background: none; color: var(--ink); border: 1px solid var(--line); }
+.btn[disabled] { opacity: .25; cursor: default; }
+.card.main > a.btn.line:last-child { border: 0; color: var(--mute); text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--line); padding: 12px; margin-top: 6px; }
+
+/* visit booking */
+.slots { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 30px 0 6px; }
+.slot { background: none; border: 1px solid var(--line); border-radius: 2px; padding: 16px 6px; font-family: var(--sans); color: var(--ink); cursor: pointer; display: flex; flex-direction: column; gap: 6px; transition: all .2s; }
+.slot b { font-size: 15px; font-weight: 400; } .slot span { font-size: 12px; color: var(--mute); }
+.slots.times { grid-template-columns: 1fr; gap: 8px; margin: 0 0 6px; }
+.btn.quiet { border: 0; color: var(--mute); text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--line); padding: 10px; margin-top: 4px; }
+#askTime .btn.go { margin-top: 14px; }
+.hint.sent { color: var(--ok); margin: 12px 0; }
+.slots.times:empty { display: none; }
+.slots.times .slot { padding: 14px 6px; animation: rise .5s cubic-bezier(.2,.7,.2,1) both; }
+.slot.on { border-color: var(--ink); background: var(--ink); color: var(--paper); } .slot.on span { color: #cfc8bf; }
+#addr, #askText, #obj select, #obj textarea { width: 100%; margin-top: 10px; padding: 14px 2px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; font: 300 15px/1.6 var(--sans); color: var(--ink); resize: none; outline: none; }
+#addr:focus, #askText:focus, #obj textarea:focus { border-color: var(--ink); }
+.mapbox { position: relative; height: 280px; margin-top: 26px; border: 1px solid var(--line); border-radius: 2px; overflow: hidden; }
+#map { position: absolute; inset: 0; background: #ece8e1; }
+.leaflet-container { font-family: var(--sans); }
+.leaflet-tile-pane { filter: grayscale(.75) sepia(.15) contrast(.92) brightness(1.04); }
+.pin { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -26px 0 0 -7px; border-radius: 50%; background: var(--ink); z-index: 500; pointer-events: none; box-shadow: 0 0 0 4px rgba(247,245,241,.9); }
+.pin::after { content: ""; position: absolute; left: 6px; top: 16px; width: 2px; height: 12px; background: var(--ink); }
+.pin.wait { opacity: .35; }
+#me { position: absolute; z-index: 600; bottom: 12px; left: 12px; width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--paper); box-shadow: 0 1px 6px rgba(0,0,0,.15); cursor: pointer; display: grid; place-items: center; }
+#me i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--copper); }
+.leaflet-control-attribution { font-size: 8px !important; background: rgba(247,245,241,.7) !important; }
+.hint { text-align: center; font-size: 12px; color: var(--mute); margin: 6px 0 0; }
+
+/* confirmed states */
+.card.thanks h2 { color: var(--ok); }
+.sent { color: var(--ok); text-align: center; }
+ul.miss { list-style: none; margin: 18px 0 0; padding: 0; }
+ul.miss li { font-size: 16px; padding: 14px 0; border-top: 1px solid var(--line); }
+ul.miss li:last-child { border-bottom: 1px solid var(--line); }
+
+/* finished steps */
+.done-list { margin-top: 64px; }
+.done-list .row { font-size: 13px; color: var(--mute); padding: 12px 0; }
+.done-list a { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line); }
+
+/* terms */
+#terms { display: none; }
+body.terms #home { display: none; }
+body.terms #terms { display: block; }
+#terms h1 { margin-top: 44px; }
+.back { background: none; border: 0; color: var(--mute); font: 300 13px var(--sans); padding: 0; cursor: pointer; margin-top: 30px; }
+.key { margin: 36px 0 10px; }
+.key div { display: flex; justify-content: space-between; font-size: 14px; padding: 12px 0; border-top: 1px solid var(--line); }
+.key div:last-child { border-bottom: 1px solid var(--line); }
+.key span:last-child { font-weight: 400; }
+#termsBody section { margin-top: 34px; }
+#termsBody h2 { font: 400 18px/1.4 var(--ar-serif); margin: 0 0 8px; display: flex; gap: 10px; align-items: baseline; }
+#termsBody h2 b { font: 300 15px var(--latin); color: var(--copper); font-weight: 300; }
+#termsBody ul { margin: 0; padding: 0 16px 0 0; }
+#termsBody li { font-size: 14.5px; line-height: 1.95; margin-bottom: 4px; color: #4a453f; }
+#termsBody li::marker { color: var(--line); }
+#termsBody .sub { font-weight: 500; color: var(--ink); font-size: 14.5px; margin: 6px 0 2px; text-align: right; }
+.agree { margin-top: 56px; padding-top: 30px; border-top: 1px solid var(--line); }
+.agree .btn.yes { margin-top: 18px; }
+#objBtn { border: 0; color: var(--mute); text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--line); }
+.lock { margin: 0; font: 300 12px var(--sans); letter-spacing: .04em; color: var(--mute); text-align: center; }
+.done { text-align: center; color: var(--ok); font-size: 14px; }
+
+.foot { text-align: center; font: 300 9px/1 var(--latin); letter-spacing: .42em; color: var(--mute); margin-top: 80px; direction: ltr; text-transform: uppercase; }
+/* rough quote details */
+.pic { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; margin: 4px 0 30px; border-radius: 2px; }
+.items { margin: 34px 0 0; text-align: right; border-top: 1px solid var(--line); }
+.item { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.item b { display: block; font-weight: 400; font-size: 15px; }
+.item span { display: block; font-size: 13px; color: var(--mute); margin-top: 4px; line-height: 1.7; }
+.label { text-align: right; font: 400 12px var(--sans); letter-spacing: .08em; color: var(--copper); margin: 36px 0 10px; }
+.label.total { text-align: center; margin-top: 48px; }
+.label + .row { margin-top: 0 !important; }
+.terms2 { margin-top: 26px; text-align: right; }
+.terms2 p { font-size: 13px; line-height: 1.8; color: var(--mute); margin: 0 0 6px; }
+.terms2 b { font-weight: 400; color: var(--ink); margin-left: 10px; }
+/* motion: soft rise on each new step, staggered lines, price counter (see countUp) */
+.num { font-variant-numeric: tabular-nums lining-nums; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.brand { animation: fade 1.2s ease both; }
+#home > h1, #home > .sub { animation: rise .9s cubic-bezier(.2,.7,.2,1) both; }
+#home > .sub { animation-delay: .08s; }
+@keyframes pop { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: none; } }
+.dots i { animation: pop .5s cubic-bezier(.3,1.4,.5,1) both; }
+.dots i:nth-child(2) { animation-delay: .05s; } .dots i:nth-child(3) { animation-delay: .1s; } .dots i:nth-child(4) { animation-delay: .15s; }
+.dots i:nth-child(5) { animation-delay: .2s; } .dots i:nth-child(6) { animation-delay: .25s; } .dots i:nth-child(7) { animation-delay: .3s; } .dots i:nth-child(8) { animation-delay: .35s; }
+.card.main > * { animation: rise .8s cubic-bezier(.2,.7,.2,1) both; }
+.card.main > *:nth-child(2) { animation-delay: .12s; } .card.main > *:nth-child(3) { animation-delay: .22s; } .card.main > *:nth-child(4) { animation-delay: .32s; }
+.card.main > *:nth-child(5) { animation-delay: .4s; } .card.main > *:nth-child(6) { animation-delay: .48s; } .card.main > *:nth-child(n+7) { animation-delay: .56s; }
+.done-list .row { animation: fade .8s ease .5s both; }
+.slot, .btn { transition: background .25s, color .25s, border-color .25s, opacity .25s, transform .15s; }
+.slot:active, .btn:active:not([disabled]) { transform: scale(.98); }
+body.terms #terms, body:not(.terms) #home { animation: fade .5s ease both; }
+#termsBody section { animation: rise .7s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes grow2 { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+#home.still * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+.err { color: var(--copper); text-align: center; margin-top: 60px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><b>AL SHAFEI</b><span>Design &amp; Craft</span></div>
+
+  <div id="home"></div>
+
+  <div id="terms">
+    <button class="back" id="back">→ رجوع</button>
+    <h1>الشروط والأحكام</h1>
+    <p class="sub">جزء من عرض السعر النهائي</p>
+    <div class="key" id="termsKey"></div>
+    <div id="termsBody"></div>
+    <div class="agree" id="agree"></div>
+  </div>
+
+  <div class="foot">Al Shafei · Design &amp; Craft</div>
+</div>
+
+<script>
+/* One page per client. Live: the shop app serves it at /c/<token>/ (WorkerApp.ClientLink.cs); laptop test: clients/<id>.json.
+   Accept: POSTs to the shop app when ACCEPT_URL is set; otherwise opens WhatsApp to Ibrahim with the accept message. */
+const SHOP_WA = "201017036259";
+const STAGES = ["الطلب", "المعاينة", "التصميم", "عرض السعر", "المقدم", "التصنيع", "التركيب", "التسليم"];
+const q = s => document.querySelector(s);
+const money = n => Number(n).toLocaleString("en-US") + " ج.م";
+const bigMoney = n => `<span class="num" data-n="${Number(n)}">${Number(n).toLocaleString("en-US")}</span><small>ج.م</small>`;
+// Price counts up from 0 (eased), once per new step.
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function countUp(root) {
+  root.querySelectorAll(".num[data-n]").forEach(el => {
+    const end = +el.dataset.n; if (calm || !end) return;
+    const dur = 1400, delay = 150; let t0;
+    el.textContent = "0";
+    const tick = now => {
+      const k = Math.min(1, Math.max(0, (now - t0 - delay) / dur)), e = 1 - Math.pow(1 - k, 4);
+      el.textContent = (k < 1 ? Math.round(end * e / 50) * 50 : end).toLocaleString("en-US");
+      if (k < 1) requestAnimationFrame(tick);
+    };
+    // Starts when the price comes into view (it sits at the end of the page).
+    const go = () => { if (el.getBoundingClientRect().top < innerHeight - 40) { removeEventListener("scroll", go); t0 = performance.now(); requestAnimationFrame(tick); } };
+    addEventListener("scroll", go, { passive: true }); go();
+  });
+}
+// Live on the shop app at /c/<token>/ (data, answers, terms from the app); on the laptop test ?c=<id> reads clients/<id>.json.
+// GitHub page (the link clients get): .../al-shafei/c/?t=<token>; data and answers go to the shop app.
+const T = new URLSearchParams(location.search).get("t") || "";
+const GH = /^[a-z0-9]{24,48}$/.test(T);
+const LIVE = GH || /^\/c\/[a-z0-9]{24,48}\/$/.test(location.pathname);
+const id = GH ? T : LIVE ? location.pathname.split("/")[2] : (new URLSearchParams(location.search).get("c") || "sample");
+const API = GH ? "https://edith.tail4ca497.ts.net/c/" + T + "/" : "";
+const pic = p => !p || /^(https?:|data:|\/)/.test(p) ? p : API + p;   // pictures live on the shop app
+let C = null;
+
+function stamp(d) { return d.toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" }) + " · " + d.toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" }); }
+function said(key) { return C.accepted && C.accepted[key]; }
+function accepted(key) { return (C.accepted && C.accepted[key]) || localStorage.getItem("acc:" + id + ":" + key); }
+
+// The page shows ONE thing: the step the client is on now. Finished steps shrink to one line each.
+function step() {
+  if (C.missing && C.missing.length) return "missing";
+  if (C.rough && !accepted("rough")) return "rough";
+  if (C.visit_slots && !accepted("visit") && !C.design) return "book";
+  if (!C.design) return "visit";
+  if (!accepted("design")) return "design";
+  if (C.quote && !accepted("terms")) return "price";
+  return "thanks";
+}
+
+// 60/20/20: deposit rounded down to a clean thousand, the rest split in clean 500s, total exact (his rule, same as Rough-Quote-Pdf.py).
+function split(total) {
+  const dep = Math.floor(total * 0.6 / 1000) * 1000, rest = total - dep, a = Math.floor(rest / 2 / 500) * 500;
+  return [dep, a, rest - a];
+}
+// Same lines as his rough-quote PDF (Ali Tarek, 05.11.2026): items, total, payment plan, the three notes, date.
+// An item with its own price (e.g. النقل) is added on top of the main amount.
+function roughTotal(r) { return r.amount + (r.items || []).reduce((t, i) => t + (+i.price || 0), 0); }
+function roughDetails(r) {
+  const items = (r.items || []).map(i => `<div class="row"><span>${i.name}</span><span>${i.price ? money(i.price) : (i.spec || "شامل")}</span></div>`).join("");
+  const [d, a, b] = split(roughTotal(r));
+  const excl = r.excludes || ["الرخام", "الأجهزة", "وتوصيل الليد بالكهربا"];
+  return `${items ? `<p class="label">البنود</p>${items}` : ""}
+    <p class="label">نظام الدفع</p>
+    <div class="row"><span>مقدم 60%</span><span>${money(d)}</span></div>
+    <div class="row"><span>قبل التركيب 20%</span><span>${money(a)}</span></div>
+    <div class="row"><span>عند الاستلام 20%</span><span>${money(b)}</span></div>
+    <div class="terms2">
+      <p>لا يشمل: ${excl.join("، ")}.</p>
+      <p>السعر النهائي بيتحدد بعد اعتماد التصميم النهائي.</p>
+      <p>التسعير ساري لمدة أسبوعين${r.date ? ` من ${r.date}` : ""}.</p>
+    </div>`;
+}
+
+// "12 – 2 الضهر" reads as "من 12 لحد 2 الضهر" (no backwards numbers in Arabic).
+const span = t => String(t || "").replace(/^\s*(\d+)\s*[–-]\s*(\d+)/, "من $1 لحد $2");
+
+function home() {
+  const s = C.stage || 0, now = step();
+  // Greeting only on the first page he sees; after that just the project name.
+  const first = now === "missing" || now === "rough";
+  let h = (first ? `<h1>أهلاً ${C.name}</h1>` : "") + `<p class="sub${first ? "" : " kicker"}">${C.project || ""}</p>
+    <div class="dots">${STAGES.map((_, i) => `<i class="${i < s ? "done" : i === s ? "now" : ""}"></i>`).join("")}</div>`;
+
+  if (now === "missing") h += `<div class="card main"><h2>طلبك وصلنا</h2>
+      <p class="t">ناقصنا عشان نسعّر:</p>
+      <ul class="miss">${C.missing.map(m => `<li>${m}</li>`).join("")}</ul>
+      ${accepted("rough_anyway")
+        ? `<p class="hint sent">✓ تمام، هنبعتلك سعر مبدئي هنا على نفس اللينك.</p>`
+        : `<a class="btn yes" href="https://wa.me/${SHOP_WA}">ابعتهم</a>
+      <button class="btn line quiet" id="roughAnyway">مش متاحين دلوقتي؟ ابعتولي سعر مبدئي</button>`}</div>`;
+
+  if (now === "rough") h += `<div class="card main"><h2>السعر المبدئي</h2>
+      ${C.rough.picture ? `<img class="pic" src="${pic(C.rough.picture)}" alt="">` : ""}
+      <p class="t">${C.rough.text || ""}</p>
+      ${roughDetails(C.rough)}
+      <p class="label total">الإجمالي</p>
+      <div class="big">${bigMoney(roughTotal(C.rough))}</div>
+      <button class="btn yes" id="okRough">موافق، احجز المعاينة</button></div>`;
+
+  if (now === "book") {
+    const v = C.visit_slots;
+    h += `<div class="card main"><h2>احجز المعاينة</h2>
+      <p class="t">500 ج.م، تُخصم من السعر.</p>
+      <div class="slots" id="days">${v.map((x, i) => { const t = x.times || [x.time]; return `<button class="slot" data-i="${i}"><b>${x.day}</b><span>${t.length === 2 ? "ميعادين" : t.length > 2 ? t.length + " مواعيد" : t[0]}</span></button>`; }).join("")}</div>
+      <div class="slots times" id="times"></div>
+      ${(said("visit_other") || localStorage.getItem("visitask:" + id))
+        ? `<p class="hint sent">✓ وصلنا، هنبعتلك مواعيد تانية هنا.</p>`
+        : `<button class="btn line quiet" id="noTime">مفيش ميعاد مناسب؟</button>
+      <div id="askTime" hidden>
+        <textarea id="askText" rows="2" placeholder="إمتى يناسبك؟ مثلاً: الجمعة بعد العصر"></textarea>
+        <button class="btn go" id="askSend" disabled>ابعت</button>
+      </div>`}
+      <div class="mapbox"><div id="map"></div><div class="pin wait" id="pin"></div><button id="me" aria-label="موقعي"><i></i></button></div>
+      <p class="hint" id="locMsg">حرّك الخريطة لحد ما الدبوس يبقى على المكان</p>
+      <textarea id="addr" rows="2" placeholder="العنوان بالتفصيل (الدور، الشقة)"></textarea>
+      <button class="btn yes" id="okVisit" disabled>تأكيد الحجز</button></div>`;
+  }
+
+  if (now === "visit") {
+    const b = JSON.parse(localStorage.getItem("visit:" + id) || "null") || C.visit || {};
+    h += `<div class="card main thanks"><h2>نشوفك على خير قريبًا، إن شاء الله<span class="pray">🙏</span></h2>
+      <p class="when">${b.day || ""}<span>·</span>${span(b.time)}</p>
+      <p class="hint">بعتنالك التأكيد على واتساب، ولو احتجت أي حاجة إحنا معاك.</p></div>`;
+  }
+
+  if (now === "design") h += `<div class="card main"><h2>التصميم</h2>
+      <p class="t">${C.design.text || ""}</p>
+      ${C.design.link ? `<a class="btn line" href="${C.design.link}" style="margin-top:34px">افتح التصميم</a>` : ""}
+      <button class="btn yes" id="okDesign">أوافق على التصميم</button>
+      <a class="btn line" href="https://wa.me/${SHOP_WA}">عندي تعديل</a></div>`;
+
+  if (now === "price") h += `<div class="card main"><h2>السعر النهائي</h2>
+      <div class="big">${bigMoney(C.quote.total)}</div>
+      ${(C.payments || []).map(p => `<div class="row"><span>${p.label} ${p.pct}%</span><span>${money(p.amount)}</span></div>`).join("")}
+      <div class="row"><span>التسليم</span><span>${C.quote.days || "45 يوم من المقدم"}</span></div>
+      ${(said("terms_objection") || localStorage.getItem("obj:" + id)) ? `<p class="t sent">ملاحظتك عندنا، هنرد عليك.</p>` : ""}
+      <a class="btn yes" href="#terms">أوافق على السعر</a></div>`;
+
+  if (now === "thanks") h += `<div class="card main thanks"><h2>شكرًا لثقتك</h2>
+      <p class="t">هنتواصل معاك في أقرب وقت لتحويل المقدم.</p></div>`;
+
+  // Finished steps: one line each, no buttons.
+  const done = [];
+  if (accepted("visit") || C.design) { const b = JSON.parse(localStorage.getItem("visit:" + id) || "null") || C.visit; if (b && now !== "visit") done.push(["المعاينة", b.day]); }
+  if (C.design && accepted("design")) done.push(["التصميم", C.design.link ? `<a href="${C.design.link}">افتحه</a>` : "✓"]);
+  if (C.quote && accepted("terms")) done.push(["السعر النهائي", money(C.quote.total)], ["الشروط", `<a href="#terms">اقرأها</a>`]);
+  if (done.length) h += `<div class="done-list">${done.map(d => `<div class="row"><span>✓ ${d[0]}</span><span>${d[1]}</span></div>`).join("")}</div>`;
+
+  const last = q("#home").dataset.step;
+  q("#home").innerHTML = h;
+  q("#home").classList.toggle("still", last === now);
+  if (last !== now) countUp(q("#home"));
+  q("#home").dataset.step = now;
+  wire();
+}
+
+function wire() {
+  if (q("#okRough")) q("#okRough").onclick = async () => { q("#okRough").disabled = true; await record("rough", {}); home(); };
+  // Photo/height not available: price from what we have; Ibrahim gets the request, the rough quote comes on this link.
+  if (q("#roughAnyway")) q("#roughAnyway").onclick = async () => { q("#roughAnyway").disabled = true; if (!(await record("rough_anyway", {}))) { q("#roughAnyway").disabled = false; return; } home(); };
+  if (q("#okDesign")) q("#okDesign").onclick = async () => { q("#okDesign").disabled = true; await record("design", {}); home(); };
+  if (q("#okVisit")) {
+    // Day first, then one of the hour ranges he set for that day.
+    let pick = null, hour = null, where = "";
+    const ready = () => q("#okVisit").disabled = !(pick !== null && hour && (q("#addr").value.trim() || where));
+    document.querySelectorAll("#days .slot").forEach(b => b.onclick = () => {
+      document.querySelectorAll("#days .slot").forEach(x => x.classList.remove("on"));
+      b.classList.add("on"); pick = +b.dataset.i;
+      const d = C.visit_slots[pick], times = d.times || [d.time];
+      hour = times.length === 1 ? times[0] : null;
+      q("#times").innerHTML = times.map(t => `<button class="slot${t === hour ? " on" : ""}"><b>${span(t)}</b></button>`).join("");
+      q("#times").querySelectorAll(".slot").forEach(t => t.onclick = () => {
+        q("#times").querySelectorAll(".slot").forEach(x => x.classList.remove("on"));
+        t.classList.add("on"); hour = t.textContent; ready();
+      });
+      ready();
+    });
+    q("#addr").oninput = ready;
+    // No suitable time: he writes when suits him; it goes to the shop only (new times come back on this link).
+    if (q("#noTime")) {
+      q("#noTime").onclick = () => { q("#askTime").hidden = false; q("#noTime").hidden = true; q("#askText").focus(); };
+      q("#askText").oninput = () => q("#askSend").disabled = !q("#askText").value.trim();
+      q("#askSend").onclick = async () => {
+        q("#askSend").disabled = true;
+        if (!(await record("visit_other", { text: q("#askText").value.trim() }))) { q("#askSend").disabled = false; return; }
+        localStorage.setItem("visitask:" + id, "1");
+        q("#askTime").outerHTML = `<p class="hint sent">✓ وصلنا، هنبعتلك مواعيد تانية هنا.</p>`;
+      };
+    }
+    // Map picker: opens on the client's own location; the pin stays in the middle, he moves the map under it.
+    const start = C.map_center || [30.0300, 31.4700];   // fallback: New Cairo
+    const map = L.map("map", { zoomControl: false, attributionControl: true }).setView(start, 13);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(map);
+    const setWhere = () => { const c = map.getCenter(); where = `https://maps.google.com/?q=${c.lat.toFixed(6)},${c.lng.toFixed(6)}`; q("#pin").classList.remove("wait"); ready(); };
+    map.on("moveend", setWhere);
+    const findMe = (first) => {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(p => {
+        map.setView([p.coords.latitude, p.coords.longitude], 17);
+      }, () => { if (!first) q("#locMsg").textContent = "مش قادرين نوصل لموقعك، حرّك الخريطة."; }, { enableHighAccuracy: true, timeout: 10000 });
+    };
+    findMe(true);
+    q("#me").onclick = () => findMe(false);
+    q("#okVisit").onclick = async () => {
+      const slot = C.visit_slots[pick];
+      const b = { day: slot.day, time: hour, address: q("#addr").value.trim(), map: where };
+      q("#okVisit").disabled = true; q("#okVisit").textContent = "…";
+      if (!(await record("visit", b))) { q("#okVisit").disabled = false; q("#okVisit").textContent = "تأكيد الحجز"; return; }
+      localStorage.setItem("visit:" + id, JSON.stringify(b));
+      home(); window.scrollTo(0, 0);
+    };
+  }
+}
+
+// Saves on the shop app (it then sends the client his WhatsApp confirmation). No WhatsApp from the client's side.
+// With no shop app address (laptop test) it only keeps the answer on this phone.
+async function record(what, extra) {
+  const when = stamp(new Date());
+  const url = LIVE ? API + "answer" : C.accept_url;
+  if (url) {
+    let ok = false;
+    try { const r = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ c: id, what, when, ...extra, at: new Date().toISOString() }) }); ok = r.ok && (await r.json()).ok; } catch (e) {}
+    if (!ok) { alert("الإنترنت فصل، جرّب تاني."); return null; }
+  }
+  if (what !== "terms_objection" && what !== "visit_other") localStorage.setItem("acc:" + id + ":" + what, when);
+  return when;
+}
+
+async function loadTerms() {
+  if (q("#termsBody").dataset.ok) return;
+  const r = await fetch(GH ? "terms.html" : LIVE ? "/c/terms.html" : "../Terms/terms.html", { cache: "no-cache" });
+  const doc = new DOMParser().parseFromString(await r.text(), "text/html");
+  q("#termsKey").innerHTML = doc.querySelector(".key").innerHTML;
+  q("#termsBody").innerHTML = [...doc.querySelectorAll("section")].map(s => s.outerHTML).join("");
+  q("#termsBody").dataset.ok = 1;
+}
+
+function agreeBox() {
+  const ok = accepted("terms");
+  if (ok) { q("#agree").innerHTML = `<div class="done">✓ وافقت على الشروط · ${ok}</div>`; return; }
+  const asked = (said("terms_objection") || localStorage.getItem("obj:" + id));
+  const clauses = [...q("#termsBody").querySelectorAll("section h2")].map(h => h.textContent.trim().replace(/^(\d+)/, "$1 · "));
+  q("#agree").innerHTML = `<p class="lock" id="lock">اقرأ لآخر الشروط ↓</p>
+    ${asked ? `<p class="t sent">✓ ملاحظتك وصلتنا</p>` : ""}
+    <button class="btn yes" id="yes" disabled>أوافق على السعر والشروط</button>
+    <button class="btn line" id="objBtn">عندي ملاحظة</button>
+    <div id="obj" hidden>
+      <select id="objWhich"><option value="">اختار البند</option>${clauses.map(c => `<option>${c}</option>`).join("")}<option>حاجة تانية</option></select>
+      <textarea id="objText" rows="4" placeholder="اكتب ملاحظتك هنا"></textarea>
+      <button class="btn go" id="objSend" disabled>ابعت الملاحظة</button>
+    </div>`;
+  q("#yes").onclick = accept;
+  q("#objBtn").onclick = () => { q("#obj").hidden = false; q("#objBtn").hidden = true; q("#objText").focus(); };
+  const ready = () => q("#objSend").disabled = !(q("#objWhich").value && q("#objText").value.trim());
+  q("#objWhich").onchange = ready; q("#objText").oninput = ready;
+  q("#objSend").onclick = sendObjection;
+  // The box opens only after the last clause has been on screen (he scrolled through every clause).
+  const last = [...q("#termsBody").querySelectorAll("section")].pop();
+  const check = () => {
+    const r = last.getBoundingClientRect();
+    if (r.bottom > innerHeight || r.bottom < 0) return;
+    removeEventListener("scroll", check);
+    q("#yes").disabled = false;
+    q("#lock").textContent = "✓ قرأت كل البنود";
+  };
+  addEventListener("scroll", check, { passive: true });
+  check();
+}
+
+// Approving here = approving the final price AND the terms (he can only press it after reading every clause).
+async function accept() {
+  const btn = q("#yes"); btn.disabled = true; btn.textContent = "جاري الحفظ…";
+  if (!(await record("terms", { total: C.quote && C.quote.total }))) { agreeBox(); return; }
+  home(); location.hash = "";
+}
+
+async function sendObjection() {
+  const which = q("#objWhich").value, text = q("#objText").value.trim();
+  const when = await record("terms_objection", { clause: which, text });
+  if (!when) return;
+  localStorage.setItem("obj:" + id, when);
+  agreeBox(); home();
+}
+
+function route() {
+  const t = location.hash === "#terms";
+  document.body.classList.toggle("terms", t);
+  window.scrollTo(0, 0);
+  if (t) loadTerms().then(agreeBox).catch(() => q("#termsBody").innerHTML = `<p class="err">تعذر تحميل الشروط، حاول تاني.</p>`);
+}
+
+q("#back").onclick = () => { location.hash = ""; };
+window.addEventListener("hashchange", route);
+
+fetch(LIVE ? API + "data" : `clients/${encodeURIComponent(id)}.json`, { cache: "no-cache" })
+  .then(r => { if (!r.ok) throw 0; return r.json(); })
+  .then(d => { C = d; home(); route(); })
+  .catch(() => q("#home").innerHTML = `<p class="err">الرابط ده مش شغال. كلّمنا على واتساب.</p>`);
+</script>
+</body>
+</html>
