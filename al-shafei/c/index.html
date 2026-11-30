@@ -902,7 +902,7 @@ function wire() {
   if (q("#roughAnyway")) q("#roughAnyway").onclick = async () => { q("#roughAnyway").disabled = true; if (!(await record("rough_anyway", {}))) { q("#roughAnyway").disabled = false; return; } home(); };
   if (q("#sendBrief")) {
     const fields = briefOf(C.project), A = {}, files = {}, btn = q("#sendBrief");
-    // one question per screen: Next / Back; a single-choice tap answers and moves on (as in the kitchen brief)
+    // one question per screen: Next / Back; he moves on himself with Next (Ibrahim 2026-11-30: no auto move)
     const steps = [...q(".brief").children]; let at = 0;
     const answered = li => !li.querySelector("[data-t]") || !!li.querySelector("[data-t] button.on") || [...li.querySelectorAll("input[type=file]")].some(x => (files[x.dataset.f] || []).length);
     const gate = () => { q("#bNext").disabled = !answered(steps[at]); };
@@ -915,14 +915,12 @@ function wire() {
     };
     const go = d => { at = Math.max(0, Math.min(steps.length - 1, at + d)); show(); };
     q("#bNext").onclick = () => go(1); q("#bBack").onclick = () => go(-1);
-    let auto = null;
     show();
     const ready = () => { gate(); btn.disabled = !(Object.values(A).some(v => v && v.length) || Object.values(files).some(a => a.length) || [...document.querySelectorAll(".brief input[type=number]")].some(x => x.value.trim())); };
     document.querySelectorAll(".brief [data-t]").forEach(g => g.querySelectorAll("button").forEach(b => b.onclick = () => {
       const id = g.dataset.id, o = b.dataset.o || b.textContent;
       if (g.dataset.t === "many") { b.classList.toggle("on"); A[id] = [...g.querySelectorAll("button.on")].map(x => x.dataset.o || x.textContent); }
-      else { const on = !b.classList.contains("on"); g.querySelectorAll("button").forEach(x => x.classList.remove("on")); b.classList.toggle("on", on); A[id] = on ? [o] : [];
-        clearTimeout(auto); if (on && id !== "shape" && at < steps.length - 1) auto = setTimeout(() => go(1), 350); }
+      else { const on = !b.classList.contains("on"); g.querySelectorAll("button").forEach(x => x.classList.remove("on")); b.classList.toggle("on", on); A[id] = on ? [o] : []; }
       if (id === "shape") {
         const sh = SHAPES.find(x => x[0] === (A.shape || [])[0]), box = q("#sides");
         box.innerHTML = sh && sh[2] ? `<div class="plan">${planSvg(sh, true)}</div><div>${Array.from({ length: sh[2] }, (_, i) => `<div class="mi"><span>${sh[2] > 1 ? "الضلع " + (i + 1) : "طول الحيطة"}</span><label class="numin"><input type="number" inputmode="decimal" min="0" placeholder="اكتب" data-side="${i + 1}"><small>سم</small></label></div>`).join("")}</div>` : "";
