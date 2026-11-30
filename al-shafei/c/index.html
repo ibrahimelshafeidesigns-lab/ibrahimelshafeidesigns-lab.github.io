@@ -1291,7 +1291,9 @@ async function build3d(v, src) {
     const fs = open ? cutFronts(u) : (u.fronts || []);
     const drs = fs.filter(f => f.kind === "drawer"), one = open && (at && at.kind === "drawer" ? at : !at && drs.length ? drs.reduce((a, b) => a.b.y1 > b.b.y1 ? a : b) : null);
     // two doors open one after the other, like a hand does (Ibrahim 2026-11-30)
-    fs.forEach((f, i) => move(f, open && (f.kind !== "drawer" || f === one) ? 1 : 0, open && f.kind !== "drawer" ? i * 550 : 0));
+    // and close one at a time too, the last opened first
+    const dd = fs.filter(f => f.kind !== "drawer");
+    fs.forEach(f => { const j = dd.indexOf(f); move(f, open && (f.kind !== "drawer" || f === one) ? 1 : 0, j < 0 ? 0 : (open ? j : dd.length - 1 - j) * 550); });
   };
   // which front he tapped: the one the hit mesh moves with, else the closed front under his finger
   const frontAt = (u, h) => {
