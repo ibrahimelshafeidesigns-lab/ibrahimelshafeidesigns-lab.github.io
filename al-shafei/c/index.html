@@ -2229,19 +2229,108 @@ async function build3d(v, src) {
   const shop = v.querySelector(".shop"), cart = v.querySelector(".cart"), marks = new Map(), U3 = new Map();
   K.units.forEach(u => U3.set(keyOf(u), u));
   V3D.choice = V3D.choice || {};
+  // The new face is built as real fronts (Ibrahim 2026-11-30 «that's crap» about the flat drawing): the unit's own fronts
+  // are hidden and new boards go in their exact place, in the kitchen's front material and grain, 3 mm gaps, the same
+  // handles (none on a handle-less kitchen), the model's drawn edges; glass = alu frame + glass; open = the shelves.
+  const alu = new THREE.MeshStandardMaterial({ color: 0x4a4744, metalness: .7, roughness: .35, envMapIntensity: .5 });
+  const pane = new THREE.MeshStandardMaterial({ color: 0xbfd0d4, metalness: .2, roughness: .06, transparent: true, opacity: .3, depthWrite: false });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x141312, metalness: .3, roughness: .15, envMapIntensity: .6 });
   const layFront = (u, key) => {
     const k = keyOf(u), old = marks.get(k);
-    if (old) { scene.remove(old); old.geometry.dispose(); old.material.map.dispose(); old.material.dispose(); marks.delete(k); }
+    if (old) {
+      scene.remove(old.g); gltf.scene.remove(old.g);
+      old.g.traverse(m => { if (m.geometry) m.geometry.dispose(); const i = u.meshes.indexOf(m); if (i >= 0) u.meshes.splice(i, 1); });
+      old.hid.forEach(f => f.grp.visible = true); marks.delete(k);
+    }
     dirty = true; if (!key) return;
-    const f = u.wall.f, r = u.wall.r, dep = Math.abs(f.x) * u.s.x + Math.abs(f.z) * u.s.z;
-    const y0 = u.b.min.y + (u.b.min.y - K.floor < .05 ? .1 : 0), y1 = u.b.max.y - (u.row === "سفلية" ? .04 : 0), h = y1 - y0, w = u.cm / 100;
-    const rows = FRONTS[key][1](u.cm), px = 420;
-    const tex = new THREE.CanvasTexture(drawFront(document.createElement("canvas"), rows, u.row, Math.round(w * px), Math.round(h * px)));
-    tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex }));
-    const c = u.c.clone().addScaledVector(f, -(dep / 2 + .006)); c.y = (y0 + y1) / 2;
-    mesh.position.copy(c); mesh.lookAt(c.clone().sub(f));
-    scene.add(mesh); marks.set(k, mesh);
+    const out = u.wall.f.clone().negate(), r = u.wall.r, rOf = v => v.x * r.x + v.z * r.z, dOf = v => v.x * out.x + v.z * out.z;
+    const fs = cutFronts(u).filter(f => f.out.dot(out) > .9);
+    let r0, r1, y0, y1, d0, d1, mat = null, line = null, hd = null, uvm = null;
+    if (fs.length) {
+      r0 = Math.min(...fs.map(f => f.b.r0)); r1 = Math.max(...fs.map(f => f.b.r1)); y0 = Math.min(...fs.map(f => f.b.y0)); y1 = Math.max(...fs.map(f => f.b.y1));
+      d1 = Math.max(...fs.map(f => f.b.d1)); d0 = d1 - clamp(fs[0].b.d1 - fs[0].b.d0, .016, .022);
+      for (const f of fs) {
+        const hw = [];
+        for (const m of f.grp.children) {
+          if (m.isLineSegments) line = line || m.material;
+          if (!m.isMesh) continue;
+          if (HW.test(matName(m))) { hw.push(m); continue; }
+          if (!mat) mat = m.material;
+          // how the grain runs on the real board: texture coordinates as a straight line of (right, up), from one triangle of its face
+          const ps = m.geometry.attributes.position, tx = m.geometry.attributes.uv;
+          if (!uvm && tx) for (let t = 0; t + 2 < ps.count && !uvm; t += 3) {
+            const q = [0, 1, 2].map(j => { const v = new THREE.Vector3().fromBufferAttribute(ps, t + j).add(f.p); return [rOf(v), v.y, dOf(v), tx.getX(t + j), tx.getY(t + j)]; });
+            if (q.some(c => c[2] < f.b.d1 - .002)) continue;
+            const M = new THREE.Matrix3().set(q[0][0], q[0][1], 1, q[1][0], q[1][1], 1, q[2][0], q[2][1], 1);
+            if (Math.abs(M.determinant()) < .002) continue;
+            M.invert();
+            uvm = [3, 4].map(c => new THREE.Vector3(q[0][c], q[1][c], q[2][c]).applyMatrix3(M));
+          }
+        }
+        if (hw.length && !hd) {
+          const bb = { r0: 9e9, r1: -9e9, y0: 9e9, y1: -9e9, d1: -9e9 };
+          hw.forEach(m => { const ps = m.geometry.attributes.position; for (let i = 0; i < ps.count; i++) { const v = new THREE.Vector3().fromBufferAttribute(ps, i).add(f.p);
+            bb.r0 = Math.min(bb.r0, rOf(v)); bb.r1 = Math.max(bb.r1, rOf(v)); bb.y0 = Math.min(bb.y0, v.y); bb.y1 = Math.max(bb.y1, v.y); bb.d1 = Math.max(bb.d1, dOf(v)); } });
+          const a = bb.r1 - bb.r0, c = bb.y1 - bb.y0;
+          hd = { len: clamp(Math.max(a, c), .08, .6), thick: clamp(Math.min(a, c), .008, .04), proj: clamp(bb.d1 - d1, .008, .04), mat: hw[0].material };
+        }
+      }
+    } else {   // a unit whose own fronts stay (an oven housing): the new face goes just in front of it
+      const cs = [u.b.min, u.b.max], R = cs.flatMap(a => cs.map(c => rOf(new THREE.Vector3(a.x, 0, c.z)))), D = cs.flatMap(a => cs.map(c => dOf(new THREE.Vector3(a.x, 0, c.z))));
+      r0 = Math.min(...R) + .002; r1 = Math.max(...R) - .002; y0 = u.b.min.y + (u.b.min.y - K.floor < .05 ? .1 : 0); y1 = u.b.max.y - (u.row === "سفلية" ? .04 : 0);
+      d0 = Math.max(...D) + .001; d1 = d0 + .018;
+    }
+    if (!mat) mat = new THREE.MeshStandardMaterial({ color: 0xcfc6b6, roughness: .6, envMapIntensity: .2 });
+    const g = new THREE.Group(); gltf.scene.add(g);
+    const basis = new THREE.Matrix4().makeBasis(r, UP, out);
+    const box = (m, a0, a1, b0, b1, c0, c1, grain, edges) => {   // a board between right a0-a1, height b0-b1, depth c0-c1
+      const geo = new THREE.BoxGeometry(a1 - a0, b1 - b0, c1 - c0);
+      geo.applyMatrix4(basis); geo.translate(r.x * (a0 + a1) / 2 + out.x * (c0 + c1) / 2, (b0 + b1) / 2, r.z * (a0 + a1) / 2 + out.z * (c0 + c1) / 2);
+      if (grain && uvm) { const ps = geo.attributes.position, tx = geo.attributes.uv, v = new THREE.Vector3();
+        for (let i = 0; i < ps.count; i++) { v.fromBufferAttribute(ps, i); const q = new THREE.Vector3(rOf(v), v.y, 1); tx.setXY(i, uvm[0].dot(q), uvm[1].dot(q)); } }
+      const mesh = new THREE.Mesh(geo, m); mesh.userData.unit = u; g.add(mesh); u.meshes.push(mesh);
+      if (edges && line) g.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), line));
+    };
+    const handle = (a, b, vert) => {   // centred at (right a, height b), like the kitchen's own handle
+      if (!hd) return;
+      const w = vert ? hd.thick : hd.len, h = vert ? hd.len : hd.thick, post = Math.min(.012, hd.thick);
+      box(hd.mat, a - w / 2, a + w / 2, b - h / 2, b + h / 2, d1 + hd.proj - Math.min(.01, hd.proj), d1 + hd.proj);
+      for (const q of [-1, 1]) { const pa = a + (vert ? 0 : q * (w / 2 - post)), pb = b + (vert ? q * (h / 2 - post) : 0);
+        box(hd.mat, pa - post / 2, pa + post / 2, pb - post / 2, pb + post / 2, d1, d1 + hd.proj - .004); }
+    };
+    const rows = FRONTS[key][1](u.cm), H = y1 - y0, W = r1 - r0, gap = .0015;
+    let top = y1, inside = false;
+    rows.forEach(([share, n, kind], ri) => {
+      const rh = share * H, b1 = top - (ri ? gap : 0), b0 = top - rh + (ri < rows.length - 1 ? gap : 0); top -= rh;
+      if (kind === "open") { inside = true; return; }
+      for (let i = 0; i < n; i++) {
+        const a0 = r0 + i * W / n + (i ? gap : 0), a1 = r0 + (i + 1) * W / n - (i < n - 1 ? gap : 0), mid = (a0 + a1) / 2, cw = a1 - a0, ch = b1 - b0;
+        const inset = Math.min(.045, cw / 5);
+        if (kind === "glass") { inside = true; const fw = .022;
+          box(alu, a0, a0 + fw, b0, b1, d0, d1, false, true); box(alu, a1 - fw, a1, b0, b1, d0, d1, false, true);
+          box(alu, a0 + fw, a1 - fw, b0, b0 + fw, d0, d1); box(alu, a0 + fw, a1 - fw, b1 - fw, b1, d0, d1);
+          box(pane, a0 + fw, a1 - fw, b0 + fw, b1 - fw, d1 - .009, d1 - .005);
+        } else if (kind === "oven" || kind === "micro") {
+          box(alu, a0, a1, b0, b1, d0, d1 - .002, false, true); box(dark, a0 + .02, a1 - .02, b0 + .02, b1 - Math.min(.09, ch * .22), d1 - .002, d1);
+          box(steel, a0 + .05, a1 - .05, b1 - Math.min(.065, ch * .17), b1 - Math.min(.065, ch * .17) + .014, d1 + .018, d1 + .032);
+          continue;
+        } else box(mat, a0, a1, b0, b1, d0, d1, true, true);
+        if (kind === "drawer") handle(mid, ch > .25 ? b1 - .06 : (b0 + b1) / 2, false);
+        else if (kind === "lift") handle(mid, b0 + .05, false);
+        else {
+          const hx = n === 2 ? (i === 0 ? a1 - inset : a0 + inset) : a0 + inset, hl = hd ? hd.len : 0;
+          const hy = kind === "pull" || u.row === "دولاب طويل" ? clamp(K.floor + 1.05, b0 + hl / 2 + .05, b1 - hl / 2 - .05) : u.row === "علوية" ? b0 + hl / 2 + .05 : b1 - hl / 2 - .05;
+          handle(hx, hy, true);
+        }
+      }
+    });
+    // seen into (open shelves, glass): a unit that had only drawers gets a back and a shelf, so it isn't an empty hole
+    if (inside && fs.length && fs.every(f => f.kind === "drawer")) {
+      box(boxMat, r0 + .018, r1 - .018, y0, y1, d0 - .5, d0 - .49);
+      box(boxMat, r0 + .018, r1 - .018, (y0 + y1) / 2 - .009, (y0 + y1) / 2 + .009, d0 - .49, d0 - .022, false, true);
+    }
+    fs.forEach(f => f.grp.visible = false);
+    marks.set(k, { g, hid: fs });
   };
   const drawCart = () => {
     const n = V3D.picks.length; if (n) tip.style.opacity = 0; const sum = Object.entries(V3D.choice).reduce((s, [k, c]) => { const u = U3.get(k); return s + (u ? choiceDelta(u, c.key, c.extras) : 0); }, 0);
