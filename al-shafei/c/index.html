@@ -1054,6 +1054,7 @@ async function build3d(v, src) {
   const cam = new THREE.PerspectiveCamera(70, 1, .05, 60); cam.position.copy(K.eye); cam.rotation.order = "YXZ";
   let yaw = 0, pitch = -.12, fov = 70, anim = null, dirty = true, raf = 0, sel = null, W = 0, H = 0;
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  let stepSwing = () => false;   // doors and drawers moving (set below)
   const frame = t => {
     raf = requestAnimationFrame(frame);
     if (canvas.clientWidth !== W || canvas.clientHeight !== H) { W = canvas.clientWidth; H = canvas.clientHeight; ren.setSize(W, H, false); cam.aspect = W / H; dirty = true; }
@@ -1061,6 +1062,7 @@ async function build3d(v, src) {
       yaw = anim.y0 + (anim.y1 - anim.y0) * e; pitch = anim.p0 + (anim.p1 - anim.p0) * e; fov = anim.f0 + (anim.f1 - anim.f0) * e;
       cam.position.lerpVectors(anim.e0, anim.e1, e);
       if (k === 1) anim = null; dirty = true; }
+    if (stepSwing(t)) dirty = true;
     if (!dirty) return; dirty = false;
     cam.rotation.set(pitch, yaw, 0); cam.fov = fov; cam.updateProjectionMatrix(); ren.render(scene, cam);
   };
@@ -1096,10 +1098,124 @@ async function build3d(v, src) {
       m.material = Array.isArray(m.material) ? m.material.map(mk) : mk(m.material); }
     else if (m.userData.m0) { [].concat(m.material).forEach(x => x.dispose()); m.material = m.userData.m0; delete m.userData.m0; }
   });
+  // Doors open and drawers slide out when he taps a unit (Ibrahim 2026-11-30 «make cabinets interactive»). The model joins a
+  // unit's fronts into one piece per material, so they are cut out once, on the first tap: the thin boards on the unit's face,
+  // each with the handle on it. A handle to one side = the hinge on the other side; a wall unit's handle in the middle = a
+  // lift-up flap; low wide fronts on a base or tall unit = drawers (they slide out with a drawer box).
+  const SKIP = /leg|thread|screw|mounting|plate/i, HW = /hardware|handle|مقبض/i, UP = new THREE.Vector3(0, 1, 0);
+  const matName = m => [].concat(m.material).map(x => (x && x.name) || "").join(" ");
+  const boxMat = new THREE.MeshStandardMaterial({ color: 0xf1ede6, roughness: .9 });
+  const cutFronts = u => {
+    if (u.fronts) return u.fronts;
+    u.fronts = [];
+    if (NO_STORE.includes(u.ap) || u.ap === "الفرن" || u.ap === "الميكروويف") return u.fronts;
+    const out = u.wall.f.clone().negate(), r = u.wall.r, P = new THREE.Vector3(), Q = new THREE.Vector3();
+    const dOf = p => p.x * out.x + p.z * out.z, rOf = p => p.x * r.x + p.z * r.z;
+    const ms = u.meshes.filter(m => m.geometry && !Array.isArray(m.material) && !SKIP.test(matName(m)));
+    let dmax = -Infinity, faceMat = null;   // the unit's face: the most forward point of anything but handles; its material = the fronts'
+    for (const m of ms) if (!HW.test(matName(m))) { const p = m.geometry.attributes.position;
+      for (let i = 0; i < p.count; i++) { const d = dOf(P.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld)); if (d > dmax) { dmax = d; faceMat = matName(m); } } }
+    if (!isFinite(dmax)) return u.fronts;
+    // the triangles lying on the face, in connected pieces (per mesh, joined by shared corners)
+    const pieces = [];
+    for (const m of ms) {
+      const g = m.geometry, pos = g.attributes.position, idx = g.index ? g.index.array : null, nt = (idx ? idx.length : pos.count) / 3;
+      const hw = HW.test(matName(m)), lo = dmax - (hw ? .006 : .025), W = [];
+      for (let i = 0; i < pos.count; i++) W.push(P.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld).clone());
+      const vi = (t, j) => idx ? idx[t * 3 + j] : t * 3 + j, on = [];
+      for (let t = 0; t < nt; t++) if ([0, 1, 2].every(j => dOf(W[vi(t, j)]) >= lo)) on.push(t);
+      if (!on.length) continue;
+      const key = v => Math.round(v.x * 2000) + "," + Math.round(v.y * 2000) + "," + Math.round(v.z * 2000), par = new Map();
+      const find = a => { while (par.get(a) !== a) { par.set(a, par.get(par.get(a))); a = par.get(a); } return a; };
+      for (const t of on) { const ks = [0, 1, 2].map(j => key(W[vi(t, j)])); ks.forEach(k => par.has(k) || par.set(k, k)); par.set(find(ks[1]), find(ks[0])); par.set(find(ks[2]), find(ks[0])); }
+      const groups = new Map();
+      for (const t of on) { const k = find(key(W[vi(t, 0)])); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(t); }
+      for (const ts of groups.values()) {
+        const b = { r0: Infinity, r1: -Infinity, y0: Infinity, y1: -Infinity, d0: Infinity, d1: -Infinity };
+        ts.forEach(t => [0, 1, 2].forEach(j => { const v = W[vi(t, j)], rr = rOf(v), d = dOf(v);
+          b.r0 = Math.min(b.r0, rr); b.r1 = Math.max(b.r1, rr); b.y0 = Math.min(b.y0, v.y); b.y1 = Math.max(b.y1, v.y); b.d0 = Math.min(b.d0, d); b.d1 = Math.max(b.d1, d); }));
+        pieces.push({ m, ts, W, vi, b, hw });
+      }
+    }
+    const boards = pieces.filter(p => !p.hw && matName(p.m) === faceMat && p.b.r1 - p.b.r0 >= .08 && p.b.y1 - p.b.y0 >= .08 && p.b.d1 - p.b.d0 >= .006 && p.b.d1 - p.b.d0 <= .03);
+    if (!boards.length) return u.fronts;
+    const fr = boards.map(p => ({ b: p.b, parts: [p], handle: null }));
+    for (const p of pieces) if (p.hw) {   // a handle goes with the front it sits on
+      const hc = (p.b.r0 + p.b.r1) / 2, hy = (p.b.y0 + p.b.y1) / 2;
+      const f = fr.find(f => hc > f.b.r0 - .01 && hc < f.b.r1 + .01 && hy > f.b.y0 - .01 && hy < f.b.y1 + .01);
+      if (f) { f.parts.push(p); f.handle = { r: hc, y: hy }; }
+    }
+    // take the cut triangles out of the model (a copy of the geometry: identical units share one)
+    const cut = new Map(); fr.forEach(f => f.parts.forEach(p => { if (!cut.has(p.m)) cut.set(p.m, new Set()); p.ts.forEach(t => cut.get(p.m).add(t)); }));
+    for (const [m, set] of cut) {
+      const g = m.geometry.clone(), idx = g.index ? g.index.array : null, n = (idx ? idx.length : g.attributes.position.count) / 3, keep = [];
+      for (let t = 0; t < n; t++) if (!set.has(t)) keep.push(idx ? idx[t * 3] : t * 3, idx ? idx[t * 3 + 1] : t * 3 + 1, idx ? idx[t * 3 + 2] : t * 3 + 2);
+      g.setIndex(keep); m.geometry = g;
+    }
+    const nm = new THREE.Matrix3();
+    for (const f of fr) {
+      const b = f.b, w = b.r1 - b.r0, h = b.y1 - b.y0, mid = (b.r0 + b.r1) / 2;
+      const peers = fr.filter(o => o !== f && Math.min(o.b.y1, b.y1) - Math.max(o.b.y0, b.y0) > .5 * h);
+      let kind, hinge;
+      if (u.row !== "علوية" && h <= .42 && w >= .9 * h) kind = "drawer";
+      else if (u.row === "علوية" && (f.handle ? Math.abs(f.handle.r - mid) < .2 * w && w > h : !peers.length && w > 1.2 * h)) kind = "lift";
+      else { kind = "door"; hinge = f.handle ? (f.handle.r < mid ? "right" : "left") : peers.length ? (peers.every(o => o.b.r0 >= b.r1 - .01) ? "left" : "right") : "right"; }
+      // where it turns: the hinge edge, or the top edge for a flap, at the back of the board
+      const at = (rr, y, d) => new THREE.Vector3().addScaledVector(r, rr).addScaledVector(out, d).setY(y);
+      const piv = kind === "drawer" ? at(mid, (b.y0 + b.y1) / 2, b.d0) : kind === "lift" ? at(mid, b.y1, b.d0) : at(hinge === "right" ? b.r1 : b.r0, (b.y0 + b.y1) / 2, b.d0);
+      const grp = new THREE.Group(); grp.position.copy(piv);
+      for (const p of f.parts) {
+        const src = p.m.geometry.attributes, pos = [], nor = [], uv = [], hasN = !!src.normal, hasU = !!src.uv;
+        nm.getNormalMatrix(p.m.matrixWorld);
+        for (const t of p.ts) for (let j = 0; j < 3; j++) { const i = p.vi(t, j), v = p.W[i];
+          pos.push(v.x - piv.x, v.y - piv.y, v.z - piv.z);
+          if (hasN) { Q.fromBufferAttribute(src.normal, i).applyMatrix3(nm).normalize(); nor.push(Q.x, Q.y, Q.z); }
+          if (hasU) uv.push(src.uv.getX(i), src.uv.getY(i)); }
+        const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+        if (hasN) g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); else g.computeVertexNormals();
+        if (hasU) g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+        const mesh = new THREE.Mesh(g, p.m.material); mesh.userData.unit = u; grp.add(mesh); u.meshes.push(mesh);
+      }
+      if (kind === "drawer") {   // a drawer box behind the front
+        const bx = new THREE.Group(), bw = w - .05, bh = Math.max(.06, h - .06), dp = Math.min(.42, Math.abs(u.s.x * out.x) + Math.abs(u.s.z * out.z) - .08), t = .012;
+        const board = (sx, sy, sz, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), boxMat); m.position.set(x, y, z); m.userData.unit = u; bx.add(m); };
+        board(t, bh, dp, -bw / 2 + t / 2, 0, -dp / 2); board(t, bh, dp, bw / 2 - t / 2, 0, -dp / 2);
+        board(bw, bh, t, 0, 0, -dp + t / 2); board(bw, t, dp, 0, -bh / 2 + t / 2, -dp / 2);
+        bx.setRotationFromMatrix(new THREE.Matrix4().makeBasis(r, UP, out)); bx.position.y = -.01; grp.add(bx);
+      }
+      gltf.scene.add(grp);
+      // which way is "open": out of the cabinet, toward him
+      let axis = UP, ang = 1.75, dist = 0;
+      if (kind === "door") { const v = r.clone().multiplyScalar(hinge === "right" ? -1 : 1); if (v.clone().applyAxisAngle(UP, ang).dot(out) < 0) ang = -ang; }
+      else if (kind === "lift") { axis = r; ang = 1.45; if (new THREE.Vector3(0, -1, 0).applyAxisAngle(r, ang).dot(out) < 0) ang = -ang; }
+      else dist = u.row === "دولاب طويل" ? .32 : .38;
+      u.fronts.push({ grp, kind, axis, ang, dist, p: piv.clone(), out, k: 0, to: 0 });
+    }
+    return u.fronts;
+  };
+  const moving = new Set();
+  const swing = (u, open) => {
+    if (!u) return;
+    if (open && marks.has(keyOf(u))) return;        // a new face is sketched on it: keep it shut
+    const fs = open ? cutFronts(u) : (u.fronts || []);
+    fs.forEach((f, i) => { f.to = open ? 1 : 0; f.delay = open ? i * 70 : 0; f.t0 = null; moving.add(f); });
+  };
+  stepSwing = t => {
+    if (!moving.size) return false;
+    for (const f of moving) {
+      if (f.t0 == null) { f.t0 = t + f.delay; f.k0 = f.k; }
+      const k = clamp((t - f.t0) / 650, 0, 1), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      f.k = f.k0 + (f.to - f.k0) * e;
+      if (f.kind === "drawer") f.grp.position.copy(f.p).addScaledVector(f.out, f.dist * f.k);
+      else f.grp.quaternion.setFromAxisAngle(f.axis, f.ang * f.k);
+      if (k === 1) moving.delete(f);
+    }
+    return true;
+  };
   const choose = u => {
-    if (sel) light(sel, false); sel = u; dirty = true;
+    if (sel) { light(sel, false); if (sel !== u) swing(sel, false); } sel = u; dirty = true;
     if (!u) { card.hidden = true; return; }
-    light(u, true);
+    cutFronts(u); light(u, true); swing(u, true);
     card.querySelector("b").textContent = u.label; card.querySelector("small").textContent = u.wall.name;
     card.querySelector(".go").hidden = NO_STORE.includes(u.ap) || !(frontsFor(u).length || EXTRAS[u.row]);
     card.hidden = false;
@@ -1186,6 +1302,7 @@ async function build3d(v, src) {
     paint(); showAbove(u);
     const on = shop.querySelector(".fronts .on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" });
     if (sel) light(sel, false), sel = null;   // the sketch shows plainly while he chooses
+    swing(u, false);                          // doors shut: the new face is drawn on them
   };
   card.querySelector(".go").onclick = () => { if (sel) openShop(sel); };
   const caster = new THREE.Raycaster(), ndc = new THREE.Vector2();
@@ -1194,7 +1311,7 @@ async function build3d(v, src) {
     ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
     caster.setFromCamera(ndc, cam);
     const h = caster.intersectObject(gltf.scene, true).find(x => x.object.isMesh);
-    const u = h && K.unitOf(h.object);
+    const u = h && (h.object.userData.unit || K.unitOf(h.object));
     if (shopU) { closeShop(); if (!u) return; }
     choose(u && u !== sel ? u : null);
   };
