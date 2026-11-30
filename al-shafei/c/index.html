@@ -772,7 +772,7 @@ function briefOnly() {
   q("#home").innerHTML = `<p class="demo">نسخة تجربة<button id="demoReset">↺ من الأول</button></p><p class="sub kicker">${esc(kind)}</p>`
     + (done ? `<div class="card main"><h2>✓ وصلتنا</h2><p class="t">هنتواصل مع حضرتك بالسعر المبدئي.</p></div>`
       : `<div class="card main"><h2>عرّفنا على ${esc(kind)}</h2>
-      <p class="t">اختار اللي يعجبك، وكله اختياري.</p>
+      <p class="t">اختار اللي يعجبك.</p>
       ${briefHtml(briefOf(kind))}
       <div class="snav"><button class="btn line" id="bBack">رجوع</button><button class="btn yes" id="bNext">التالي</button><button class="btn yes" id="sendBrief" disabled hidden>ابعت</button></div></div>`);
   q("#demoReset").onclick = () => { localStorage.removeItem("acc:demo:sent"); briefOnly(); window.scrollTo(0, 0); };
@@ -795,7 +795,7 @@ function home() {
       ${now === "wait_edit" && C.edit.text ? `<p class="yours">تعديلك: ${esc(C.edit.text)}</p>` : ""}</div>`;
 
   if (now === "missing" && J > 0) h += `<div class="card main"><h2>عرّفنا على ${esc(C.project || "اللي محتاجه")}</h2>
-      <p class="t">اختار اللي يعجبك، وكله اختياري.</p>
+      <p class="t">اختار اللي يعجبك.</p>
       ${briefHtml(briefOf(C.project))}
       <div class="snav"><button class="btn line" id="bBack">رجوع</button><button class="btn yes" id="bNext">التالي</button><button class="btn yes" id="sendBrief" disabled hidden>ابعت</button></div></div>`;
   else if (now === "missing") h += `<div class="card main"><h2>طلبك وصلنا</h2>
