@@ -357,23 +357,22 @@ body.terms #terms, body:not(.terms) #home { animation: fade .5s ease both; }
 .brief.steps .q { font-size: 21px; text-align: center; margin-bottom: 16px; }
 .brief.steps .pk { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; overflow: visible; }
 .brief.steps .pk button { font-size: 16px; }
-.brief.steps .pk img { width: 100%; height: 210px; border-radius: 6px; outline-width: 3px; outline-offset: -3px; }
+.brief.steps .pk img { width: 100%; height: auto; aspect-ratio: 3 / 4; border-radius: 6px; outline-width: 3px; outline-offset: -3px; }
 .brief.steps .pk span { margin-top: 8px; }
 .brief.steps .pk button.on:after { width: 28px; height: 28px; font-size: 15px; line-height: 28px; top: 8px; }
-.brief.steps .pk[data-id="color"] img { height: 130px; }
+.brief.steps .pk[data-id="color"] img { aspect-ratio: 4 / 3; }
 .brief.steps .chips { gap: 10px; justify-content: center; }
 .brief.steps .chip { height: 48px; padding: 0 20px; border-radius: 24px; font-size: 17px; }
 .brief.steps .chip.on { border-color: var(--copper); }
 .brief.steps .mi { font-size: 17px; }
-/* doors: one under the other, cheapest on top, the price scale running down beside them */
-.brief.steps li:has(.ranked) { position: relative; padding-inline-end: 44px; }
-.brief.steps .pk.ranked { grid-template-columns: 1fr; gap: 10px; }
-.brief.steps .pk.ranked img { height: 128px; }
-.brief.steps .pk.ranked span { position: absolute; inset-inline: 0; bottom: 0; margin: 0; padding: 22px 14px 10px; color: #fff; font-size: 17px; text-align: start; border-radius: 0 0 6px 6px; background: linear-gradient(transparent, rgba(0,0,0,.55)); }
-.brief.steps .pk.ranked button.on span { color: #fff; }
-.brief.steps .scale { position: absolute; inset-inline-end: 0; top: 62px; bottom: 6px; width: 34px; margin: 0; flex-direction: column; gap: 6px; font-size: 13px; }
-.brief.steps .scale i { width: 4px; height: auto; flex: 1; background: linear-gradient(to bottom, #eee5da, var(--copper)); }
-.brief.steps .scale i:after { left: -3px; bottom: -8px; top: auto; border-right-color: transparent; border-top-color: var(--copper); }
+/* doors: whole photos two by two, cheapest first (reading order), each with a strip that darkens with the price, and the scale under them */
+.brief.steps .pk.ranked img { aspect-ratio: 3 / 4; height: auto; }
+.brief.steps .pk.ranked button:before { content: ""; display: block; position: absolute; inset-inline: 0; top: calc(100% - 4px); height: 4px; }
+.brief.steps .pk.ranked button { padding-bottom: 6px; border-bottom: 4px solid #eee5da; }
+.brief.steps .pk.ranked button:nth-child(2) { border-bottom-color: #dcc3a8; }
+.brief.steps .pk.ranked button:nth-child(3) { border-bottom-color: #c79c76; }
+.brief.steps .pk.ranked button:nth-child(4) { border-bottom-color: var(--copper); }
+.brief.steps .scale { margin-top: 14px; font-size: 14px; }
 .brief.steps > li.mi { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; }
 .brief.steps > li.mi > span, .brief.steps > li.mi > label > span { font-size: 21px; display: block; margin-bottom: 16px; }
 .brief.steps > li.mi > label:not(.numin) { display: flex; flex-direction: column; align-items: center; }
