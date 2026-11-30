@@ -273,6 +273,7 @@ body.terms #terms, body:not(.terms) #home { animation: fade .5s ease both; }
 .card.wait .busy i:nth-child(2) { animation-delay: .2s; } .card.wait .busy i:nth-child(3) { animation-delay: .4s; }
 @keyframes busy { 0%, 100% { opacity: .2; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
 @media (prefers-reduced-motion: reduce) { .card.wait svg path { stroke-dashoffset: 0; } }
+.permit { margin-top: 26px; } .permit .hint { margin-bottom: 10px; }
 .demo { text-align: center; font: 300 11px var(--sans); color: var(--mute); margin: 12px 0 22px; }
 .demo button { font: inherit; color: var(--copper); background: none; border: 0; padding: 0 6px; cursor: pointer; text-decoration: underline; }
 </style>
@@ -576,7 +577,10 @@ function home() {
     const at = p0.paid_on && new Date(new Date(p0.paid_on).getTime() + days * 864e5);
     h += `<div class="card main"><h2>شكرًا لثقتك</h2>
       <p class="t">المقدم وصل وبدأنا التصنيع.</p>
-      <div class="row"><span>معاد التركيب</span><span>${at && !isNaN(at) ? at.toLocaleDateString("ar-EG-u-nu-latn", { weekday: "long", day: "numeric", month: "long" }).replace("،", "") : days + " يوم من المقدم"}</span></div></div>`;
+      <div class="row"><span>معاد التركيب</span><span>${at && !isNaN(at) ? at.toLocaleDateString("ar-EG-u-nu-latn", { weekday: "long", day: "numeric", month: "long" }).replace("،", "") : days + " يوم من المقدم"}</span></div>
+      <div class="permit">${accepted("permit") ? `<p class="hint">✓ وصلنا ورق تصريح الدخول</p>` : ""}
+        <label class="btn line" id="permitBtn"><span>${accepted("permit") ? "ابعت ورق تاني" : "الكمبوند طالب تصريح دخول؟ ارفع الورق"}</span>
+        <input type="file" accept="image/*,application/pdf" multiple hidden id="permitFiles"></label></div></div>`;
   }
 
   // Finished steps: one line each, no buttons.
@@ -670,6 +674,23 @@ function wire() {
     try { await navigator.clipboard.writeText(b.dataset.v); } catch (e) { const t = document.createElement("textarea"); t.value = b.dataset.v; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
     b.textContent = "✓ اتنسخ"; setTimeout(() => b.textContent = "انسخ", 2000);
   });
+  // The compound's entry permit (Ibrahim 2026-11-30): some compounds want papers before our team can get in; the client
+  // uploads what the compound asks for (photos or PDF), Ibrahim gets a phone alert.
+  if (q("#permitFiles")) q("#permitFiles").onchange = async () => {
+    const fs = [...q("#permitFiles").files].slice(0, 10), sp = q("#permitBtn span"), label = sp.textContent; q("#permitFiles").value = "";
+    if (!fs.length) return; let n = 0;
+    for (const f of fs) {
+      sp.textContent = `بنبعت ${n + 1} من ${fs.length}…`;
+      let ok = DEMO || !LIVE;
+      if (!ok) try { const pdf = f.type === "application/pdf" || /\.pdf$/i.test(f.name);
+        if (pdf && f.size > 7.9e6) { alert("الملف كبير، ابعته على واتساب."); sp.textContent = label; return; }
+        const r = await fetch(API + "up", { method: "POST", headers: { "Content-Type": pdf ? "application/pdf" : "image/jpeg" }, body: pdf ? f : await shrink(f) }); ok = r.ok && (await r.json()).ok; } catch (e) {}
+      if (!ok) { alert("الإنترنت فصل، جرّب تاني."); sp.textContent = label; return; }
+      n++;
+    }
+    sp.textContent = "…";
+    if (await record("permit", { text: n + (n === 1 ? " ملف" : n === 2 ? " ملفين" : " ملفات") })) home(); else sp.textContent = label;
+  };
   if (q("#okDesign")) q("#okDesign").onclick = async () => { q("#okDesign").disabled = true; await record("design", {}); home(); };
   // A change to the design (Ibrahim 2026-11-30): he writes it (photos if he likes) here; Ibrahim gets it as a phone alert and
   // the page waits on «بنعدّل التصميم» until the new version is put (client_link.py put with "design" clears "edit").
