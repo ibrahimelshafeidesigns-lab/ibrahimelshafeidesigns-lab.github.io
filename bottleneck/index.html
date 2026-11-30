@@ -104,6 +104,34 @@ h2{font-size:clamp(32px,4.6vw,68px);line-height:1.04;font-weight:700;margin-bott
 .step{opacity:0;transform:translateY(30px) scale(.96);transition:opacity .7s,transform .7s cubic-bezier(.16,.8,.2,1)}
 .step.shown{opacity:1;transform:none}
 @media (max-width:760px){.demo{grid-template-columns:minmax(0,1fr)}}
+.slide.cold{background:rgba(0,0,0,.94)}
+#call{position:fixed;z-index:25;left:50%;top:50%;width:min(360px,80vw);padding:36px 28px 30px;border-radius:34px;text-align:center;background:rgba(20,33,61,.82);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 30px 120px rgba(0,0,0,.6);opacity:0;pointer-events:none;transform:translate(-50%,-40%) scale(.9);transition:opacity .6s,transform .7s cubic-bezier(.16,.8,.2,1)}
+#call.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#call.ringing{animation:callShake 3s infinite}
+@keyframes callShake{0%,40%,100%{margin-left:0}3%,11%,19%,27%{margin-left:-7px}7%,15%,23%,31%{margin-left:7px}}
+#call.declined{opacity:0;transform:translate(-50%,-140%) scale(.85)}
+.cav{width:96px;height:96px;margin:0 auto 18px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 0 rgba(242,179,61,.6)}
+#call.ringing .cav{animation:ripple 1.5s infinite}
+@keyframes ripple{to{box-shadow:0 0 0 28px rgba(242,179,61,0)}}
+.cname{font-family:'Space Grotesk',Arial,sans-serif;font-size:34px;font-weight:700}
+.cstat{color:var(--soft);font-size:17px;margin-top:6px}
+#call.ringing .cstat{animation:pulse 1.4s infinite}
+.cbtns{display:flex;justify-content:space-around;margin-top:30px}
+.cb{width:66px;height:66px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;color:#fff}
+.cb.no{background:#E5484D}.cb.yes{background:#30A46C}
+#black{position:fixed;inset:0;z-index:24;background:#000;opacity:0;pointer-events:none;transition:opacity .5s}
+#black.on{opacity:1;transition:opacity .25s}
+.slide.active.late .r{animation-delay:2.3s}
+.slide.active.late .d1{animation-delay:2.6s}.slide.active.late .d3{animation-delay:3.4s}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:clamp(10px,1.6vw,24px);position:relative}
+.node{padding:clamp(18px,2.4vw,34px);text-align:center;position:relative;z-index:2}
+.node .t{font-size:clamp(22px,2.6vw,38px);font-weight:700;margin-bottom:6px}
+.node p:not(.t){font-size:clamp(14px,1.5vw,20px);color:var(--soft);line-height:1.4}
+.node.me{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),0 0 80px rgba(242,179,61,.35);transform:scale(.88);animation:neck 2.4s ease-in-out infinite}
+.node.me .t{color:var(--gold)}
+@keyframes neck{50%{box-shadow:0 0 0 2px var(--gold),0 0 120px rgba(242,179,61,.6)}}
+.arrow{font-family:'Space Grotesk',Arial,sans-serif;font-size:clamp(30px,4vw,60px);color:var(--gold);position:relative;z-index:2}
+.flowfx{position:absolute;inset:-30px 0;width:100%;height:calc(100% + 60px);pointer-events:none;z-index:3}
 .verdict{margin-top:24px;font-size:clamp(18px,2vw,28px);line-height:1.4;opacity:0;transition:opacity .8s}
 .verdict.on{opacity:1}
 .runbtn{margin-top:22px;padding:16px 30px;border-radius:999px;border:none;background:var(--gold);color:var(--navy);font-weight:700;font-size:clamp(15px,1.5vw,20px);cursor:pointer}
@@ -135,6 +163,7 @@ body.shake #stage{animation:screenBuzz .55s linear}
 @media (max-width:760px){.flow{grid-template-columns:minmax(0,1fr)}.arrow{transform:rotate(90deg);text-align:center}}
 
 @media (max-width:760px){
+  .flow{grid-template-columns:minmax(0,1fr)}.arrow{transform:rotate(90deg);text-align:center}
   .cards,.compare,.exp,.join{grid-template-columns:minmax(0,1fr)}
   .stats{grid-template-columns:minmax(0,1fr)}
   .split{flex-direction:column;align-items:flex-start}
@@ -160,6 +189,9 @@ body.shake #stage{animation:screenBuzz .55s linear}
 </div>
 
 <div id="stage">
+
+<section class="slide cold" data-cam="0" data-aud="cold" data-call="ring">
+</section>
 
 <section class="slide" data-cam="0" data-aud="cover">
 <div class="inner">
@@ -217,7 +249,7 @@ body.shake #stage{animation:screenBuzz .55s linear}
 <div class="inner">
 <p class="eyebrow r">The root cause</p>
 <h2 class="r d1">Every piece of information passes through one person</h2>
-<div class="flow r d2">
+<div class="flow r d2"><canvas class="flowfx"></canvas>
 <div class="node glass"><p class="t">Client</p><p>Ideas, measurements, changes</p></div>
 <div class="arrow">→</div>
 <div class="node glass me"><p class="t">Me</p><p>Designer, manager, translator, memory</p></div>
@@ -317,7 +349,7 @@ body.shake #stage{animation:screenBuzz .55s linear}
 </div>
 </section>
 
-<section class="slide" data-cam="15" data-aud="lesson">
+<section class="slide late" data-cam="15" data-aud="lesson" data-pause="1">
 <div class="inner">
 <p class="eyebrow r">The key takeaway</p>
 <p class="statement r d1">The goal isn’t to work harder.<br><span class="shine">It’s to become unnecessary.</span></p>
@@ -339,23 +371,31 @@ body.shake #stage{animation:screenBuzz .55s linear}
 </div>
 </section>
 
-<section class="slide" data-cam="0" data-aud="thanks" data-buzzall="2">
+<section class="slide" data-cam="0" data-aud="thanks" data-call="ring" data-steps="1">
 <div class="inner">
-<h1 class="r">Thank you for<br><span class="shine">your attention</span></h1>
-<p class="lead r d2" style="margin-top:24px">I welcome any questions or reflections.</p>
-<p class="name r d3">Ibrahim Ali</p>
+<p class="eyebrow step" data-step="1">Call declined · the workshop can handle it now</p>
+<h1 class="step" data-step="1">Thank you for<br><span class="shine">your attention</span></h1>
+<p class="lead step" data-step="1" style="margin-top:24px">I welcome any questions or reflections.</p>
+<p class="name step" data-step="1">Ibrahim Ali</p>
 </div>
 </section>
 
 </div>
 
 
+<div id="call" aria-hidden="true">
+  <div class="cav"><svg viewBox="0 0 64 64" width="64" height="64"><g fill="none" stroke="#14213D" stroke-width="3.5" stroke-linejoin="round"><rect x="12" y="14" width="40" height="38" rx="3"/><line x1="12" y1="27" x2="52" y2="27"/><line x1="12" y1="40" x2="52" y2="40"/><line x1="32" y1="14" x2="32" y2="52"/></g></svg></div>
+  <p class="cname">Workshop</p>
+  <p class="cstat" id="cstat">calling…</p>
+  <div class="cbtns"><span class="cb no">✕</span><span class="cb yes">✆</span></div>
+</div>
+<div id="black"></div>
 <div id="hud"><div></div><div id="nav"><span id="count"></span><button id="prev" aria-label="Previous slide">‹</button><button id="next" aria-label="Next slide">›</button></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
-const NOTES = ["Good morning, everyone. My name is Ibrahim Ali. Today I want to talk about a problem I live with every single day: what happens when an entire business depends on one person, and that person is also a full-time university student.", "Did you hear that? That is what my phone does all day long: another call, another question from the workshop. Between lectures, while I study, and late at night. (Press B to buzz again.)", "Let me explain my situation. I am a university student, with lectures, assignments and examinations. At the same time, I own and run a workshop that produces custom cabinetry and kitchens, from design to installation. I lead a team of skilled craftsmen who are accustomed to pen, paper and verbal instructions. And I answer to clients and to an investor.", "This problem has a name in business: key-person dependency. It describes a business that cannot function without one individual, because their knowledge, decisions and relationships are concentrated in a single mind. When that person is absent, everything stalls.", "In my workshop, it manifests in four ways. First, every decision waits for me: a measurement, a material, a client's change. Second, crucial knowledge lives only in my head. Third, verbal instructions and rough sketches are easily misinterpreted. And fourth, when I am at university, errors occur, and they cost material, time and trust.", "The root cause is simple. Every piece of information flows from the client, through me, to the workers. I am the designer, the manager, the translator and the memory. Like the neck of a bottle, no matter how much flows in, only so much can pass through. That is the bottleneck.", "This is not only my experience. The construction industry, the closest to mine, has measured it. A study by PlanGrid and FMI of nearly 600 professionals found that 48 percent of all rework is caused by poor communication and poor project information. Professionals spend five and a half hours a week just hunting for data like revised drawings and cut sheets, and fourteen and a half hours a week, almost two full working days, on avoidable issues.", "Let me ask you a question, and please answer it honestly in your mind: could your workplace, or your family's business, run for a week without its key person? For many of us, the honest answer is no.", "Now a quick experiment. Read these instructions and tell me: how many shelves are in the right cabinet? (Give the class a few seconds.) (Click.) Now here is the same information as a drawing. (Click.) The answer is three. Same information: one version takes effort to decode, the other takes a single glance. That is exactly why my workers now receive drawings, not explanations.", "So what does being indispensable cost? It costs my education, because every call during a lecture steals attention from my future. It limits growth, because the workshop can only grow as large as one person can supervise. It reduces value, because buyers and investors discount owner-dependent businesses. And it costs wellbeing: there is no day off when everything depends on you.", "One idea changed my thinking. Michael Gerber, in The E-Myth Revisited, says that if your business depends on you, you don't own a business, you have a job. His advice is to work on your business, not just in it.", "So, in October I launched my solution: build a system, not a hero. Zain is one source of truth where every design file is prepared. The workers app delivers clear, visual shop drawings straight to every worker's phone. One standard for every file, designed to feel like pen and paper so the workers adopt it instantly. And finally, people and technology: a new operations manager for daily decisions, supported by AI agents that catch problems early.", "Here is the transformation. Before, every answer came from my phone, instructions were verbal, knowledge was locked in my head, and my studies were constantly interrupted. After: answers live inside the system, shop drawings are standardised and visual, knowledge is documented and shared, and I have focused time for my studies.", "To be honest, the system is still being refined, and not everything works perfectly yet. But every question that no longer reaches my phone is a small victory, and proof that the workshop can stand on its own.", "The key takeaway: the goal isn't to work harder. It's to become unnecessary. A business that needs me every minute isn't free, and neither am I.", "These are the references behind every figure and idea in this presentation.", "Thank you very much for your attention. I would be delighted to answer any questions or hear your reflections."];
+const NOTES = ["(Let the phone ring for a few seconds in silence. Look at it, then at the audience.) This call comes to me about [__] times a day. (Click to decline it and reveal the title.)", "Good morning, everyone. My name is Ibrahim Ali. Today I want to talk about a problem I live with every single day: what happens when an entire business depends on one person, and that person is also a full-time university student.", "Did you hear that? That is what my phone does all day long: another call, another question from the workshop. Between lectures, while I study, and late at night. (Press B to buzz again.)", "Let me explain my situation. I am a university student, with lectures, assignments and examinations. At the same time, I own and run a workshop that produces custom cabinetry and kitchens, from design to installation. I lead a team of skilled craftsmen who are accustomed to pen, paper and verbal instructions. And I answer to clients and to an investor.", "This problem has a name in business: key-person dependency. It describes a business that cannot function without one individual, because their knowledge, decisions and relationships are concentrated in a single mind. When that person is absent, everything stalls.", "In my workshop, it manifests in four ways. First, every decision waits for me: a measurement, a material, a client's change. Second, crucial knowledge lives only in my head. Third, verbal instructions and rough sketches are easily misinterpreted. And fourth, when I am at university, errors occur, and they cost material, time and trust.", "The root cause is simple. Every piece of information flows from the client, through me, to the workers. (Point at the particles piling up.) Watch what happens: everything arrives, but only a trickle gets through. I am the designer, the manager, the translator and the memory. That is the bottleneck.", "This is not only my experience. The construction industry, the closest to mine, has measured it. A study by PlanGrid and FMI of nearly 600 professionals found that 48 percent of all rework is caused by poor communication and poor project information. Professionals spend five and a half hours a week just hunting for data like revised drawings and cut sheets, and fourteen and a half hours a week, almost two full working days, on avoidable issues.", "Let me ask you a question, and please answer it honestly in your mind: could your workplace, or your family's business, run for a week without its key person? For many of us, the honest answer is no.", "Now a quick experiment. Read these instructions and tell me: how many shelves are in the right cabinet? (Give the class a few seconds.) (Click.) Now here is the same information as a drawing. (Click.) The answer is three. Same information: one version takes effort to decode, the other takes a single glance. That is exactly why my workers now receive drawings, not explanations.", "So what does being indispensable cost? It costs my education, because every call during a lecture steals attention from my future. It limits growth, because the workshop can only grow as large as one person can supervise. It reduces value, because buyers and investors discount owner-dependent businesses. And it costs wellbeing: there is no day off when everything depends on you.", "One idea changed my thinking. Michael Gerber, in The E-Myth Revisited, says that if your business depends on you, you don't own a business, you have a job. His advice is to work on your business, not just in it.", "So, in October I launched my solution: build a system, not a hero. Zain is one source of truth where every design file is prepared. The workers app delivers clear, visual shop drawings straight to every worker's phone. One standard for every file, designed to feel like pen and paper so the workers adopt it instantly. And finally, people and technology: a new operations manager for daily decisions, supported by AI agents that catch problems early.", "Here is the transformation. Before, every answer came from my phone, instructions were verbal, knowledge was locked in my head, and my studies were constantly interrupted. After: answers live inside the system, shop drawings are standardised and visual, knowledge is documented and shared, and I have focused time for my studies.", "To be honest, the system is still being refined, and not everything works perfectly yet. But every question that no longer reaches my phone is a small victory, and proof that the workshop can stand on its own.", "(The screen goes dark for two seconds. Stay silent and let it land.) The key takeaway: the goal isn't to work harder. It's to become unnecessary. A business that needs me every minute isn't free, and neither am I.", "These are the references behind every figure and idea in this presentation.", "(The phone rings once more. Look at it calmly and do not answer.) The workshop can handle it now. (Click.) Thank you very much for your attention. I would be delighted to answer any questions or hear your reflections."];
 const Q = new URLSearchParams(location.search);
 const AUDIENCE = false;
 const SPEAKER = Q.has('speaker');
@@ -379,6 +419,28 @@ function buzzSound(ms){
     o.start(t); lfo.start(t); o.stop(t+ms/1000+0.02); lfo.stop(t+ms/1000+0.02);
   }catch(e){}
 }
+let ringTimer=null;
+function ringOnce(){
+  if(!actx) return;
+  try{
+    const t0=actx.currentTime;
+    [0,0.5].forEach(off=>{
+      for(let k=0;k<8;k++){
+        const t=t0+off+k*0.05, o=actx.createOscillator(), g=actx.createGain();
+        o.type='sine'; o.frequency.value=k%2?1318.5:1046.5;
+        g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.16,t+0.008); g.gain.exponentialRampToValueAtTime(0.0001,t+0.048);
+        o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t+0.05);
+      }
+    });
+  }catch(e){}
+}
+function startRing(){ stopRing(); const c=document.getElementById('call'); c.classList.remove('declined'); document.getElementById('cstat').textContent='calling…'; c.classList.add('on','ringing');
+  const tick=()=>{ ringOnce(); if(window.pulseScene) window.pulseScene(); };
+  tick(); ringTimer=setInterval(tick,3000); }
+function stopRing(){ if(ringTimer){ clearInterval(ringTimer); ringTimer=null; } }
+function hideCall(declined){ stopRing(); const c=document.getElementById('call'); c.classList.remove('ringing');
+  if(declined){ document.getElementById('cstat').textContent='Call declined'; c.classList.add('declined'); setTimeout(()=>c.classList.remove('on','declined'),800); }
+  else c.classList.remove('on'); }
 function shakeScreen(){
   document.body.classList.remove('shake'); void document.body.offsetWidth; document.body.classList.add('shake');
   const f=$('#flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
@@ -458,7 +520,45 @@ function realVibrate(pattern){
 
 function hash(str){ let h=2166136261; for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
 
-/* =============== PRESENTER =============== */
+let jamRAF=null;
+function stopJam(){ if(jamRAF){ cancelAnimationFrame(jamRAF); jamRAF=null; } }
+function startJam(cv){
+  stopJam();
+  const flow=cv.parentElement, ctx=cv.getContext('2d'); const nodes=flow.querySelectorAll('.node');
+  let P=[], spawn=0, release=0, last=performance.now(), passed=0;
+  function geom(){ const d=Math.min(devicePixelRatio,2);
+    cv.width=cv.clientWidth*d; cv.height=cv.clientHeight*d; ctx.setTransform(d,0,0,d,0,0);
+    const r=[...nodes].map(n=>({x:n.offsetLeft,y:n.offsetTop+30,w:n.offsetWidth,h:n.offsetHeight}));
+    return r; }
+  let R=null, wait=900;
+  function frame(now){
+    const dt=Math.min((now-last)/1000,0.05); last=now;
+    if(!R||!R[0].w){ R=geom(); }
+    if(!R[0].w){ jamRAF=requestAnimationFrame(frame); return; }
+    if(wait>0){ wait-=dt*1000; jamRAF=requestAnimationFrame(frame); return; }
+    const [c,m,w]=R, cy=c.y+c.h/2;
+    spawn+=dt; if(spawn>0.07&&P.length<260){ spawn=0; P.push({x:c.x+c.w-6,y:cy+(Math.random()-.5)*c.h*.5,vx:180+Math.random()*120,st:0,j:Math.random()*6}); }
+    release+=dt;
+    const gate=m.x+6; let queued=P.filter(p=>p.st===1);
+    if(release>0.85&&queued.length){ release=0; queued.sort((a,b)=>b.x-a.x)[0].st=2; passed++; }
+    ctx.clearRect(0,0,cv.clientWidth,cv.clientHeight);
+    queued=0;
+    P.forEach(p=>{
+      if(p.st===0){ p.x+=p.vx*dt; p.y+=(cy-p.y)*dt*1.5; const limit=gate-4-Math.floor(queued/1)*0; if(p.x>=gate-2){ p.st=1; p.qx=gate-8-Math.random()*Math.min(110,(P.filter(q=>q.st===1).length)*1.1); p.qy=cy+(Math.random()-.5)*Math.min(m.h*1.1,40+P.filter(q=>q.st===1).length*0.9); } }
+      else if(p.st===1){ p.x+=(p.qx-p.x)*dt*6; p.y+=(p.qy-p.y)*dt*6; p.j+=dt*12; p.x+=Math.sin(p.j)*0.3; }
+      else if(p.st===2){ p.x+=160*dt; p.y+=(cy-p.y)*dt*3; if(p.x>w.x+10) p.st=3; }
+      else if(p.st===3){ p.x+=120*dt; p.a=(p.a||1)-dt*1.2; }
+      const a=p.st===3?Math.max(0,p.a):1, rad=p.st===1?2.6:2.2;
+      ctx.beginPath(); ctx.arc(p.x,p.y,rad,0,6.283); ctx.fillStyle=p.st===2||p.st===3?'rgba(255,240,200,'+a+')':'rgba(242,179,61,'+(p.st===1?0.95:0.8)+')';
+      ctx.shadowColor='#F2B33D'; ctx.shadowBlur=p.st===1?8:4; ctx.fill();
+    });
+    P=P.filter(p=>!(p.st===3&&p.a<=0));
+    jamRAF=requestAnimationFrame(frame);
+  }
+  addEventListener('resize',()=>{ R=null; },{once:true});
+  jamRAF=requestAnimationFrame(frame);
+}
+
 if(!AUDIENCE && !SPEAKER){
   const slides=[...document.querySelectorAll('.slide')];
   let i=0, busy=false, started=false;
@@ -478,11 +578,15 @@ if(!AUDIENCE && !SPEAKER){
   function enter(s){
     window.setStation && window.setStation(+s.dataset.cam||0, ['cover','buzz','quote','lesson','thanks'].includes(s.dataset.aud));
     step=0; setSteps(s,0); countUp(s);
+    if(s.dataset.call==='ring') setTimeout(()=>{ if(slides[i]===s&&step===0) startRing(); }, s.dataset.aud==='cold'?300:1200);
+    if(s.dataset.pause){ const bk=document.getElementById('black'); bk.classList.add('on'); setTimeout(()=>bk.classList.remove('on'),2100); }
+    if(s.querySelector('.flowfx')) startJam(s.querySelector('.flowfx')); else stopJam();
     if(s.dataset.buzzall) setTimeout(()=>buzzRoom(+s.dataset.buzzall),900);
   }
     function show(n,dir){
     if(busy||n<0||n>=slides.length||n===i) return; busy=true;
     const cur=slides[i], nxt=slides[n];
+    if(cur.dataset.call) hideCall(cur.dataset.aud==='cold');
     slides.forEach(s=>s.classList.remove('in','out','back'));
     cur.classList.add('out'); nxt.classList.add('in'); if(dir<0){cur.classList.add('back'); nxt.classList.add('back');}
     cur.classList.remove('active'); nxt.classList.add('active'); i=n; hud(); enter(nxt);
@@ -495,8 +599,8 @@ if(!AUDIENCE && !SPEAKER){
   function hud(){ toSpeaker(); $('#prog').style.width=((i+1)/slides.length*100)+'%'; $('#count').textContent=(i+1)+' / '+slides.length; history.replaceState(null,'','#'+(i+1)); }
   let step=0;
   function setSteps(s,k){ s.querySelectorAll('.step').forEach(e=>e.classList.toggle('shown',+e.dataset.step<=k)); }
-  const next=()=>{ const s=slides[i], max=+(s.dataset.steps||0); if(step<max){ step++; setSteps(s,step); if(window.pulseScene) window.pulseScene(); toSpeaker(); return; } show(i+1,1); };
-  const prev=()=>{ if(step>0){ step--; setSteps(slides[i],step); toSpeaker(); return; } show(i-1,-1); };
+  const next=()=>{ const s=slides[i], max=+(s.dataset.steps||0); if(step<max){ step++; if(s.dataset.call) hideCall(true); setSteps(s,step); if(window.pulseScene) window.pulseScene(); toSpeaker(); return; } show(i+1,1); };
+  const prev=()=>{ if(step>0){ step--; setSteps(slides[i],step); if(step===0&&slides[i].dataset.call) startRing(); toSpeaker(); return; } show(i-1,-1); };
   const h0=parseInt(location.hash.slice(1),10); if(h0>=1&&h0<=slides.length) i=h0-1;
   slides[i].classList.add('active'); hud(); window.setStation && window.setStation(+slides[i].dataset.cam||0);
 
