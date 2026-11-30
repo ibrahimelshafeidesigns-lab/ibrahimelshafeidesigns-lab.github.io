@@ -756,7 +756,10 @@ const span = t => String(t || "").replace(/^\s*(\d+)\s*[–-]\s*(\d+)/, "من $1
 function home() {
   const now = step(), s = Math.max(C.stage || 0, STEP_STAGE[now] || 0);   // the dots never lag behind the step
   // Greeting only on the first page he sees; after that just the project name.
-  const first = now === "missing" || now === "rough" || (now === "wait_rough" && !C.rough);
+  // Greeting only on the very first page he sees, never again later in the journey or on added works (Ibrahim 2026-11-30).
+  const page = jid() + ":" + now, hi = localStorage.getItem("hi:" + id);
+  const first = !J && (hi ? hi === page : (now === "missing" || now === "rough" || (now === "wait_rough" && !C.rough)));
+  if (first && !hi) localStorage.setItem("hi:" + id, page);
   let h = (DEMO ? `<p class="demo">نسخة تجربة<button id="demoReset">↺ من الأول</button></p>` : "")
     + (first ? `<h1>أهلاً ${C.name}</h1>` : "") + `<p class="sub${first ? "" : " kicker"}">${now === "make" && works(ROOT).length > 1 ? C.name : C.project || ""}</p>
     <div class="dots">${STAGES.map((_, i) => `<i class="${i < s ? "done" : i === s ? "now" : ""}"></i>`).join("")}</div>`;
