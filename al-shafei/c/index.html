@@ -157,6 +157,7 @@ ul.miss li:last-child { border-bottom: 1px solid var(--line); }
 .brief .pk button.on span { color: var(--copper); }
 .brief .pk button.on:after { content: "✓"; position: absolute; top: 6px; inset-inline-start: 6px; width: 22px; height: 22px; border-radius: 50%; background: var(--copper); color: #fff; font: 600 12px/22px sans-serif; text-align: center; }
 .brief .mpic { margin-top: 12px; display: inline-block; }
+.brief label.mi.mpic.prow { display: flex; width: 100%; align-items: center; justify-content: space-between; margin-top: 14px; }   /* lines up with the size rows */
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .chip { height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 18px; background: none; font: 400 14px var(--sans); color: var(--ink); cursor: pointer; }
 .chip.on { border-color: var(--copper); background: var(--copper); color: #fff; }
@@ -567,7 +568,7 @@ function briefHtml(fields) {
     if (t === "shape") return `<li class="bq"><p class="q">${f[1]}</p><div class="chips shp" data-id="${f[0]}" data-t="one">${SHAPES.map(x => `<button type="button" class="chip" data-o="${x[0]}">${x[1] ? planSvg(x) : ""}${x[0]}</button>`).join("")}</div>
       <div class="sides" id="sides"></div>
       <div class="sides"><div><div class="mi"><span>ارتفاع السقف</span><label class="numin"><input type="number" inputmode="decimal" min="0" placeholder="اكتب" data-id="h"><small>سم</small></label></div></div></div>
-      <label class="mi mpic"><span>رسمة بإيدك؟</span><b class="add">+ صوّرها</b><input type="file" accept="image/*" multiple hidden data-f="plan"></label><div class="thumbs" id="bt_plan"></div></li>`;
+      <label class="mi mpic prow"><span>رسمة بإيدك؟</span><b class="add">+ صوّرها</b><input type="file" accept="image/*" multiple hidden data-f="plan"></label><div class="thumbs" id="bt_plan"></div></li>`;
     if (t === "one" || t === "many") return `<li class="bq"><p class="q">${f[1]}</p><div class="chips" data-id="${f[0]}" data-t="${t}">${f[3].map(o => `<button type="button" class="chip">${o}</button>`).join("")}</div></li>`;
     if (t === "num") return `<li class="mi"><span>${f[1]}</span><label class="numin"><input type="number" inputmode="decimal" min="0" placeholder="اكتب" data-id="${f[0]}"><small>سم</small></label></li>`;
     if (t === "photo") return `<li class="mi mpic"><label><span>${f[1]}</span><b class="add">+ اختار صور</b><input type="file" accept="image/*" multiple hidden data-f="${f[0]}"></label><div class="thumbs" id="bt_${f[0]}"></div></li>`;
