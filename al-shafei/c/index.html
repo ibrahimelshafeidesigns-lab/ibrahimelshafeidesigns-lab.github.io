@@ -119,6 +119,20 @@ ul.miss li:last-child { border-bottom: 1px solid var(--line); }
 .brief .pk button { flex: 0 0 104px; border: 0; padding: 0; background: none; font: 400 13px var(--sans); color: var(--ink); cursor: pointer; position: relative; }
 .brief .pk img { width: 104px; height: 120px; object-fit: cover; display: block; border-radius: 2px; outline: 2px solid transparent; outline-offset: -2px; }
 .brief .pk span { display: block; margin-top: 6px; }
+.brief .pk.dr button { flex: 1 1 0; min-width: 0; }
+.brief .pk.dr svg { width: 100%; height: 84px; display: block; background: #fff; border-radius: 2px; outline: 2px solid var(--line); outline-offset: -2px; padding: 6px; box-sizing: border-box; }
+.brief .pk.dr svg *:not([fill]) { fill: none; }
+.brief .pk.dr svg *:not([stroke]) { stroke: var(--ink); }
+.brief .pk.dr svg * { stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+.brief .pk.dr button.on svg { outline-color: var(--copper); }
+.chips.shp .chip { display: inline-flex; align-items: center; gap: 6px; }
+.chips.shp svg { width: 18px; height: 18px; }
+.shp svg *, .sides svg path { fill: none; stroke: currentColor; stroke-linecap: round; }
+.sides { display: flex; gap: 14px; align-items: center; }
+.sides:empty { display: none; }
+.sides .plan svg { width: 78px; height: 78px; color: var(--copper); }
+.sides .plan text { font: 600 6px var(--sans); fill: var(--copper); stroke: none; }
+.sides > div:last-child { flex: 1; }
 .brief .pk button.on img { outline-color: var(--copper); }
 .brief .pk button.on span { color: var(--copper); }
 .brief .pk button.on:after { content: "✓"; position: absolute; top: 6px; inset-inline-start: 6px; width: 22px; height: 22px; border-radius: 50%; background: var(--copper); color: #fff; font: 600 12px/22px sans-serif; text-align: center; }
@@ -411,16 +425,28 @@ const COLORS_K = [["أبيض", "38/e0/60/38e0601fa03365a794fad7afe452ee1e.jpg"],
   ["خشب فاتح", "2e/0e/e7/2e0ee707542ab8163bb1758782ba8f34.jpg"], ["خشب غامق", "d7/e6/75/d7e675cc40b509ea05a9978cea2ce802.jpg"], ["أخضر", "5e/cb/d4/5ecbd4b9e365a4deb6a1178a48e1b27a.jpg"], ["أزرق كحلي", "8d/42/f4/8d42f4f438ee53218633a429bf519c79.jpg"]];
 const COLORS_F = [["أبيض", "ea/e6/74/eae674c85ead0c767e8bb13c272150e9.jpg"], ["بيج", "f8/fc/b9/f8fcb934af4f6317f0e2f59333b56b2c.jpg"], ["أسود", "96/9d/e6/969de632e52f436eb8f0598f0375a5bd.jpg"], ["خشب فاتح", "74/5c/98/745c989980ffb099af3fd0b539af7e5b.jpg"],
   ["خشب غامق", "f4/d6/fe/f4d6fe149412797410cb76c13b8217ab.jpg"], ["أخضر", "77/56/0a/77560ae293655d17005586bd8dc3d4d1.jpg"], ["أزرق كحلي", "8e/82/c8/8e82c8afd3ee11146c5ef2ed69d21097.jpg"]];
+// dressing looks are drawn, not photos: every dressing is modern, the choice is open, glass doors or both
+const DR_BAY = { open: (x) => `<path d="M${x+3} 16h30"/><path d="M${x+7} 16v22M${x+12} 16v26M${x+17} 16v20M${x+22} 16v24M${x+27} 16v22"/><path d="M${x+3} 52h30M${x+3} 62h30"/><rect x="${x+5}" y="66" width="26" height="8"/>`,
+  glass: (x) => `<path d="M${x+3} 30h30M${x+3} 48h30M${x+3} 62h30" opacity=".35"/><rect x="${x+2}" y="8" width="32" height="68"/><path d="M${x+18} 8v68"/><path d="M${x+6} 30l8-10M${x+6} 40l10-13M${x+22} 30l8-10M${x+22} 40l10-13" opacity=".55"/>` };
+const drSvg = (bays) => `<svg viewBox="0 0 120 84" aria-hidden="true"><rect x="4" y="6" width="112" height="72"/><path d="M40 6v72M80 6v72"/>${bays.map((b, i) => DR_BAY[b](4 + i * 37)).join("")}</svg>`;
+const DR_LOOK = [["مفتوح", drSvg(["open", "open", "open"])], ["ضلف زجاج", drSvg(["glass", "glass", "glass"])], ["الاتنين", drSvg(["glass", "open", "glass"])]];
+const DR_MAT = [["لون سادة", `<svg viewBox="0 0 120 84" aria-hidden="true"><rect x="4" y="6" width="112" height="72" fill="#e4ddd2"/><path d="M40 6v72M80 6v72"/></svg>`],
+  ["خشب", `<svg viewBox="0 0 120 84" aria-hidden="true"><rect x="4" y="6" width="112" height="72" fill="#c29a6c"/><path d="M8 20q30 6 60-2t48 4M8 34q26-5 56 3t52-3M8 50q34 5 62-2t46 3M8 64q28-4 58 2t50-1" stroke="#8a6440" opacity=".6"/><path d="M40 6v72M80 6v72"/></svg>`]];
+// plan of each shape with its sides numbered (the size boxes under it use the same numbers)
+const SHAPES = [["حيطة واحدة", "M6 8h28", 1], ["حرف L", "M6 8h28M6 8v26", 2], ["حرف U", "M6 34V8h28v26", 3], ["لسه مش عارف", "", 0]];
+const NUMS = [[20, 5], [3, 22], [37, 22]];
+const planSvg = (sh, big) => `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="${sh[1]}" stroke-width="${big ? 2.5 : 3}"/>${big ? NUMS.slice(0, sh[2]).map((n, i) => `<text x="${n[0]}" y="${n[1]}" text-anchor="middle">${i + 1}</text>`).join("") : ""}</svg>`;
 const STYLE_NAMES = ["مودرن", "نيو كلاسيك", "كلاسيك", "مينيمال"];
 const SIMPLE = [["look", "الشكل اللي يعجبك", "lookname"], ["w", "العرض لو معاك", "num"], ["color", "اللون", "color", COLORS_F]];
 const BRIEF = {
   kitchen: [["look", "الستايل", "look", LOOKS.kitchen], ["color", "الألوان", "color", COLORS_K],
     ["app", "الأجهزة اللي هتكون في المطبخ", "many", ["بوتاجاز", "مسطح بلت إن", "فرن بلت إن", "ميكرويف", "شفاط", "تلاجة", "ديب فريزر", "غسالة أطباق", "غسالة ملابس", "سخان"]],
     ["isl", "جزيرة أو بار؟", "one", ["جزيرة", "بار", "لا", "حسب المساحة"]], ["h", "ارتفاع السقف", "num"], ["pic", "صور للمكان", "photo"]],
-  dressing: [["look", "الشكل", "look", LOOKS.dressing], ["shape", "شكل الدريسنج", "one", ["حيطة واحدة", "حرف L", "حرف U", "لسه مش عارف"]],
-    ["hang", "تعليق ولا رفوف؟", "one", ["تعليق أكتر", "رفوف أكتر", "نص ونص"]], ["doors", "الضلف", "one", ["بضلف", "مفتوح", "ضلف زجاج"]],
-    ["need", "محتاج فيه إيه كمان؟", "many", ["أدراج", "مكان للجزم", "شنط", "مراية", "تسريحة", "إضاءة جوه"]],
-    ["w", "عرض الحيطان", "num"], ["h", "ارتفاع السقف", "num"], ["color", "اللون", "color", COLORS_F], ["pic", "صور للمكان", "photo"]],
+  dressing: [["look", "الشكل", "draw", DR_LOOK], ["mat", "الخامة", "draw", DR_MAT],
+    ["shape", "شكل الدريسنج", "shape"],
+    ["keep", "هتحط فيه إيه أكتر؟", "many", ["تعليق طويل", "تعليق قصير", "رفوف", "أدراج", "جزم", "شنط"]],
+    ["need", "حاجات زيادة", "many", ["مراية", "تسريحة", "إضاءة جوه"]],
+    ["h", "ارتفاع السقف", "num"], ["pic", "صور للمكان", "photo"]],
   wardrobe: [["look", "الشكل", "look", LOOKS.dressing], ["hang", "تعليق ولا رفوف؟", "one", ["تعليق أكتر", "رفوف أكتر", "نص ونص"]],
     ["doors", "الضلف", "one", ["مفصلي", "سحاب"]], ["w", "عرض الدولاب", "num"], ["h", "ارتفاع السقف", "num"], ["color", "اللون", "color", COLORS_F], ["pic", "صور للمكان", "photo"]],
   bedroom: [["look", "الشكل", "look", LOOKS.bedroom], ["beds", "كام سرير؟", "one", ["سرير واحد", "سريرين", "أكتر"]],
@@ -439,6 +465,10 @@ function briefHtml(fields) {
     if (t === "look" || t === "color") return `<li class="bq"><p class="q">${f[1]}</p>${pickHtml(f, f[3])}</li>`;
     if (t === "lookname") return `<li class="bq"><p class="q">${f[1]}</p><div class="chips" data-id="${f[0]}" data-t="one">${STYLE_NAMES.map(o => `<button type="button" class="chip">${o}</button>`).join("")}</div>
       <label class="mi mpic"><b class="add">+ صورة لحاجة عاجباك</b><input type="file" accept="image/*" multiple hidden data-f="${f[0]}"></label><div class="thumbs" id="bt_${f[0]}"></div></li>`;
+    if (t === "draw") return `<li class="bq"><p class="q">${f[1]}</p><div class="pk dr" data-id="${f[0]}" data-t="one">${f[3].map(x => `<button type="button" data-o="${x[0]}">${x[1]}<span>${x[0]}</span></button>`).join("")}</div></li>`;
+    if (t === "shape") return `<li class="bq"><p class="q">${f[1]}</p><div class="chips shp" data-id="${f[0]}" data-t="one">${SHAPES.map(x => `<button type="button" class="chip" data-o="${x[0]}">${x[1] ? planSvg(x) : ""}${x[0]}</button>`).join("")}</div>
+      <div class="sides" id="sides"></div>
+      <label class="mi mpic"><span>رسمة بإيدك أو مسقط؟</span><b class="add">+ صوّرها</b><input type="file" accept="image/*" multiple hidden data-f="plan"></label><div class="thumbs" id="bt_plan"></div></li>`;
     if (t === "one" || t === "many") return `<li class="bq"><p class="q">${f[1]}</p><div class="chips" data-id="${f[0]}" data-t="${t}">${f[3].map(o => `<button type="button" class="chip">${o}</button>`).join("")}</div></li>`;
     if (t === "num") return `<li class="mi"><span>${f[1]}</span><label class="numin"><input type="number" inputmode="decimal" min="0" placeholder="اكتب" data-id="${f[0]}"><small>سم</small></label></li>`;
     if (t === "photo") return `<li class="mi mpic"><label><span>${f[1]}</span><b class="add">+ اختار صور</b><input type="file" accept="image/*" multiple hidden data-f="${f[0]}"></label><div class="thumbs" id="bt_${f[0]}"></div></li>`;
@@ -783,6 +813,10 @@ function wire() {
       const id = g.dataset.id, o = b.dataset.o || b.textContent;
       if (g.dataset.t === "many") { b.classList.toggle("on"); A[id] = [...g.querySelectorAll("button.on")].map(x => x.dataset.o || x.textContent); }
       else { const on = !b.classList.contains("on"); g.querySelectorAll("button").forEach(x => x.classList.remove("on")); b.classList.toggle("on", on); A[id] = on ? [o] : []; }
+      if (id === "shape") {
+        const sh = SHAPES.find(x => x[0] === (A.shape || [])[0]), box = q("#sides");
+        box.innerHTML = sh && sh[2] ? `<div class="plan">${planSvg(sh, true)}</div><div>${Array.from({ length: sh[2] }, (_, i) => `<div class="mi"><span>${sh[2] > 1 ? "الضلع " + (i + 1) : "طول الحيطة"}</span><label class="numin"><input type="number" inputmode="decimal" min="0" placeholder="اكتب" data-side="${i + 1}"><small>سم</small></label></div>`).join("")}</div>` : "";
+      }
       ready();
     }));
     document.querySelectorAll(".brief input[type=file]").forEach(inp => inp.onchange = () => {
@@ -791,7 +825,7 @@ function wire() {
       inp.closest("label").querySelector(".add").textContent = `✓ ${files[k].length} صور · زوّد`;
       ready();
     });
-    document.querySelectorAll(".brief input[type=number]").forEach(x => x.oninput = ready);
+    q(".brief").addEventListener("input", ready);   // also the side boxes that appear after a shape is picked
     btn.onclick = async () => {
       const label = btn.textContent; btn.disabled = true;
       const all = [].concat(...Object.values(files)); let n = 0;
@@ -803,6 +837,11 @@ function wire() {
         n++;
       }
       const text = fields.map(f => {
+        if (f[2] === "shape") {
+          const sides = [...document.querySelectorAll(".brief input[data-side]")].filter(x => x.value.trim());
+          const sh = A.shape && A.shape.length ? f[1] + ": " + A.shape[0] : "";
+          return [sh].concat(sides.map(x => (sides.length > 1 || x.closest(".sides").querySelectorAll("input").length > 1 ? "الضلع " + x.dataset.side : "طول الحيطة") + ": " + x.value.trim() + " سم")).filter(Boolean).join(" · ");
+        }
         if (f[2] === "num") { const x = document.querySelector(`.brief input[data-id="${f[0]}"]`); return x && x.value.trim() ? f[1] + ": " + x.value.trim() + " سم" : ""; }
         return A[f[0]] && A[f[0]].length ? f[1] + ": " + A[f[0]].join("، ") : "";
       }).filter(Boolean).join(" · ");
