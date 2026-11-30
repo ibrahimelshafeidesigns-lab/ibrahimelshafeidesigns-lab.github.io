@@ -833,7 +833,7 @@ function home() {
   if (now === "book") {
     const v = C.visit_slots;
     h += `<div class="card main"><h2>احجز المعاينة</h2>
-      <p class="t">500 ج.م، تُخصم من السعر.</p>
+      <p class="t">500 ج.م، بتتخصم من السعر لو اتفقنا وبدأنا التصميم.</p>
       <div class="slots" id="days">${v.map((x, i) => { const t = x.times || [x.time]; return `<button class="slot" data-i="${i}"><b>${x.day}</b><span>${t.length === 2 ? "ميعادين" : t.length > 2 ? t.length + " مواعيد" : t[0]}</span></button>`; }).join("")}</div>
       <div class="slots times" id="times"></div>
       ${(said("visit_other") || localStorage.getItem("visitask:" + jid()))
