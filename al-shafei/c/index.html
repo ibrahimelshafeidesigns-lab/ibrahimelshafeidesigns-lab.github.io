@@ -1804,7 +1804,7 @@ async function dress3d(THREE, scene, root, K, ren) {
   ];
   const done = new Map();
   root.traverse(o => {
-    if (o.isLineSegments || o.isLine) { const lm = o.material; lm.color.set(0x2f2b27); lm.transparent = true; lm.opacity = SKETCH ? .75 : .13; lm.depthWrite = false; return; }
+    if (o.isLineSegments || o.isLine) { const lm = o.material; lm.color.set(0x2f2b27); lm.transparent = true; lm.opacity = SKETCH ? .4 : .13; lm.depthWrite = false; return; }
     if (!o.isMesh) return;
     const swap = m => { if (!m || !m.isMeshStandardMaterial) return m; if (!done.has(m)) { const L = LOOK.find(l => l[0].test(m.name || "")); const n = L[1](m); n.side = THREE.DoubleSide; done.set(m, [n, L[2]]); } return done.get(m)[0]; };
     o.material = Array.isArray(o.material) ? o.material.map(swap) : swap(o.material);
@@ -1932,7 +1932,8 @@ async function dress3d(THREE, scene, root, K, ren) {
   return (cam, W, H) => {
     shadows();
     if (!composer) return ren.render(scene, cam);
-    if (!fx) { const c = new composer.EffectComposer(ren); c.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+    if (!fx) { const c = new composer.EffectComposer(ren); c.setPixelRatio(Math.min(devicePixelRatio, sketch ? 2 : 1.5));
+      if (sketch) c.renderTarget1.samples = c.renderTarget2.samples = 4;   // thin door gaps stay unbroken
       c.addPass(new composer.RenderPass(scene, cam));
       const ao = new composer.GTAOPass(scene, cam, W, H); ao.blendIntensity = 1;
       ao.updateGtaoMaterial({ radius: .45, distanceExponent: 1.2, thickness: 1.5, scale: 1.4, samples: 16 });
@@ -1948,8 +1949,8 @@ async function dress3d(THREE, scene, root, K, ren) {
 // small drawing of the room as directions + distance); the paint is the picture's own colours, bled, flattened into
 // washes and laid on warm paper that shows through the light parts and fades out at the edges.
 function sketchLook(THREE, ShaderPass, scene, ren) {
-  const pr = Math.min(devicePixelRatio, 1.5);
-  const rt = new THREE.WebGLRenderTarget(2, 2); rt.depthTexture = new THREE.DepthTexture(2, 2);
+  const pr = Math.min(devicePixelRatio, 2);
+  const rt = new THREE.WebGLRenderTarget(2, 2); rt.depthTexture = new THREE.DepthTexture(2, 2); rt.samples = 4;
   const nm = new THREE.MeshNormalMaterial({ side: THREE.DoubleSide });
   const pass = new ShaderPass({
     uniforms: { tDiffuse: { value: null }, tN: { value: null }, tD: { value: null }, res: { value: new THREE.Vector2(2, 2) }, nf: { value: new THREE.Vector2(.05, 60) }, k: { value: 1 } },
@@ -1974,36 +1975,29 @@ function sketchLook(THREE, ShaderPass, scene, ren) {
         vec2 px = vUv * res / k;                                   // in screen points, the same on every phone
         vec2 wob = (vec2(fbm(px / 38.), fbm(px / 38. + 17.)) - .5) * 2.;
         // paint: a bled, soft sample
-        vec2 bu = vUv + wob * 2.2 * k / res; vec3 c = vec3(0);
+        vec2 bu = vUv + wob * .9 * k / res; vec3 c = vec3(0);
         for (int i = 0; i < 12; i++) { float a = float(i) * 2.399, r = sqrt(float(i) + .5) * .9 * k; c += texture2D(tDiffuse, bu + vec2(cos(a), sin(a)) * r / res).rgb; }
         c /= 12.;
-        c = mix(c, min(c, texture2D(tDiffuse, vUv + wob * .7 * k / res).rgb), .7);   // the model's own thin edges stay as unbroken strokes
-        c = pow(c, vec3(.72));                                      // watercolour is light and clear
+        vec2 g = vec2(.8 * k) / res, gu = vUv; vec3 m = texture2D(tDiffuse, gu).rgb;
+        m = min(m, min(min(texture2D(tDiffuse, gu + vec2(g.x, 0)).rgb, texture2D(tDiffuse, gu - vec2(g.x, 0)).rgb), min(texture2D(tDiffuse, gu + vec2(0, g.y)).rgb, texture2D(tDiffuse, gu - vec2(0, g.y)).rgb)));
+        c = mix(c, min(c, m), .45);                                // the model's own thin edges stay as unbroken strokes
+        c = pow(c, vec3(.48));                                      // light and clear
         float l = lum(c);
-        c = clamp(mix(vec3(l), c, 1.55), 0., 1.);                    // paint is richer than the screen picture
-        float q = l * 6., step_ = (floor(q) + smoothstep(.25, .75, fract(q))) / 6.;
-        c *= mix(1., step_ / max(l, .02), .6);                      // flat washes
-        vec3 paper = vec3(.972, .938, .866);
-        float dens = 1.02 + (fbm(px / 130.) - .5) * .5 + (fbm(px / 34. + 5.) - .5) * .22;   // uneven water
-        vec3 pig = pow(clamp(c * 1.04, 0., 1.), vec3(1.18 * dens));
-        pig = mix(pig, vec3(1), smoothstep(.74, .96, l) * .8);      // lights = bare paper
-        // pigment gathers at the rim of a wash
-        float dx = lum(texture2D(tDiffuse, bu + vec2(4, 0) * k / res).rgb) - lum(texture2D(tDiffuse, bu - vec2(4, 0) * k / res).rgb);
-        float dy = lum(texture2D(tDiffuse, bu + vec2(0, 4) * k / res).rgb) - lum(texture2D(tDiffuse, bu - vec2(0, 4) * k / res).rgb);
-        pig *= 1. - min(.22, length(vec2(dx, dy)) * .7);
+        c = clamp(mix(vec3(l), c, 1.2), 0., 1.);
+        float q = l * 7., step_ = (floor(q) + smoothstep(.2, .8, fract(q))) / 7.;
+        c *= mix(1., step_ / max(l, .02), .35);                     // gentle washes
+        vec3 paper = vec3(.995, .990, .978);
+        float dens = 1. + (fbm(px / 170.) - .5) * .18;              // barely uneven water
+        vec3 pig = pow(clamp(c, 0., 1.), vec3(dens));
+        pig = mix(pig, vec3(1), smoothstep(.72, .93, l) * .9);      // lights = white paper
         vec3 col = paper * pig;
-        // pencil shading in the dark parts
-        float hatch = smoothstep(.55, .95, sin((px.x + px.y * 1.15 + wob.x * 3.) * 1.25));
-        col = mix(col, col * vec3(.62, .58, .55), hatch * smoothstep(.5, .22, l) * .6 * noise(px / 11.));
-        // two light strokes that don't quite meet = a hand
-        float e1 = line(vUv + wob * 1.1 * k / res, .9 * k);
-        float e2 = line(vUv + (vec2(noise(px / 61. + 9.), noise(px / 61. + 31.)) - .5) * 4.5 * k / res, .7 * k);
-        float ink = clamp(e1 * (.55 + .45 * noise(px / 7.)) + e2 * .35 * noise(px / 23.), 0., 1.);
-        col = mix(col, vec3(.17, .13, .10), ink * .9);
-        col *= 1. + (noise(px / 1.6) - .5) * .09 + (noise(px / 5.) - .5) * .05;             // paper grain
-        // the paint stops before the paper's edge
-        vec2 q2 = abs(vUv - .5) * 2.; float edge = max(pow(q2.x, 5.), pow(q2.y, 5.)) + (fbm(px / 60.) - .5) * .55;
-        col = mix(col, paper * (1. + (noise(px / 1.6) - .5) * .06), smoothstep(.72, 1.05, edge) * .92);
+        // one fine, steady pencil line
+        float ink = max(line(vUv, .75 * k), line(vUv, .3 * k));   // two reaches, unwobbled: thin door gaps stay whole
+        col = mix(col, vec3(.27, .24, .22), ink * .66);
+        col *= 1. + (noise(px / 2.2) - .5) * .018;                  // a hint of paper
+        // the paint thins to white at the very edge
+        vec2 q2 = abs(vUv - .5) * 2.; float edge = max(pow(q2.x, 6.), pow(q2.y, 6.)) + (fbm(px / 90.) - .5) * .25;
+        col = mix(col, paper, smoothstep(.78, 1.08, edge) * .85);
         gl_FragColor = vec4(col, 1.);
       }`,
   });
@@ -2028,7 +2022,8 @@ async function build3d(v, src) {
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0xe9e5df);
   scene.add(gltf.scene); gltf.scene.updateMatrixWorld(true);
   // SketchUp shows both sides of every face; so do we (and the wall rays need the inside faces).
-  gltf.scene.traverse(m => m.isMesh && [].concat(m.material).forEach(x => x.side = THREE.DoubleSide));
+  gltf.scene.traverse(m => m.isMesh && [].concat(m.material).forEach(x => { x.side = THREE.DoubleSide;
+    if (SKETCH) { x.polygonOffset = true; x.polygonOffsetFactor = x.polygonOffsetUnits = 2; } }));   // the drawn edges stay whole, not dashed
   const K = read3d(THREE, gltf.scene);
   if (!K.units.length) throw new Error("no units in the model");
 
