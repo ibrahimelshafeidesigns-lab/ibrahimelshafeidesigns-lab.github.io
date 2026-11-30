@@ -275,13 +275,10 @@ body.terms #terms, body:not(.terms) #home { animation: fade .5s ease both; }
 @media (prefers-reduced-motion: reduce) { .card.wait svg path { stroke-dashoffset: 0; } }
 .works { margin-top: 22px; } .works .row span small { display: block; font-size: 12px; color: var(--mute); margin-top: 3px; }
 .works .row span:last-child { text-align: end; } .works .row span:last-child small { margin: 0 0 3px; }
-.match .mrow { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 18px 0 0; padding: 0 0 4px; scrollbar-width: none; }
-.match .mrow::-webkit-scrollbar { display: none; }
-.mcard { flex: 0 0 62%; scroll-snap-align: start; border: 0; padding: 0; background: none; text-align: right; font: inherit; color: var(--ink); cursor: pointer; }
-.mcard img { width: 100%; aspect-ratio: 4/5; object-fit: cover; border-radius: 14px; display: block; outline: 2px solid transparent; outline-offset: 2px; transition: outline-color .2s; }
-.mcard.on img { outline-color: var(--ink); }
-.mcard b { display: block; margin-top: 10px; font-weight: 500; font-size: 15px; }
-.mcard small { display: block; color: var(--mute, #888); font-size: 13px; margin-top: 2px; }
+.match .types { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 18px; }
+.match .types button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 104px; padding: 12px 4px 10px; border: 1px solid var(--line); background: rgba(246,243,238,.6); color: var(--ink); font: 400 14px/1.3 var(--sans); cursor: pointer; transition: color .3s, border-color .3s, background .3s; }
+.match .types svg { width: 46px; height: 46px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.match .types button.on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 .match #moreSend { margin-top: 18px; }
 .linkish { display: block; margin: 16px auto 0; border: 0; background: none; font: inherit; font-size: 14px; color: var(--mute, #888); text-decoration: underline; cursor: pointer; }
 .permit { margin-top: 26px; } .permit .hint { margin-bottom: 10px; }
@@ -377,16 +374,30 @@ function viewOf(R, k) {
 function setRoot(R) { ROOT = R; const ws = works(R), k = ws.findIndex(w => !paidW(w)); J = k < 0 ? ws.length - 1 : k; C = viewOf(R, J); }
 const jid = (j = J) => j ? id + "~" + j : id;   // this phone's own record of his taps, per work
 // What he can add after a deposit.
-// Add more work = our real work that goes with his (Ibrahim 2026-11-30 «not a question, show him work to match his current one»).
-// A client's own "match" [{kind, pic, text}] (pictures picked to go with his kitchen) overrides this list.
-const SITE_IMG = "https://ibrahimelshafeidesigns-lab.github.io/al-shafei/img/";
-const MATCH = [
-  { kind: "وحدة تليفزيون", pic: "tv-units-built-by-our-workshop-12/p12-01-s.jpg", text: "معلّقة، بنفس خشب مطبخك" },
-  { kind: "دريسنج", pic: "mokattam-dressing-room-14/p14-01-s.jpg", text: "أدراج وإضاءة جوه" },
-  { kind: "غرفة نوم", pic: "master-bedroom-built-by-our-workshop-60/p60-01-s.jpg", text: "دولاب بإضاءة وضلفة زجاج" },
-  { kind: "مكتب", pic: "home-office-built-by-our-workshop-63/p63-01-s.jpg", text: "مكتب ودواليب حيطة" },
-  { kind: "جزامة ومدخل", pic: "entrance-consoles-built-by-our-workshop-69/p69-01-s.jpg", text: "جزامة وتكسيد خشب للمدخل" },
-];
+// Add more work = the same unit cards with a drawn outline as the client's first brief form (Ibrahim 2026-11-30: no pictures,
+// "cards with an icon of that cabinet ... like the first link"); icons copied from workers\brief.html ICON.
+const MORE = [["kitchen", "مطبخ"], ["laundry", "وحدة غسيل"], ["bathroom", "وحدات حمام"], ["dressing", "دريسنج"], ["wardrobe", "دولاب"], ["bedroom", "غرفة نوم"],
+  ["bed", "سرير"], ["kids", "أوضة أطفال"], ["tv", "وحدة تليفزيون"], ["living", "ريسبشن ومعيشة"], ["library", "مكتبة"], ["buffet", "بوفيه ونيش"],
+  ["panel", "تجليد حوائط"], ["shoe", "جزامة"], ["console", "كونسول ومدخل"], ["office", "مكتب"]];
+const ICON = {
+  apartment: '<rect x="7" y="9" width="34" height="30"/><path d="M22 9v15M7 24h23M30 24v7M30 36v3M22 30v9"/>',
+  kitchen: '<rect x="6" y="7" width="36" height="10"/><path d="M18 7v10M30 7v10"/><rect x="4" y="25" width="40" height="2.5"/><rect x="6" y="27.5" width="36" height="13"/><path d="M18 27.5v13M30 27.5v13M10 31h4M22 31h4M34 31h4M25 25v-4a2 2 0 0 1 4 0"/>',
+  dressing: '<rect x="8" y="6" width="32" height="36"/><path d="M12 12h24M17 12l-3.5 5h7zM27 12l-3.5 5h7zM8 27h32M24 27v15M8 32h16M8 37h16M14 29.5h4M14 34.5h4M14 39.5h4"/>',
+  bedroom: '<rect x="6" y="12" width="26" height="11" rx="2"/><rect x="4" y="23" width="30" height="10"/><path d="M6 33v4M32 33v4M10 19h7v4h-7zM20 19h7v4h-7z"/><rect x="37" y="24" width="7" height="9"/><path d="M39 28h3M40.500 24v-6M38 18h5l-1-4h-3z"/>',
+  bathroom: '<rect x="16" y="5" width="16" height="14" rx="1"/><rect x="9" y="25" width="30" height="3"/><rect x="11" y="28" width="26" height="13"/><path d="M24 28v13M20 33v3M28 33v3M24 25v-3h3"/>',
+  tv: '<rect x="9" y="7" width="30" height="18" rx="1"/><rect x="5" y="31" width="38" height="8"/><path d="M17.500 31v8M30.500 31v8M9 39v3M39 39v3M22 35h4"/>',
+  kids: '<path d="M8 6v36M40 6v36M8 14h32v5H8M8 30h32v5H8M33 19v11M37 19v11M33 24.500h4"/>',
+  bed: '<rect x="8" y="9" width="32" height="14" rx="2"/><rect x="5" y="23" width="38" height="11"/><path d="M8 34v5M40 34v5M12 17h10v6H12zM26 17h10v6H26z"/>',
+  wardrobe: '<rect x="10" y="5" width="28" height="35"/><path d="M24 5v35M21.500 20v5M26.500 20v5M13 40v3M35 40v3"/>',
+  shoe: '<rect x="10" y="7" width="28" height="33"/><path d="M10 18h28M10 29h28M21 12.500h6M21 23.500h6M21 34.500h6M13 40v3M35 40v3"/>',
+  console: '<circle cx="24" cy="13" r="8"/><rect x="7" y="28" width="34" height="5"/><path d="M10 33v9M38 33v9M21 30.500h6"/>',
+  office: '<rect x="13" y="7" width="15" height="10" rx="1"/><path d="M20.500 17v4M17 21h7"/><rect x="5" y="21" width="38" height="3"/><rect x="29" y="24" width="12" height="16"/><path d="M29 32h12M33.500 28h3M33.500 36h3M8 24v16"/>',
+  library: '<rect x="10" y="5" width="28" height="38"/><path d="M10 15h28M10 25h28M10 34h28M14 8v7M17 9v6M20 8v7M27 18v7M30 19v6M33 18v7M15 28v6M18 27v7M24 37h8"/>',
+  living: '<rect x="11" y="14" width="26" height="12" rx="3"/><rect x="9" y="26" width="30" height="8" rx="2"/><rect x="4" y="21" width="6" height="13" rx="2"/><rect x="38" y="21" width="6" height="13" rx="2"/><path d="M9 34v4M39 34v4"/>',
+  buffet: '<rect x="5" y="17" width="38" height="18"/><path d="M17.500 17v18M30.500 17v18M14 26v3M21 26v3M27 26v3M34 26v3M8 35v6M40 35v6M22 17v-5a2 2 0 0 1 4 0v5"/>',
+  panel: '<rect x="7" y="7" width="34" height="34"/><path d="M13 7v34M19 7v34M25 7v34M31 7v34M36 7v34"/>',
+  laundry: '<rect x="10" y="5" width="28" height="38"/><path d="M10 17h28M14 11h8M30 11h4"/><circle cx="24" cy="30" r="8"/><circle cx="24" cy="30" r="4"/>'
+};
 // The install date is set by the deposit (Ibrahim 2026-11-30): paid_on + the quote's days (terms: 45 days from the deposit).
 function installDay(w) {
   const p0 = (w.payments || [])[0] || {}, days = parseInt(String((w.quote && w.quote.days) || "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))) || 45;
@@ -640,10 +651,10 @@ function home() {
       </div>`;
     const have = ws.map(w => (w.project || "").split("·")[0].trim());
     const first = have[0] || "مطبخك", mine = /^مطبخ/.test(first) ? "مطبخك" : first;
-    const pool = (ROOT.match || MATCH).filter(m => !have.some(x => x && (x === m.kind || m.kind.startsWith(x) || x.startsWith(m.kind))));
+    const pool = MORE.filter(m => !have.some(x => x && (x === m[1] || x.startsWith(m[1]) || m[1].startsWith(x))));
     if (pool.length && ws.length < 10) h += `<div class="card match"><h2>يكمّل ${esc(mine)}</h2>
-      <p class="t">من شغلنا، بنفس الخامات والألوان. اختار اللي يعجبك ونجهزلك السعر.</p>
-      <div class="mrow" id="moreKinds">${pool.map((m, i) => `<button class="mcard" data-i="${i}"><img src="${/^(https?:|f\/)/.test(m.pic) ? (m.pic.startsWith("f/") ? API + m.pic : m.pic) : SITE_IMG + m.pic}" alt="" loading="lazy"><b>${esc(m.kind)}</b><small>${esc(m.text || "")}</small></button>`).join("")}</div>
+      <p class="t">عايز نعملك حاجة تانية؟ اختار ونجهزلك السعر.</p>
+      <div class="types" id="moreKinds">${pool.map(m => `<button type="button"><svg viewBox="0 0 48 48" aria-hidden="true">${ICON[m[0]] || ""}</svg><span>${m[1]}</span></button>`).join("")}</div>
       <button class="btn go" id="moreSend" hidden></button>
       <button class="linkish" id="moreOther">حاجة تانية؟</button>
       <textarea id="moreText" rows="2" placeholder="اكتب اللي محتاجه" hidden></textarea></div>`;
@@ -761,12 +772,12 @@ function wire() {
   if (q("#moreSend")) {
     let kind = "";
     const show = label => { const b = q("#moreSend"); b.hidden = !label; b.disabled = false; b.textContent = label; };
-    document.querySelectorAll("#moreKinds .mcard").forEach(c => c.onclick = () => {
-      document.querySelectorAll("#moreKinds .mcard").forEach(x => x.classList.toggle("on", x === c));
-      kind = c.querySelector("b").textContent; q("#moreText").hidden = true; show("ضيف " + kind);
+    document.querySelectorAll("#moreKinds button").forEach(c => c.onclick = () => {
+      document.querySelectorAll("#moreKinds button").forEach(x => x.classList.toggle("on", x === c));
+      kind = c.querySelector("span").textContent; q("#moreText").hidden = true; show("ضيف " + kind);
     });
     q("#moreOther").onclick = () => {
-      document.querySelectorAll("#moreKinds .mcard").forEach(x => x.classList.remove("on"));
+      document.querySelectorAll("#moreKinds button").forEach(x => x.classList.remove("on"));
       kind = "حاجة تانية"; q("#moreText").hidden = false; q("#moreText").focus(); show(""); };
     q("#moreText").oninput = () => show(q("#moreText").value.trim() ? "ابعت" : "");
     q("#moreSend").onclick = async () => {
