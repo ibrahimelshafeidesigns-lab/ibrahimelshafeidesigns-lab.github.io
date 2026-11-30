@@ -96,6 +96,14 @@ h2{font-size:clamp(32px,4.6vw,68px);line-height:1.04;font-weight:700;margin-bott
 .exp .num{font-size:clamp(52px,7vw,110px)}
 .exp .sub{font-size:clamp(14px,1.4vw,19px);color:var(--soft);margin-top:8px}
 .exp .ghostbox{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 60px rgba(242,179,61,.25)}
+.demo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2vw,28px)}
+.dcol{padding:clamp(18px,2.4vw,34px)}
+.dcol .t{font-family:'Space Grotesk',Arial,sans-serif;font-size:clamp(16px,1.6vw,22px);color:var(--gold);font-weight:700;margin-bottom:14px}
+.instr2{font-size:clamp(18px,2vw,30px);line-height:1.45}
+.cab{width:100%;max-height:30vh;display:block}
+.step{opacity:0;transform:translateY(30px) scale(.96);transition:opacity .7s,transform .7s cubic-bezier(.16,.8,.2,1)}
+.step.shown{opacity:1;transform:none}
+@media (max-width:760px){.demo{grid-template-columns:minmax(0,1fr)}}
 .verdict{margin-top:24px;font-size:clamp(18px,2vw,28px);line-height:1.4;opacity:0;transition:opacity .8s}
 .verdict.on{opacity:1}
 .runbtn{margin-top:22px;padding:16px 30px;border-radius:999px;border:none;background:var(--gold);color:var(--navy);font-weight:700;font-size:clamp(15px,1.5vw,20px);cursor:pointer}
@@ -170,7 +178,7 @@ body.audience #stage,body.audience #hud,body.audience #help,body.audience #prog{
 <div id="vignette"></div>
 <div id="flash"></div>
 <div id="prog"></div>
-<div id="help"><span class="key">→</span> next · <span class="key">B</span> buzz the room · <span class="key">E</span> run experiment · <span class="key">F</span> full screen · <span class="key">H</span> hide tips · <span class="key">S</span> speaker notes</div>
+<div id="help"><span class="key">→</span> next · <span class="key">B</span> buzz · <span class="key">F</span> full screen · <span class="key">H</span> hide tips · <span class="key">S</span> speaker notes</div>
 
 <!-- presenter gate -->
 <div class="gate" id="pgate">
@@ -200,23 +208,10 @@ body.audience #stage,body.audience #hud,body.audience #help,body.audience #prog{
 </div>
 </section>
 
-<section class="slide" data-cam="1" data-aud="join">
-<div class="inner join">
-<div id="qr" class="r"></div>
-<div>
-<p class="eyebrow r d1">Before we begin</p>
-<h2 class="r d1">Take out your phones.</h2>
-<p class="lead r d2">Scan the code and tap <b>Join live</b>. For the next few minutes, your phone becomes part of this presentation.</p>
-<div class="joined r d3"><span class="num" id="joinedN">0</span><span class="lead">phones connected</span></div>
-<p class="url r d4">Room <span class="code" id="roomCode" style="font-size:1em;letter-spacing:.12em"></span> · <span id="joinUrl"></span></p>
-</div>
-</div>
-</section>
-
 <section class="slide" data-cam="2" data-aud="buzz" data-buzzall="1">
 <div class="inner">
 <p class="statement r">This is my phone.<br><span class="shine">All day.</span></p>
-<p class="lead r d2" style="margin-top:30px" data-live="Every phone in this room just felt what mine feels all day: another call, another question from the workshop. Between lectures, during study, late at night." data-solo="That is the soundtrack of my day: another call, another question from the workshop. Between lectures, during study, late at night.">That is the soundtrack of my day: another call, another question from the workshop. Between lectures, during study, late at night.</p>
+<p class="lead r d2" style="margin-top:30px">That is the soundtrack of my day: another call, another question from the workshop. Between lectures, during study, late at night.</p>
 </div>
 </section>
 
@@ -284,29 +279,25 @@ body.audience #stage,body.audience #hud,body.audience #help,body.audience #prog{
 <p class="src">Source: PlanGrid &amp; FMI (2018), “Construction Disconnected”, survey of nearly 600 construction professionals</p>
 </section>
 
-<section class="slide" data-cam="8" data-aud="poll">
+<section class="slide" data-cam="8" data-aud="question">
 <div class="inner">
-<p class="eyebrow r">Live poll · answer on your phone</p>
-<h2 class="r d1">Could your workplace, or your family’s business, run for a week without its key person?</h2>
-<div class="bars r d2">
-<div class="bar"><i id="pollYesBar"></i><span>Yes, it would run smoothly <em id="pollYes">0</em></span></div>
-<div class="bar no"><i id="pollNoBar"></i><span>No, it would struggle <em id="pollNo">0</em></span></div>
-</div>
-<p class="hint r d3"><span id="pollTotal">0</span> answers so far</p>
+<p class="eyebrow r">A question for you</p>
+<p class="statement r d1" style="font-size:clamp(34px,5vw,80px)">Could your workplace, or your family’s business, run for a week <span class="shine">without its key person?</span></p>
+<p class="lead r d3" style="margin-top:30px">Think about it honestly for a moment.</p>
 </div>
 </section>
 
-<section class="slide" data-cam="9" data-aud="exp">
+<section class="slide" data-cam="9" data-aud="demo" data-steps="2">
 <div class="inner">
-<p class="eyebrow r">A live experiment</p>
+<p class="eyebrow r">A quick experiment</p>
 <h2 class="r d1">Words <span class="gold">versus</span> drawings</h2>
-<p class="lead r d2">Half of your phones will receive my instructions <b>in words</b>, the way my workers used to. The other half will receive <b>a drawing</b>. Answer as fast as you can.</p>
-<button class="runbtn r d3" id="runExp">Run the experiment</button>
-<div class="exp" id="expRes" style="display:none">
-<div class="glass"><p class="t">Instructions in words</p><p class="num" id="eA">0%</p><p class="sub">correct · <span id="eAn">0</span> answers · average <span id="eAs">0</span> s</p></div>
-<div class="glass ghostbox"><p class="t">Instructions as a drawing</p><p class="num" id="eB">0%</p><p class="sub">correct · <span id="eBn">0</span> answers · average <span id="eBs">0</span> s</p></div>
+<div class="demo">
+<div class="glass dcol r d2"><p class="t">The way my workers used to receive it</p><p class="instr2">Two cabinets stand side by side. The left cabinet has one more shelf than the right cabinet. Together, they hold seven shelves.</p></div>
+<div class="glass dcol step" data-step="1"><p class="t">The way they receive it now</p>
+<svg viewBox="0 0 240 170" class="cab" aria-label="Two cabinets: the left with 4 shelves, the right with 3 shelves"><g fill="none" stroke="#F6F4EE" stroke-width="3"><rect x="10" y="10" width="105" height="150" rx="3"/><rect x="125" y="10" width="105" height="150" rx="3"/></g><g stroke="#F2B33D" stroke-width="4"><line x1="12" y1="40" x2="113" y2="40"/><line x1="12" y1="70" x2="113" y2="70"/><line x1="12" y1="100" x2="113" y2="100"/><line x1="12" y1="130" x2="113" y2="130"/><line x1="127" y1="47" x2="228" y2="47"/><line x1="127" y1="85" x2="228" y2="85"/><line x1="127" y1="122" x2="228" y2="122"/></g></svg></div>
 </div>
-<p class="verdict" id="verdict"></p>
+<p class="lead r d3" style="margin-top:3vh">How many shelves are in the <b class="gold">right</b> cabinet?</p>
+<p class="lead step" data-step="2" style="margin-top:1.4vh"><b class="gold" style="font-size:1.4em">3 shelves.</b> The same information: one version takes effort to decode, the other takes a single glance.</p>
 </div>
 </section>
 
@@ -397,7 +388,7 @@ body.audience #stage,body.audience #hud,body.audience #help,body.audience #prog{
 </div>
 
 
-<div id="hud"><div id="live"><span class="dot"></span><span id="liveTxt">Connecting live mode…</span></div><div id="nav"><span id="count"></span><button id="prev" aria-label="Previous slide">‹</button><button id="next" aria-label="Next slide">›</button></div></div>
+<div id="hud"><div></div><div id="nav"><span id="count"></span><button id="prev" aria-label="Previous slide">‹</button><button id="next" aria-label="Next slide">›</button></div></div>
 
 <!-- audience view -->
 <div id="aud">
@@ -408,11 +399,9 @@ body.audience #stage,body.audience #hud,body.audience #help,body.audience #prog{
 <label style="position:fixed;left:-999px;top:-999px;opacity:0" id="haptLabel"><input type="checkbox" switch></label>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 {
-const NOTES = ["Good morning, everyone. My name is Ibrahim Ali. Today I want to talk about a problem I live with every single day: what happens when an entire business depends on one person, and that person is also a full-time university student.", "Before we begin, please take out your phones and scan the code on the screen. For the next few minutes, your phone becomes part of this presentation. (Wait for a few phones. If nobody joins, simply continue.)", "Did you feel that? That is what my phone feels all day long: another call, another question from the workshop. Between lectures, while I study, and late at night. (Press B to buzz again.)", "Let me explain my situation. I am a university student, with lectures, assignments and examinations. At the same time, I own and run a workshop that produces custom cabinetry and kitchens, from design to installation. I lead a team of skilled craftsmen who are accustomed to pen, paper and verbal instructions. And I answer to clients and to an investor.", "This problem has a name in business: key-person dependency. It describes a business that cannot function without one individual, because their knowledge, decisions and relationships are concentrated in a single mind. When that person is absent, everything stalls.", "In my workshop, it manifests in four ways. First, every decision waits for me: a measurement, a material, a client's change. Second, crucial knowledge lives only in my head. Third, verbal instructions and rough sketches are easily misinterpreted. And fourth, when I am at university, errors occur, and they cost material, time and trust.", "The root cause is simple. Every piece of information flows from the client, through me, to the workers. I am the designer, the manager, the translator and the memory. Like the neck of a bottle, no matter how much flows in, only so much can pass through. That is the bottleneck.", "This is not only my experience. The construction industry, the closest to mine, has measured it. A study by PlanGrid and FMI of nearly 600 professionals found that 48 percent of all rework is caused by poor communication and poor project information. Professionals spend five and a half hours a week just hunting for data like revised drawings and cut sheets, and fourteen and a half hours a week, almost two full working days, on avoidable issues.", "Let us test this in the room. Please answer on your phones: could your workplace, or your family's business, run for a week without its key person? (Wait for the bars, then comment on the result.)", "Now a live experiment. When I press the button, half of your phones will receive my instructions in words, the way my workers used to receive them. The other half will receive a drawing. Answer as quickly as you can. (Run it, wait for answers, then compare accuracy and speed aloud.)", "So what does being indispensable cost? It costs my education, because every call during a lecture steals attention from my future. It limits growth, because the workshop can only grow as large as one person can supervise. It reduces value, because buyers and investors discount owner-dependent businesses. And it costs wellbeing: there is no day off when everything depends on you.", "One idea changed my thinking. Michael Gerber, in The E-Myth Revisited, says that if your business depends on you, you don't own a business, you have a job. His advice is to work on your business, not just in it.", "So, in October I launched my solution: build a system, not a hero. Zain is one source of truth where every design file is prepared. The workers app delivers clear, visual shop drawings straight to every worker's phone. One standard for every file, designed to feel like pen and paper so the workers adopt it instantly. And finally, people and technology: a new operations manager for daily decisions, supported by AI agents that catch problems early.", "Here is the transformation. Before, every answer came from my phone, instructions were verbal, knowledge was locked in my head, and my studies were constantly interrupted. After: answers live inside the system, shop drawings are standardised and visual, knowledge is documented and shared, and I have focused time for my studies.", "To be honest, the system is still being refined, and not everything works perfectly yet. But every question that no longer reaches my phone is a small victory, and proof that the workshop can stand on its own.", "The key takeaway: the goal isn't to work harder. It's to become unnecessary. A business that needs me every minute isn't free, and neither am I.", "These are the references behind every figure and idea in this presentation.", "Thank you very much for your attention. I would be delighted to answer any questions or hear your reflections."];
+const NOTES = ["Good morning, everyone. My name is Ibrahim Ali. Today I want to talk about a problem I live with every single day: what happens when an entire business depends on one person, and that person is also a full-time university student.", "Did you hear that? That is what my phone does all day long: another call, another question from the workshop. Between lectures, while I study, and late at night. (Press B to buzz again.)", "Let me explain my situation. I am a university student, with lectures, assignments and examinations. At the same time, I own and run a workshop that produces custom cabinetry and kitchens, from design to installation. I lead a team of skilled craftsmen who are accustomed to pen, paper and verbal instructions. And I answer to clients and to an investor.", "This problem has a name in business: key-person dependency. It describes a business that cannot function without one individual, because their knowledge, decisions and relationships are concentrated in a single mind. When that person is absent, everything stalls.", "In my workshop, it manifests in four ways. First, every decision waits for me: a measurement, a material, a client's change. Second, crucial knowledge lives only in my head. Third, verbal instructions and rough sketches are easily misinterpreted. And fourth, when I am at university, errors occur, and they cost material, time and trust.", "The root cause is simple. Every piece of information flows from the client, through me, to the workers. I am the designer, the manager, the translator and the memory. Like the neck of a bottle, no matter how much flows in, only so much can pass through. That is the bottleneck.", "This is not only my experience. The construction industry, the closest to mine, has measured it. A study by PlanGrid and FMI of nearly 600 professionals found that 48 percent of all rework is caused by poor communication and poor project information. Professionals spend five and a half hours a week just hunting for data like revised drawings and cut sheets, and fourteen and a half hours a week, almost two full working days, on avoidable issues.", "Let me ask you a question, and please answer it honestly in your mind: could your workplace, or your family's business, run for a week without its key person? For many of us, the honest answer is no.", "Now a quick experiment. Read these instructions and tell me: how many shelves are in the right cabinet? (Give the class a few seconds.) (Click.) Now here is the same information as a drawing. (Click.) The answer is three. Same information: one version takes effort to decode, the other takes a single glance. That is exactly why my workers now receive drawings, not explanations.", "So what does being indispensable cost? It costs my education, because every call during a lecture steals attention from my future. It limits growth, because the workshop can only grow as large as one person can supervise. It reduces value, because buyers and investors discount owner-dependent businesses. And it costs wellbeing: there is no day off when everything depends on you.", "One idea changed my thinking. Michael Gerber, in The E-Myth Revisited, says that if your business depends on you, you don't own a business, you have a job. His advice is to work on your business, not just in it.", "So, in October I launched my solution: build a system, not a hero. Zain is one source of truth where every design file is prepared. The workers app delivers clear, visual shop drawings straight to every worker's phone. One standard for every file, designed to feel like pen and paper so the workers adopt it instantly. And finally, people and technology: a new operations manager for daily decisions, supported by AI agents that catch problems early.", "Here is the transformation. Before, every answer came from my phone, instructions were verbal, knowledge was locked in my head, and my studies were constantly interrupted. After: answers live inside the system, shop drawings are standardised and visual, knowledge is documented and shared, and I have focused time for my studies.", "To be honest, the system is still being refined, and not everything works perfectly yet. But every question that no longer reaches my phone is a small victory, and proof that the workshop can stand on its own.", "The key takeaway: the goal isn't to work harder. It's to become unnecessary. A business that needs me every minute isn't free, and neither am I.", "These are the references behind every figure and idea in this presentation.", "Thank you very much for your attention. I would be delighted to answer any questions or hear your reflections."];
 const Q = new URLSearchParams(location.search);
 const ROOM_FROM_URL = Q.get('j');
 const AUDIENCE = !!ROOM_FROM_URL;
@@ -550,11 +539,6 @@ if(!AUDIENCE && !SPEAKER){
   let i=0, busy=false, started=false;
   const presence=new Map(), poll=new Map(), expAns=new Map();
   let expSeed=null;
-  const joinUrl=location.origin+location.pathname+'?j='+ROOM;
-  $('#roomCode').textContent=ROOM; $('#joinUrl').textContent=joinUrl.replace(/^https?:\/\//,'');
-  if(window.QRCode){ try{ new QRCode($('#qr'),{text:joinUrl,width:512,height:512,colorDark:'#0B1226',colorLight:'#F6F4EE',correctLevel:QRCode.CorrectLevel.M}); }catch(e){} }
-
-  connect((ok,msg)=>{ $('#live').classList.toggle('on',ok); $('#liveTxt').textContent= ok ? 'Live · room '+ROOM : msg; if(ok) broadcastSlide(); });
   handlers.push(m=>{
     if(m==='_connect') return;
     const id=typeof m.id==='string'?m.id.slice(0,24):null; if(!id) return;
@@ -564,7 +548,6 @@ if(!AUDIENCE && !SPEAKER){
   });
   function alive(){ const now=Date.now(); let n=0; presence.forEach(ts=>{ if(now-ts<30000) n++; }); return n; }
   function updJoined(){ animNum($('#joinedN'),alive()); }
-  setInterval(updJoined,5000);
   function updPoll(){
     let y=0,n=0; poll.forEach(v=>v==='yes'?y++:n++); const tot=y+n||1;
     $('#pollYes').textContent=y; $('#pollNo').textContent=n; $('#pollTotal').textContent=y+n;
@@ -594,10 +577,8 @@ if(!AUDIENCE && !SPEAKER){
   }
   function buzzRoom(kind){
     const pattern = kind===2 ? [80,60,80,60,300] : [400,120,400];
-    send('ctrl',{t:'buzz',pattern,ts:Date.now()});
     shakeScreen(); buzzSound(kind===2?600:900);
   }
-  $('#runExp').addEventListener('click',e=>{ e.stopPropagation(); runExperiment(); });
 
   function animNum(el,end){ const from=parseInt(el.textContent,10)||0; if(from===end) return; const t0=performance.now(); (function st(ts){ const p=Math.min((ts-t0)/600,1); el.textContent=Math.round(from+(end-from)*p); if(p<1) requestAnimationFrame(st); })(t0); }
   function countUp(s){
@@ -610,13 +591,10 @@ if(!AUDIENCE && !SPEAKER){
   function broadcastSlide(){ send('ctrl',{t:'slide',i,aud:slides[i].dataset.aud,n:slides.length},true); }
   function enter(s){
     window.setStation && window.setStation(+s.dataset.cam||0, ['cover','buzz','quote','lesson','thanks'].includes(s.dataset.aud));
-    countUp(s); broadcastSlide();
-    const bl=s.querySelector('[data-solo]'); if(bl){ const solo=alive()===0; bl.innerHTML=solo?bl.dataset.solo:bl.dataset.live; }
+    step=0; setSteps(s,0); countUp(s);
     if(s.dataset.buzzall) setTimeout(()=>buzzRoom(+s.dataset.buzzall),900);
   }
-  const liveOnly=a=>a==='poll'||a==='exp';
-  function show(n,dir){
-    while(n>0&&n<slides.length-1&&n!==i&&liveOnly(slides[n].dataset.aud)&&alive()===0) n+=dir<0?-1:1;
+    function show(n,dir){
     if(busy||n<0||n>=slides.length||n===i) return; busy=true;
     const cur=slides[i], nxt=slides[n];
     slides.forEach(s=>s.classList.remove('in','out','back'));
@@ -625,11 +603,14 @@ if(!AUDIENCE && !SPEAKER){
     setTimeout(()=>{ cur.classList.remove('out','back'); busy=false; },850);
   }
   function title(k){ const h=slides[k]&&slides[k].querySelector('h1,h2,.statement'); return h?h.innerText.replace(/\s+/g,' ').trim():''; }
-  function toSpeaker(){ if(bc) try{ bc.postMessage({t:'state',i,n:slides.length,title:title(i),next:title(i+1),notes:NOTES[i]||'',phones:alive(),aud:slides[i].dataset.aud}); }catch(e){} }
-  if(bc) bc.onmessage=e=>{ const m=e.data||{}; if(m.t==='next') next(); if(m.t==='prev') prev(); if(m.t==='buzz') buzzRoom(1); if(m.t==='exp'&&slides[i].dataset.aud==='exp') runExperiment(); if(m.t==='hello') toSpeaker(); };
+  function toSpeaker(){ if(bc) try{ bc.postMessage({t:'state',i,n:slides.length,title:title(i),next:title(i+1),notes:NOTES[i]||'',step,steps:+(slides[i].dataset.steps||0),aud:slides[i].dataset.aud}); }catch(e){} }
+  if(bc) bc.onmessage=e=>{ const m=e.data||{}; if(m.t==='next') next(); if(m.t==='prev') prev(); if(m.t==='buzz') buzzRoom(1);  if(m.t==='hello') toSpeaker(); };
   setInterval(toSpeaker,3000);
   function hud(){ toSpeaker(); $('#prog').style.width=((i+1)/slides.length*100)+'%'; $('#count').textContent=(i+1)+' / '+slides.length; history.replaceState(null,'','#'+(i+1)); }
-  const next=()=>show(i+1,1), prev=()=>show(i-1,-1);
+  let step=0;
+  function setSteps(s,k){ s.querySelectorAll('.step').forEach(e=>e.classList.toggle('shown',+e.dataset.step<=k)); }
+  const next=()=>{ const s=slides[i], max=+(s.dataset.steps||0); if(step<max){ step++; setSteps(s,step); if(window.pulseScene) window.pulseScene(); toSpeaker(); return; } show(i+1,1); };
+  const prev=()=>{ if(step>0){ step--; setSteps(slides[i],step); toSpeaker(); return; } show(i-1,-1); };
   const h0=parseInt(location.hash.slice(1),10); if(h0>=1&&h0<=slides.length) i=h0-1;
   slides[i].classList.add('active'); hud(); window.setStation && window.setStation(+slides[i].dataset.cam||0);
 
@@ -645,7 +626,6 @@ if(!AUDIENCE && !SPEAKER){
     if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(k)){ e.preventDefault(); next(); }
     else if(['ArrowLeft','ArrowUp','PageUp'].includes(k)){ e.preventDefault(); prev(); }
     else if(k==='b'||k==='B'){ buzzRoom(1); }
-    else if(k==='e'||k==='E'){ if(slides[i].dataset.aud!=='exp') show(slides.findIndex(s=>s.dataset.aud==='exp'),1); else runExperiment(); }
     else if(k==='s'||k==='S'){ try{ window.open(location.pathname+'?speaker'+(Q.get('broker')?'&broker='+encodeURIComponent(Q.get('broker')):''),'pvspeaker','width=1100,height=700'); }catch(err){} }
     else if(k==='h'||k==='H'){ const hp=$('#help'); hp.style.display=hp.style.display==='none'?'':'none'; }
     else if(k==='f'||k==='F'){ try{ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen(); }catch(err){} }
@@ -659,7 +639,7 @@ if(!AUDIENCE && !SPEAKER){
 /* =============== SPEAKER VIEW =============== */
 if(SPEAKER){
   document.title='Speaker view – The Bottleneck Is Me';
-  document.body.innerHTML='<div id="spk"><div class="sh"><span class="brand">Speaker view</span><span id="sClock"></span><span id="sTimer">00:00</span><span id="sPh"></span></div><div class="sb"><div><p class="sl">Now · <span id="sNum"></span></p><p class="st" id="sTitle"></p><p class="sn" id="sNotes">Waiting for the main presentation window… Open the presentation first, click Start, then press S.</p></div><div class="sside"><p class="sl">Next slide</p><p class="sx" id="sNext"></p><div class="sbtns"><button id="sPrev">‹ Back</button><button id="sNextB">Next ›</button><button id="sBuzz">Buzz room (B)</button><button id="sExp">Run experiment</button></div></div></div></div>';
+  document.body.innerHTML='<div id="spk"><div class="sh"><span class="brand">Speaker view</span><span id="sClock"></span><span id="sTimer">00:00</span><span id="sPh"></span></div><div class="sb"><div><p class="sl">Now · <span id="sNum"></span></p><p class="st" id="sTitle"></p><p class="sn" id="sNotes">Waiting for the main presentation window… Open the presentation first, click Start, then press S.</p></div><div class="sside"><p class="sl">Next slide</p><p class="sx" id="sNext"></p><div class="sbtns"><button id="sPrev">‹ Back</button><button id="sNextB">Next ›</button><button id="sBuzz">Buzz (B)</button><button id="sExp">Run experiment</button></div></div></div></div>';
   const st=document.createElement('style'); st.textContent='#spk{position:fixed;inset:0;display:flex;flex-direction:column;padding:24px 32px;background:#0B1226;color:#F6F4EE;font-family:Inter,Arial,sans-serif}.sh{display:flex;gap:28px;align-items:baseline;font-size:16px;color:#B9C4DA}.sh .brand{color:#F2B33D;font-weight:700;flex:1}#sTimer{font-family:"Space Grotesk",Arial;font-size:34px;color:#F6F4EE}.sb{flex:1;display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:36px;margin-top:20px;min-height:0}.sl{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#F2B33D;margin-bottom:8px}.st{font-family:"Space Grotesk",Arial;font-size:30px;font-weight:700;margin-bottom:18px}.sn{font-size:26px;line-height:1.5;color:#F6F4EE;overflow:auto;max-height:65vh}.sx{font-size:20px;color:#B9C4DA;margin-bottom:24px}.sbtns{display:grid;gap:10px}.sbtns button{padding:16px;border-radius:14px;border:1px solid rgba(242,179,61,.35);background:#14213D;color:#F6F4EE;font-size:17px;cursor:pointer}#sNextB{background:#F2B33D;color:#14213D;font-weight:700}';
   document.head.appendChild(st);
   const t0=Date.now();
@@ -668,7 +648,7 @@ if(SPEAKER){
   if(bc) bc.onmessage=e=>{ const m=e.data||{}; if(m.t!=='state') return;
     document.getElementById('sNum').textContent=(m.i+1)+' / '+m.n; document.getElementById('sTitle').textContent=m.title||'';
     document.getElementById('sNotes').textContent=m.notes||''; document.getElementById('sNext').textContent=m.next||'(end)';
-    document.getElementById('sPh').textContent=m.phones+' phones live'; document.getElementById('sExp').style.display=m.aud==='exp'?'':'none'; };
+    document.getElementById('sPh').textContent=m.steps?('Click '+(m.step+1)+' of '+(m.steps+1)):''; document.getElementById('sExp').style.display='none'; };
   post({t:'hello'});
   document.getElementById('sPrev').onclick=()=>post({t:'prev'}); document.getElementById('sNextB').onclick=()=>post({t:'next'});
   document.getElementById('sBuzz').onclick=()=>post({t:'buzz'}); document.getElementById('sExp').onclick=()=>post({t:'exp'});
