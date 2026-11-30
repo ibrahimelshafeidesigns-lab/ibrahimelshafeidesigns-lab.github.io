@@ -263,6 +263,9 @@ body.terms #terms, body:not(.terms) #home { animation: fade .5s ease both; }
 /* Waiting between stages: a cabinet drawing draws itself in a slow loop ("we're working on it"). */
 .card.wait { text-align: center; }
 .card.wait svg { width: 210px; height: auto; display: block; margin: 6px auto 30px; overflow: visible; }
+.card.wait svg.unit { width: 130px; }
+.card.wait svg.unit * { fill: none; stroke: var(--ink); stroke-width: .9; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 1; stroke-dashoffset: 1; animation: sketch 7s cubic-bezier(.45,.05,.3,1) infinite; animation-delay: calc(var(--d) * .25s); }
 .card.wait svg path { fill: none; stroke: var(--ink); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round;
   stroke-dasharray: 1; stroke-dashoffset: 1; animation: sketch 7s cubic-bezier(.45,.05,.3,1) infinite; animation-delay: calc(var(--d) * .18s); }
 .card.wait svg path.cu { stroke: var(--copper); }
@@ -272,7 +275,8 @@ body.terms #terms, body:not(.terms) #home { animation: fade .5s ease both; }
 .card.wait .busy i { width: 4px; height: 4px; border-radius: 50%; background: var(--copper); animation: busy 1.4s ease-in-out infinite; }
 .card.wait .busy i:nth-child(2) { animation-delay: .2s; } .card.wait .busy i:nth-child(3) { animation-delay: .4s; }
 @keyframes busy { 0%, 100% { opacity: .2; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
-@media (prefers-reduced-motion: reduce) { .card.wait svg path { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .card.wait svg path, .card.wait svg.unit * { stroke-dashoffset: 0; animation: none; } }
+.mine { margin-top: 34px; } .mine .row small { color: var(--mute); font-size: 12px; }
 .works { margin-top: 22px; } .works .row span small { display: block; font-size: 12px; color: var(--mute); margin-top: 3px; }
 .works .row span:last-child { text-align: end; } .works .row span:last-child small { margin: 0 0 3px; }
 .match .types { display: flex; gap: 8px; margin-top: 18px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
@@ -380,6 +384,14 @@ const jid = (j = J) => j ? id + "~" + j : id;   // this phone's own record of hi
 const MORE = [["kitchen", "مطبخ"], ["laundry", "وحدة غسيل"], ["bathroom", "وحدات حمام"], ["dressing", "دريسنج"], ["wardrobe", "دولاب"], ["bedroom", "غرفة نوم"],
   ["bed", "سرير"], ["kids", "أوضة أطفال"], ["tv", "وحدة تليفزيون"], ["living", "ريسبشن ومعيشة"], ["library", "مكتبة"], ["buffet", "بوفيه ونيش"],
   ["panel", "تجليد حوائط"], ["shoe", "جزامة"], ["console", "كونسول ومدخل"], ["office", "مكتب"]];
+const ADD_MISSING = ["صورة للمكان", "عرض الحيطة"];   // same in WorkerApp.ClientLink.cs "more"
+// the added work's own outline, drawn stroke by stroke on its waiting screens (not the kitchen drawing)
+function drawOf(project) {
+  const m = MORE.find(x => (project || "").startsWith(x[1]) || x[1].startsWith(project || "-"));
+  if (!m || !ICON[m[0]]) return DRAW;
+  let d = 0;
+  return `<svg class="unit" viewBox="0 0 48 48" aria-hidden="true">${ICON[m[0]].replace(/<(rect|path|circle)/g, (_, t) => `<${t} pathLength="1" style="--d:${d++}"`)}</svg>`;
+}
 const ICON = {
   apartment: '<rect x="7" y="9" width="34" height="30"/><path d="M22 9v15M7 24h23M30 24v7M30 36v3M22 30v9"/>',
   kitchen: '<rect x="6" y="7" width="36" height="10"/><path d="M18 7v10M30 7v10"/><rect x="4" y="25" width="40" height="2.5"/><rect x="6" y="27.5" width="36" height="13"/><path d="M18 27.5v13M30 27.5v13M10 31h4M22 31h4M34 31h4M25 25v-4a2 2 0 0 1 4 0"/>',
@@ -481,7 +493,7 @@ function demoView() {
   // works he added after the deposit: same steps, sample numbers from demo.json "more"
   const added = JSON.parse(localStorage.getItem("demo:jobs") || "[]");
   if (added.length) c.jobs = added.map((a, i) => {
-    const w = JSON.parse(JSON.stringify(more[a.kind] || more["*"])); w.project = a.kind;
+    const w = JSON.parse(JSON.stringify(more[a.kind] || more["*"])); w.project = a.kind; w.missing = ADD_MISSING.slice();
     if (w.rough) w.rough.text = "سعر مبدئي لتصنيع وتركيب " + a.kind + ".";
     return demoStage(w, i + 1);
   });
@@ -552,7 +564,7 @@ function home() {
     + (first ? `<h1>أهلاً ${C.name}</h1>` : "") + `<p class="sub${first ? "" : " kicker"}">${now === "make" && works(ROOT).length > 1 ? C.name : C.project || ""}</p>
     <div class="dots">${STAGES.map((_, i) => `<i class="${i < s ? "done" : i === s ? "now" : ""}"></i>`).join("")}</div>`;
 
-  if (WAIT[now]) h += `<div class="card main wait">${DRAW}<h2>${WAIT[now][0]}</h2>
+  if (WAIT[now]) h += `<div class="card main wait">${J ? drawOf(C.project) : DRAW}<h2>${WAIT[now][0]}</h2>
       <p class="hint">${WAIT[now][1]}</p><div class="busy"><i></i><i></i><i></i></div>
       ${now === "wait_edit" && C.edit.text ? `<p class="yours">تعديلك: ${esc(C.edit.text)}</p>` : ""}</div>`;
 
@@ -671,6 +683,10 @@ function home() {
   if (C.payments && C.payments[0] && C.payments[0].paid) done.push(["المقدم", money(C.payments[0].amount)]);
   if (done.length && !(now === "make" && works(ROOT).length > 1)) h += `<div class="done-list">${done.map(d => `<div class="row"><span>✓ ${d[0]}</span><span>${d[1]}</span></div>`).join("")}</div>`;
 
+  if (J > 0 && now !== "make") {
+    const paid = works(ROOT).filter(paidW);
+    if (paid.length) h += `<div class="done-list mine"><p class="label">شغلك معانا</p>${paid.map(w => `<div class="row"><span>✓ ${esc((w.project || "").split("·")[0].trim())}</span><span><small>التركيب</small> ${installDay(w)}</span></div>`).join("")}</div>`;
+  }
   const last = q("#home").dataset.step;
   q("#home").innerHTML = h;
   q("#home").classList.toggle("still", last === now);
@@ -802,7 +818,7 @@ function wire() {
       if (!(await record("more", { kind: name, text, job: 0 }))) { b.disabled = false; b.textContent = was; return; }
       if (DEMO) { const a = JSON.parse(localStorage.getItem("demo:jobs") || "[]"); a.push({ kind: name }); localStorage.setItem("demo:jobs", JSON.stringify(a)); setRoot(demoView()); }
       else if (LIVE) { try { const r = await fetch(API + "data", { cache: "no-cache" }); if (r.ok) setRoot(await r.json()); } catch (e) {} }
-      else { ROOT.jobs = (ROOT.jobs || []).concat([{ project: name, stage: 0 }]); setRoot(ROOT); }
+      else { ROOT.jobs = (ROOT.jobs || []).concat([{ project: name, stage: 0, missing: ADD_MISSING.slice() }]); setRoot(ROOT); }
       home(); window.scrollTo(0, 0);
     };
   }
