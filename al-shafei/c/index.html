@@ -202,6 +202,7 @@ ul.miss li:last-child { border-bottom: 1px solid var(--line); }
 #v3d .shop { margin-top: 10px; background: var(--paper); border-radius: 4px; padding: 14px 0 14px; box-shadow: 0 2px 14px rgba(0,0,0,.18); max-height: 62vh; overflow-y: auto; }
 #v3d .shop h4 { margin: 0 16px; font: 400 17px var(--sans); text-align: right; display: flex; align-items: center; gap: 8px; }
 #v3d .shop h4 span { flex: 1; } #v3d .shop h4 button { border: 0; background: none; font-size: 15px; color: var(--mute); cursor: pointer; padding: 4px 6px; }
+#v3d .shop [hidden] { display: none; }
 #v3d .shop h5 { margin: 14px 16px 8px; font: 400 12px var(--sans); color: var(--mute); text-align: right; }
 #v3d .fronts { display: flex; gap: 10px; overflow-x: auto; padding: 0 16px 4px; scrollbar-width: none; direction: rtl; }
 #v3d .fronts::-webkit-scrollbar { display: none; }
@@ -1491,10 +1492,30 @@ function frontsFor(u) {          // the faces that fit this unit (width in cm, r
   const w = u.cm, ap = u.ap;
   if (u.row === "دولاب طويل") return ap === "الفرن" || ap === "الميكروويف" ? ["tov", "t2"] : ["t2", "tdr", w <= 60 && "tpo", "tov"].filter(Boolean);
   if (u.row === "علوية") return [w <= 60 && "d1", w >= 50 && "d2", w >= 50 && "lift", "glass", "open"].filter(Boolean);
-  if (ap === "الحوض") return [w <= 60 && "d1", w >= 50 && "d2"].filter(Boolean);
-  if (ap === "الفرن" || ap === "الميكروويف") return [];
+  // the sink unit keeps its face, only a bin goes in it (Ibrahim 2026-12-01); a corner unit keeps its face too
+  if (ap === "الحوض" || u.corner || ap === "الفرن" || ap === "الميكروويف") return [];
   if (w <= 30) return ["po", "d1", "open"];
   return [w <= 60 && "d1", w >= 50 && "d2", "dr2", "dr3", w <= 80 && "dr4", "dd", "open"].filter(Boolean);
+}
+// What can go inside, by what the cabinet really is with the chosen face (Ibrahim 2026-12-01 «every change suitable for that
+// cabinet»): no bin or shelf in a drawer unit, a cutlery tray only where there is a drawer, only a bin in the sink unit.
+const faceKinds = (u, key) => new Set(key ? FRONTS[key][1](u.cm).map(r => r[2]) : (u.fronts && u.fronts.length ? u.fronts.map(f => f.kind) : ["door"]));
+function extrasFor(u, key) {
+  const k = faceKinds(u, key), w = u.cm, ap = u.ap, door = k.has("door"), open = k.has("open"), glass = k.has("glass"), lift = k.has("lift");
+  let ok;
+  if (NO_STORE.includes(ap) || ap === "الفرن" || ap === "الميكروويف" || k.has("oven") || k.has("micro") || k.has("pull")) ok = [];
+  else if (ap === "الحوض") ok = ["bin"];
+  else if (u.corner) ok = ["shelf"];
+  else if (u.row === "سفلية") ok = [door && w <= 60 && ap !== "البوتاجاز" && "bin", door && "inner_drawer", k.has("drawer") && "cutlery", (door || open) && "shelf"];
+  else if (u.row === "علوية") ok = [(door || lift) && w >= 60 && "drainer", "led", (door || lift || open) && "shelf", (glass || open) && "glass_shelf"];
+  else ok = [door && "pull_shelves", (door || glass) && "led", (door || open || glass) && "shelf"];
+  return (EXTRAS[u.row] || []).filter(e => ok.includes(e[1])).map(e => e[0]);
+}
+// a face the cabinet already has is not a change («زي ما هو» says it)
+function sameFace(u, key) {
+  const f = u.fronts || [], n = f.length; if (!n) return false;
+  if (f.every(x => x.kind === "drawer")) return key === "dr" + n;
+  return u.row !== "دولاب طويل" && f.every(x => x.kind === "door") && key === "d" + n;
 }
 // Draw a face on a canvas (the store pictures and the sketch laid on the unit in 3D use the same drawing).
 function drawFront(cv, rows, row, W, H) {
@@ -2001,6 +2022,7 @@ async function build3d(v, src) {
     const runs = K.units.filter(o => o !== u && o.wall === u.wall && o.row === u.row).map(o => Math.abs(o.s.x * out0.x) + Math.abs(o.s.z * out0.z));
     const normal = runs.length ? Math.min(...runs) : u.row === "علوية" ? .37 : .6;
     if (Math.max(...ds) - dmin0 > normal + .15 && rmax - rmin > normal + .15) {
+      u.corner = true;
       const endD = sel => Math.max(...verts.filter((v, i) => sel(rs[i])).map(d0f));
       const legAtMin = endD(x => x < rmin + .1) > endD(x => x > rmax - .1);
       const depth0 = endD(x => legAtMin ? x > rmax - .1 : x < rmin + .1);
@@ -2202,7 +2224,7 @@ async function build3d(v, src) {
     // a unit that opens shows itself by opening, in its real colours; the copper tint only for what stays shut
     if (!cutFronts(u).length || marks.has(keyOf(u))) light(u, true); swing(u, true, frontAt(u, h));
     card.querySelector("b").textContent = u.label; card.querySelector("small").textContent = u.wall.name;
-    card.querySelector(".go").hidden = NO_STORE.includes(u.ap) || !(frontsFor(u).length || EXTRAS[u.row]);
+    card.querySelector(".go").hidden = NO_STORE.includes(u.ap) || !(frontsFor(u).length || extrasFor(u).length);
     card.hidden = false;
     // the card covers the bottom: tilt the view so the picked unit sits a little above the middle
     const p = u.c.clone().project(cam);
@@ -2373,7 +2395,7 @@ async function build3d(v, src) {
     anim = { y0: yaw, y1: yaw, p0: pitch, p1, f0: fov, f1: fov, e0: cam.position.clone(), e1: cam.position.clone() };
   };
   const openShop = u => {
-    const k = keyOf(u), was = V3D.choice[k] || { key: null, extras: [] }, keys = frontsFor(u);
+    const k = keyOf(u), was = V3D.choice[k] || { key: null, extras: [] }, keys = (cutFronts(u), frontsFor(u).filter(x => !sameFace(u, x)));
     let key = was.key; const extras = new Set(was.extras);
     const hcm = unitH(u);
     shopU = u; card.hidden = true; shop.hidden = false; closeSay();
@@ -2381,8 +2403,15 @@ async function build3d(v, src) {
       ${keys.length ? `<h5>شكل الوش</h5><div class="fronts"><button data-k=""><span class="keep">✓</span>زي ما هو<small>اللي في التصميم</small></button>${keys.map(x => {
         const rows = FRONTS[x][1](u.cm);
         return `<button data-k="${x}"><img src="${frontPic(rows, u.row, u.cm, hcm)}" alt="">${FRONTS[x][0]}<small>${priceWord(frontDelta(x, u, hcm))}</small></button>`; }).join("")}</div>` : ""}
-      ${EXTRAS[u.row] ? `<h5>من جوه</h5><div class="extras">${EXTRAS[u.row].map(([x]) => `<button data-x="${x}">${x}<small>+ ${money(extraPrice(u, x))}</small></button>`).join("")}</div>` : ""}
+      <h5 class="inh">من جوه</h5><div class="extras"></div>
       <button class="btn put">حطها في تعديلاتي</button><p class="hint">أسعار تقريبية: الفرق عن وحدة بضلف عادية. السعر النهائي بيتأكد مع التصميم الجديد قبل ما نبدأ</p>`;
+    const inside = () => {   // the inside options follow the face he is looking at
+      const ok = extrasFor(u, key), box = shop.querySelector(".extras");
+      [...extras].forEach(x => ok.includes(x) || extras.delete(x));
+      box.innerHTML = ok.map(x => `<button data-x="${x}">${x}<small>+ ${money(extraPrice(u, x))}</small></button>`).join("");
+      box.hidden = shop.querySelector(".inh").hidden = !ok.length;
+      box.querySelectorAll("button").forEach(b => b.onclick = () => { const x = b.dataset.x; extras.has(x) ? extras.delete(x) : extras.add(x); paint(); });
+    };
     const paint = () => {
       shop.querySelectorAll(".fronts button").forEach(b => b.classList.toggle("on", (b.dataset.k || null) === key));
       shop.querySelectorAll(".extras button").forEach(b => b.classList.toggle("on", extras.has(b.dataset.x)));
@@ -2390,8 +2419,7 @@ async function build3d(v, src) {
       put.disabled = !key && !extras.size && !was.key && !was.extras.length;
       put.textContent = "حطها في تعديلاتي" + (key || extras.size ? " · " + priceWord(d) : "");
     };
-    shop.querySelectorAll(".fronts button").forEach(b => b.onclick = () => { key = b.dataset.k || null; layFront(u, key); paint(); });
-    shop.querySelectorAll(".extras button").forEach(b => b.onclick = () => { const x = b.dataset.x; extras.has(x) ? extras.delete(x) : extras.add(x); paint(); });
+    shop.querySelectorAll(".fronts button").forEach(b => b.onclick = () => { key = b.dataset.k || null; layFront(u, key); inside(); paint(); });
     shop.querySelector(".back").onclick = () => { closeShop(); face(u.wall); choose(u); };
     shop.querySelector(".put").onclick = () => {
       const i = V3D.picks.findIndex(p => p.split(" ← ")[0] === k); if (i >= 0) V3D.picks.splice(i, 1);
@@ -2400,7 +2428,7 @@ async function build3d(v, src) {
       shopU = null; shop.hidden = true; shop.parentNode.classList.remove("shopping"); layFront(u, key); choose(null); face(u.wall); drawCart(); drawPicks();
     };
     shop.parentNode.classList.add("shopping");
-    paint(); showAbove(u);
+    inside(); paint(); showAbove(u);
     const on = shop.querySelector(".fronts .on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" });
     if (sel) light(sel, false), sel = null;   // the sketch shows plainly while he chooses
     swing(u, false);                          // doors shut: the new face is drawn on them
