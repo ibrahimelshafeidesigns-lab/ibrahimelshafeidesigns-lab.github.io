@@ -2300,9 +2300,12 @@ async function build3d(v, src) {
     };
     const rows = FRONTS[key][1](u.cm), H = y1 - y0, W = r1 - r0, gap = .0015;
     let top = y1, inside = false;
+    // a handle-less base unit keeps its finger groove above every drawer, or the new face looks like one plain panel
+    const groove = !hd && u.row === "سفلية" ? .028 : 0;
     rows.forEach(([share, n, kind], ri) => {
-      const rh = share * H, b1 = top - (ri ? gap : 0), b0 = top - rh + (ri < rows.length - 1 ? gap : 0); top -= rh;
+      const rh = share * H, g1 = ri && rows[ri - 1][2] !== "open" && kind !== "open" ? groove : 0, b1 = top - (g1 || (ri ? gap : 0)), b0 = top - rh + (ri < rows.length - 1 ? gap : 0); top -= rh;
       if (kind === "open") { inside = true; return; }
+      if (g1) box(steel, r0, r1, b1, b1 + g1, d0 - .03, d0 - .016);
       for (let i = 0; i < n; i++) {
         const a0 = r0 + i * W / n + (i ? gap : 0), a1 = r0 + (i + 1) * W / n - (i < n - 1 ? gap : 0), mid = (a0 + a1) / 2, cw = a1 - a0, ch = b1 - b0;
         const inset = Math.min(.045, cw / 5);
