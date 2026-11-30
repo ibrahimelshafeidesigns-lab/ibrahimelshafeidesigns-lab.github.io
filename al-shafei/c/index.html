@@ -216,7 +216,7 @@ body.terms #terms, body:not(.terms) #home { animation: fade .5s ease both; }
 const SHOP_WA = "201017036259";
 // Where the client sends the deposit (Ibrahim 2026-11-30: "the client should see the deposit with our number to transfer to").
 // One line per way to pay: {how, to, name}. A client's own "pay_to" in his data replaces these.
-const PAY_TO = [];
+const PAY_TO = [{ how: "إنستاباي (على الحساب البنكي)", to: "01554453918" }];
 const STAGES = ["الطلب", "المعاينة", "التصميم", "عرض السعر", "المقدم", "التصنيع", "التركيب", "التسليم"];
 const q = s => document.querySelector(s);
 const money = n => Number(n).toLocaleString("en-US") + " ج.م";
