@@ -822,8 +822,8 @@ const BRIEF_ONLY = DEMO && new URLSearchParams(location.search).get("brief");
 // Every opening of the link starts at the top of the page (Ibrahim 2026-11-30), not where the phone last left it.
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 addEventListener("load", () => { scrollTo(0, 0); setTimeout(() => scrollTo(0, 0), 300); });
-// Demo straight to a stage: ?t=demo&at=rough|visit|design|price|deposit (Ibrahim 2026-11-30 "a link straight to the rough price")
-{ const at = DEMO && new URLSearchParams(location.search).get("at"), order = ["rough", "visit", "design", "price", "deposit"], n = order.indexOf(at);
+// Demo straight to a stage: ?t=demo&at=rough|visit|design|price|deposit|make (Ibrahim 2026-11-30 "a link straight to the rough price")
+{ const at = DEMO && new URLSearchParams(location.search).get("at"), order = ["rough", "visit", "design", "price", "deposit", "make"], n = order.indexOf(at);
   if (n >= 0) {
     Object.keys(localStorage).filter(k => k.startsWith("demo:") || k.endsWith(":demo") || k.includes(":demo:") || k.includes(":demo~")).forEach(k => localStorage.removeItem(k));
     localStorage.setItem("hi:demo", "-");
@@ -833,6 +833,7 @@ addEventListener("load", () => { scrollTo(0, 0); setTimeout(() => scrollTo(0, 0)
     if (n > 1) { ok("visit"); flag("visited"); flag("designed"); }
     if (n > 2) { ok("design"); flag("quoted"); }
     if (n > 3) ok("terms");
+    if (n > 4) flag("paid");
     history.replaceState(null, "", location.pathname + "?t=demo");   // a reload or "من الأول" goes on from here normally
   } }
 if (BRIEF_ONLY) localStorage.removeItem("acc:demo:sent");
