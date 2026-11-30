@@ -344,8 +344,10 @@ body.terms #terms, body:not(.terms) #home { animation: fade .5s ease both; }
 .match .types svg { width: 46px; height: 46px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
 .match .types.groups { display: grid; grid-template-columns: repeat(3, 1fr); overflow: visible; }
 .match .types.groups button { flex: none; }
-#moreSub { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
-#moreSub[hidden] { display: none; }
+#ask .pickk { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 16px 0 6px; }
+#ask .pickk button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 104px; padding: 12px 4px 10px; border: 1px solid var(--line); background: rgba(246,243,238,.6); color: var(--ink); font: 400 14px/1.3 var(--sans); cursor: pointer; }
+#ask .pickk svg { width: 46px; height: 46px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+#ask .pickk button.on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 .match .types button.on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 .match #moreSend { margin-top: 18px; }
 .linkish { display: block; margin: 16px auto 0; border: 0; background: none; font: inherit; font-size: 14px; color: var(--mute, #888); text-decoration: underline; cursor: pointer; }
@@ -904,9 +906,8 @@ function home() {
     const pool = MORE.filter(m => !have.some(x => x && (x === m[1] || x.startsWith(m[1]) || m[1].startsWith(x))));
     if (pool.length && ws.length < 10) h += `<div class="card match">
       <h2>كمّل بيتك معانا</h2>
-      <div class="types groups" id="moreKinds">${GROUPS.map(g => [g, pool.filter(m => g[1].includes(m[0]))]).filter(x => x[1].length).map(([g, ks]) =>
+      <div class="types groups" id="moreKinds">${GROUPS.map(g => [g, g[1].map(k => pool.find(m => m[0] === k)).filter(Boolean)]).filter(x => x[1].length).map(([g, ks]) =>
         `<button type="button" data-ks="${ks.map(m => m[0]).join(",")}"><svg viewBox="0 0 48 48" aria-hidden="true">${ICON[ks[0][0]] || ""}</svg><span>${ks.length === 1 ? ks[0][1] : g[0]}</span></button>`).join("")}</div>
-      <div class="types" id="moreSub" hidden></div>
       <button class="btn go" id="moreSend" hidden></button>
       <button class="linkish" id="moreOther">حاجة تانية؟</button>
       <textarea id="moreText" rows="2" placeholder="اكتب اللي محتاجه" hidden></textarea></div>`;
@@ -1106,29 +1107,36 @@ function wire() {
       };
       const timer = setInterval(tick, 30); }
     const show = label => { const b = q("#moreSend"); b.hidden = !label; b.disabled = false; b.textContent = label; };
-    const pickKind = c => { q("#moreSub").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === c));
-      kind = c.querySelector("span").textContent; q("#moreText").hidden = true; show("ضيف " + kind); };
-    document.querySelectorAll("#moreKinds button").forEach(c => c.onclick = () => {
-      document.querySelectorAll("#moreKinds button").forEach(x => x.classList.toggle("on", x === c));
-      const ks = c.dataset.ks.split(","), sub = q("#moreSub"); q("#moreText").hidden = true;
-      if (ks.length === 1) { sub.hidden = true; kind = c.querySelector("span").textContent; show("ضيف " + kind); return; }
-      sub.innerHTML = ks.map(k => { const m = MORE.find(x => x[0] === k); return `<button type="button"><svg viewBox="0 0 48 48" aria-hidden="true">${ICON[k] || ""}</svg><span>${m[1]}</span></button>`; }).join("");
-      sub.hidden = false; kind = ""; show("");
-      sub.querySelectorAll("button").forEach(b => b.onclick = () => pickKind(b));
-      sub.scrollIntoView({ block: "nearest", behavior: "smooth" });
-    });
-    q("#moreOther").onclick = () => {
-      document.querySelectorAll("#moreKinds button, #moreSub button").forEach(x => x.classList.remove("on")); q("#moreSub").hidden = true;
-      kind = "حاجة تانية"; q("#moreText").hidden = false; q("#moreText").focus(); show(""); };
-    q("#moreText").oninput = () => show(q("#moreText").value.trim() ? "ابعت" : "");
-    q("#moreSend").onclick = async () => {
-      const b = q("#moreSend"), text = kind === "حاجة تانية" ? q("#moreText").value.trim() : "", name = kind === "حاجة تانية" ? text.slice(0, 40) : kind, was = b.textContent;
-      b.disabled = true; b.textContent = "…";
-      if (!(await record("more", { kind: name, text, job: 0 }))) { b.disabled = false; b.textContent = was; return; }
+    const addKind = async (name, text, card) => {
+      if (card) { card.classList.add("on"); card.disabled = true; }
+      if (!(await record("more", { kind: name, text, job: 0 }))) { if (card) { card.classList.remove("on"); card.disabled = false; } return false; }
       if (DEMO) { const a = JSON.parse(localStorage.getItem("demo:jobs") || "[]"); a.push({ kind: name }); localStorage.setItem("demo:jobs", JSON.stringify(a)); setRoot(demoView()); }
       else if (LIVE) { try { const r = await fetch(API + "data", { cache: "no-cache" }); if (r.ok) setRoot(await r.json()); } catch (e) {} }
       else { ROOT.jobs = (ROOT.jobs || []).concat([{ project: name, stage: 0, missing: ADD_MISSING.slice() }]); setRoot(ROOT); }
-      home(); window.scrollTo(0, 0);
+      home(); window.scrollTo(0, 0); return true;
+    };
+    document.querySelectorAll("#moreKinds button").forEach(c => c.onclick = () => {
+      const ks = c.dataset.ks.split(","); q("#moreText").hidden = true; show("");
+      if (ks.length === 1) return addKind(c.querySelector("span").textContent, "", c);
+      const m = document.createElement("div"); m.id = "ask";
+      m.innerHTML = `<div class="box"><h3>${c.querySelector("span").textContent}</h3><div class="pickk">${ks.map(k =>
+        `<button type="button"><svg viewBox="0 0 48 48" aria-hidden="true">${ICON[k] || ""}</svg><span>${MORE.find(x => x[0] === k)[1]}</span></button>`).join("")}</div>
+        <button class="btn line quiet" id="askNo">رجوع</button></div>`;
+      document.body.appendChild(m); requestAnimationFrame(() => m.classList.add("on"));
+      const close = () => { m.classList.remove("on"); setTimeout(() => m.remove(), 250); };
+      m.querySelector("#askNo").onclick = close; m.onclick = e => { if (e.target === m) close(); };
+      m.querySelectorAll(".pickk button").forEach(b => b.onclick = async () => { b.classList.add("on");
+        m.querySelectorAll(".pickk button").forEach(x => x.disabled = true);
+        if (await addKind(b.querySelector("span").textContent, "")) close(); else m.querySelectorAll(".pickk button").forEach(x => x.disabled = false); });
+    });
+    q("#moreOther").onclick = () => {
+      document.querySelectorAll("#moreKinds button").forEach(x => x.classList.remove("on"));
+      kind = "حاجة تانية"; q("#moreText").hidden = false; q("#moreText").focus(); show(""); };
+    q("#moreText").oninput = () => show(q("#moreText").value.trim() ? "ابعت" : "");
+    q("#moreSend").onclick = async () => {   // «حاجة تانية»: his own words
+      const b = q("#moreSend"), text = q("#moreText").value.trim(), was = b.textContent;
+      b.disabled = true; b.textContent = "…";
+      if (!(await addKind(text.slice(0, 40), text))) { b.disabled = false; b.textContent = was; }
     };
   }
   if (q("#okPrice")) {
