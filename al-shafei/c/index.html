@@ -1238,32 +1238,38 @@ function wire() {
       q("#editTh").innerHTML = pics.map(f => `<img src="${URL.createObjectURL(f)}" alt="">`).join("");
       q("#editBox .add").textContent = `✓ ${pics.length} صور · زوّد`; ready();
     };
-    btn.onclick = async () => {
-      btn.disabled = true; let n = 0;
+    // `show` writes the progress on whatever button he tapped: the edit box's own, or the 3D's / the walls' «ابعت تعديلاتك»
+    // (Ibrahim 2026-12-01: those send at once and land on «بنعدّل التصميم», no «التعديل في إيه؟» on the way)
+    const send = async show => {
+      let n = 0;
       for (const f of pics) {
-        btn.textContent = `بنبعت الصور ${n + 1} من ${pics.length}…`;
+        show(`بنبعت الصور ${n + 1} من ${pics.length}…`);
         let ok = DEMO || !LIVE;
         if (!ok) try { const r = await fetch(API + "up", { method: "POST", headers: { "Content-Type": "image/jpeg" }, body: await shrink(f) }); ok = r.ok && (await r.json()).ok; } catch (e) {}
-        if (!ok) { alert("الإنترنت فصل، جرّب تاني."); btn.disabled = false; btn.textContent = "ابعت التعديل"; return; }
+        if (!ok) { alert("الإنترنت فصل، جرّب تاني."); return false; }
         n++;
       }
       const voices = V3D.voices.concat(said.map((x, i) => ({ ...x, t: "🎤 رسالة صوتية عامة " + (i + 1) }))); let nv = 0;
       for (const x of voices) {
-        btn.textContent = `بنبعت الصوت ${nv + 1} من ${voices.length}…`;
-        if (!(await upVoice(x))) { alert("الإنترنت فصل، جرّب تاني."); btn.disabled = false; btn.textContent = "ابعت التعديل"; return; }
+        show(`بنبعت الصوت ${nv + 1} من ${voices.length}…`);
+        if (!(await upVoice(x))) { alert("الإنترنت فصل، جرّب تاني."); return false; }
         nv++;
       }
       const kind = [...kinds].sort((a, b) => a - b).map(i => EDIT_KINDS[i][0]).join("، ");
       const where = V3D.picks.map(p => "[" + p + "]").join(" ");
       const text = (where ? where + " " : "") + (kind ? "[" + kind + "] " : "") + q("#editText").value.trim();
-      btn.textContent = "…";
+      show("…");
       const extra = [n ? n + " صور" : "", said.length ? said.length + " رسائل صوتية عامة" : ""].filter(Boolean).join(" · ");
       const when = await record("design_edit", { text: text + (extra ? (text ? " · " : "") + extra : "") });
-      if (!when) { btn.disabled = false; btn.textContent = "ابعت التعديل"; return; }
+      if (!when) { return false; }
       C.edit = { text, when }; V3D.picks = []; V3D.voices = []; if (V3D.clear) V3D.clear();
       if (DEMO) localStorage.setItem("demo:" + (J ? J + ":" : "") + "edit", JSON.stringify(C.edit));
-      home(); window.scrollTo(0, 0);
+      return true;
     };
+    const done = () => { home(); window.scrollTo(0, 0); };
+    btn.onclick = async () => { btn.disabled = true;
+      if (await send(t => btn.textContent = t)) done(); else { btn.disabled = false; btn.textContent = "ابعت التعديل"; } };
+    V3D.send = async (show, close) => { if (await send(show)) { close(); done(); return true; } return false; };
   }
   // Design renders: swipe moves the dots; a tap shows the picture full screen, a tap closes it.
   const gal = q("#gal");
@@ -1611,10 +1617,8 @@ function openWalls() {
       const t = `${walls.length > 1 ? (w.name || "الحيطة " + (i + 1)) + " · " : ""}قسم ${+b + 1} · ${w.bays[b].w} سم ← ${BAY[k]}`;
       if (!V3D.picks.includes(t)) V3D.picks.push(t);
     }));
-    close();
-    if (q("#editBox").hidden) q("#editBtn").click();
-    q("#walls").innerHTML = "<b>غيّر قسم تاني</b><span>ارجع للحيطان وزوّد على نفس التعديل</span>";
-    drawPicks(); q("#editBox").scrollIntoView({ block: "start", behavior: "smooth" });
+    const w = q("#wSend"); w.disabled = true;
+    V3D.send(t => w.textContent = t, close).then(ok => { if (!ok) paint(); });
   };
   paint();
 }
@@ -2503,11 +2507,12 @@ async function build3d(v, src) {
     }
     chips.querySelectorAll("button").forEach(b => b.classList.toggle("on", K.walls[+b.dataset.i] === u.wall));
   };
-  // to the edit box with what he picked (he can still write and add photos there)
-  const toEdit = () => {
-    choose(null); closeShop(); close3d();
-    if (q("#editBtn") && q("#editBox").hidden) q("#editBtn").click();
-    drawPicks(); if (q("#editBox")) q("#editBox").scrollIntoView({ block: "start", behavior: "smooth" });
+  // «ابعت تعديلاتك» sends the basket from here, then the page shows «بنعدّل التصميم»
+  let sending = false;
+  const sendCart = async () => {
+    if (sending) return; sending = true; choose(null); closeShop();
+    const ok = await V3D.send(t => cart.innerHTML = "<b>" + t + "</b>", close3d);
+    sending = false; if (!ok) drawCart();
   };
   const keyOf = u => u.wall.name + " · " + u.label;
   // The big «تعديل»: a message on the picked unit, or on the whole kitchen; text and/or voice notes, into the basket.
@@ -2650,7 +2655,7 @@ async function build3d(v, src) {
     // always there: with nothing picked it opens the written edit (one «عندي تعديل» button leads here; Ibrahim 2026-11-30)
     // only with something in it: the big «تعديل» covers a change on the whole kitchen
     cart.hidden = !n; cart.innerHTML = "<b>ابعت تعديلاتك</b><span>" + n + (Math.abs(sum) >= 200 ? " · " + priceWord(sum) : "") + "</span>"; };
-  cart.onclick = toEdit;
+  cart.onclick = sendCart;
   V3D.drop = t => { const k = t.split(" ← ")[0], u = U3.get(k); delete V3D.choice[k]; if (u) layFront(u, null); drawCart(); };
   V3D.clear = () => { [...marks.keys()].forEach(k => { const u = U3.get(k); if (u) layFront(u, null); }); V3D.choice = {}; drawCart(); };
   let shopU = null;
