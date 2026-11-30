@@ -568,8 +568,11 @@ function home() {
 
   // Finished steps: one line each, no buttons.
   const done = [];
-  if (accepted("visit") || C.design) { const b = JSON.parse(localStorage.getItem("visit:" + id) || "null") || C.visit; if (b && now !== "visit") done.push(["المعاينة", b.day]); }
-  if (C.design && accepted("design")) done.push(["التصميم", C.design.link ? `<a href="${C.design.link}">افتحه</a>` : "✓"]);
+  // every step behind him, in the journey's order (Ibrahim 2026-11-30: not only the design; the visit and the rest are work done too)
+  if (accepted("sent")) done.push(["المقاسات والصور", "وصلتنا"]);
+  if (C.rough && accepted("rough")) done.push(["السعر المبدئي", money(roughTotal(C.rough))]);
+  if (C.design || (accepted("visit") && now !== "visit" && now !== "book")) { const b = JSON.parse(localStorage.getItem("visit:" + id) || "null") || C.visit; done.push(["المعاينة", (b && b.day) || "تمّت"]); }
+  if (C.design && accepted("design")) done.push(["التصميم", C.design.link ? `<a href="${C.design.link}">افتحه</a>` : "وافقت عليه"]);
   if (C.quote && accepted("terms")) done.push(["السعر النهائي", money(C.quote.total)], ["الشروط", `<a href="#terms">اقرأها</a>`]);
   if (C.payments && C.payments[0] && C.payments[0].paid) done.push(["المقدم", money(C.payments[0].amount)]);
   if (done.length) h += `<div class="done-list">${done.map(d => `<div class="row"><span>✓ ${d[0]}</span><span>${d[1]}</span></div>`).join("")}</div>`;
