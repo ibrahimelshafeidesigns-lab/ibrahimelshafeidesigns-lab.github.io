@@ -138,6 +138,28 @@ ul.miss li:last-child { border-bottom: 1px solid var(--line); }
 #v3d .unit div { flex: 1; text-align: right; } #v3d .unit b { display: block; font: 400 17px var(--sans); }
 #v3d .unit small { display: block; margin-top: 4px; font-size: 12px; color: var(--mute); }
 #v3d .unit .btn { width: auto; margin: 0; padding: 14px 18px; flex: none; }
+#v3d .unit .note { flex: none; border: 0; background: none; font: 400 13px var(--sans); color: var(--mute); text-decoration: underline; cursor: pointer; padding: 8px 4px; }
+#v3d .cart { position: absolute; top: calc(14px + env(safe-area-inset-top)); right: 14px; z-index: 2; height: 40px; padding: 0 16px; border-radius: 20px; border: 0; background: var(--copper); color: #fff; font: 400 14px var(--sans); cursor: pointer; box-shadow: 0 1px 6px rgba(0,0,0,.2); }
+#v3d .shop { margin-top: 10px; background: var(--paper); border-radius: 4px; padding: 14px 0 14px; box-shadow: 0 2px 14px rgba(0,0,0,.18); max-height: 62vh; overflow-y: auto; }
+#v3d .shop h4 { margin: 0 16px; font: 400 17px var(--sans); text-align: right; display: flex; align-items: center; gap: 8px; }
+#v3d .shop h4 span { flex: 1; } #v3d .shop h4 button { border: 0; background: none; font-size: 15px; color: var(--mute); cursor: pointer; padding: 4px 6px; }
+#v3d .shop h5 { margin: 14px 16px 8px; font: 400 12px var(--sans); color: var(--mute); text-align: right; }
+#v3d .fronts { display: flex; gap: 10px; overflow-x: auto; padding: 0 16px 4px; scrollbar-width: none; direction: rtl; }
+#v3d .fronts::-webkit-scrollbar { display: none; }
+#v3d .fronts button { flex: none; width: 104px; border: 1px solid var(--line); border-radius: 4px; background: #fff; padding: 10px 6px 8px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; font: 400 12.5px var(--sans); color: var(--ink); }
+#v3d .fronts button.on { border-color: var(--copper); box-shadow: inset 0 0 0 1px var(--copper); }
+#v3d .fronts img { height: 72px; max-width: 92px; object-fit: contain; }
+#v3d .fronts .keep { height: 72px; display: flex; align-items: center; justify-content: center; font-size: 26px; color: var(--mute); }
+#v3d .fronts small { font-size: 11px; color: var(--mute); }
+#v3d .extras { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px; direction: rtl; }
+#v3d .extras button { height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid var(--line); background: #fff; font: 400 13px var(--sans); color: var(--ink); cursor: pointer; }
+#v3d .extras button.on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+#v3d .shop .put { display: block; width: calc(100% - 32px); margin: 16px 16px 0; background: var(--ink); color: var(--paper); }
+#v3d .shop .put:disabled { opacity: .35; }
+#v3d .bar.shopping .walls { display: none; }
+#v3d .shop { padding-top: 12px; } #v3d .shop h5 { margin-top: 10px; }
+#v3d .fronts button { width: 96px; padding: 8px 6px 6px; gap: 4px; } #v3d .fronts img, #v3d .fronts .keep { height: 60px; }
+#v3d .shop .hint { margin: 8px 16px 0; font-size: 11.5px; color: var(--mute); text-align: center; }
 .wait .yours { margin-top: 14px; font-size: 14px; color: var(--muted, #8a837b); }
 .numin input { width: 52px; padding: 0; border: 0; background: none; font: 400 14px var(--sans); color: var(--copper); text-align: center; outline: none; -moz-appearance: textfield; }
 .numin input::placeholder { color: var(--copper); opacity: .5; }
@@ -664,7 +686,7 @@ function wire() {
       btn.textContent = "…";
       const when = await record("design_edit", { text: text + (n ? (text ? " · " : "") + n + " صور" : "") });
       if (!when) { btn.disabled = false; btn.textContent = "ابعت التعديل"; return; }
-      C.edit = { text, when }; V3D.picks = [];
+      C.edit = { text, when }; V3D.picks = []; if (V3D.clear) V3D.clear();
       if (DEMO) localStorage.setItem("demo:edit", JSON.stringify(C.edit));
       home(); window.scrollTo(0, 0);
     };
@@ -757,7 +779,8 @@ function wire() {
 // The design's .glb (client_link.py model) opens full screen with the eye at 160 cm in the middle of the room. Drag looks
 // around, pinch (or the mouse wheel) zooms. The kitchen is read from the model itself: big pieces are units, small ones
 // (doors, handles, fillers) belong to the unit they sit on, and each unit goes to the wall right behind it. Chips at the
-// bottom turn to a wall; a tap picks a unit (copper) and «عدّل الوحدة دي» puts it at the top of the edit box.
+// bottom turn to a wall; a tap picks a unit (copper): «غيّر النوع» opens the unit store below, «اكتب تعديل» puts the unit
+// at the top of the edit box; «ابعت تعديلاتك» (top) takes the whole basket there.
 const V3D = { picks: [] };
 const APPL = [[/sink|حوض/i, "الحوض"], [/hob|cooker|stove|gas|بوتاجاز/i, "البوتاجاز"], [/fridge|refrig|تلاج/i, "التلاجة"],
   [/dish ?wash|أطباق/i, "غسالة الأطباق"], [/wash|linge|غسال/i, "الغسالة"], [/oven|فرن/i, "الفرن"], [/hood|شفاط/i, "الشفاط"],
@@ -765,10 +788,81 @@ const APPL = [[/sink|حوض/i, "الحوض"], [/hob|cooker|stove|gas|بوتاج�
 const applOf = s => (APPL.find(a => a[0].test(s || "")) || [])[1];
 const WALL_BY = ["الحوض", "البوتاجاز", "التلاجة", "الغسالة", "الفرن", "الشباك"];
 
+// ---- The unit "store" (Ibrahim 2026-11-30: «each cabinet can change its type like a shopping store, the IKEA approach»).
+// As in IKEA's planner: the box stays, he picks how its face looks (doors, drawers, lift-up, glass, open, pull-out) from
+// drawn pictures sized like his unit, then what goes inside, sees it on the unit in the 3D, and it goes into a basket of
+// changes («تعديلاتك») that he sends in one go with the design edit. No prices here: only how it moves the price.
+// A face is rows top to bottom: [height share, how many side by side, kind].
+const FRONTS = {
+  d1: ["ضلفة واحدة", w => [[1, 1, "door"]]],
+  d2: ["ضلفتين", w => [[1, 2, "door"]]],
+  dr2: ["درجين كبار", w => [[.5, 1, "drawer"], [.5, 1, "drawer"]]],
+  dr3: ["3 أدراج", w => [[.22, 1, "drawer"], [.39, 1, "drawer"], [.39, 1, "drawer"]]],
+  dr4: ["4 أدراج", w => [[.25, 1, "drawer"], [.25, 1, "drawer"], [.25, 1, "drawer"], [.25, 1, "drawer"]]],
+  dd: ["درج وتحته ضلف", w => [[.22, 1, "drawer"], [.78, w >= 60 ? 2 : 1, "door"]]],
+  po: ["كيلر سحاب", w => [[1, 1, "pull"]]],
+  lift: ["قلّاب لفوق", w => [[1, 1, "lift"]]],
+  glass: ["ضلف زجاج", w => [[1, w >= 60 ? 2 : 1, "glass"]]],
+  open: ["رفوف مفتوحة", w => [[.5, 1, "open"], [.5, 1, "open"]]],
+  t2: ["ضلف فوق وتحت", w => [[.62, w >= 60 ? 2 : 1, "door"], [.38, w >= 60 ? 2 : 1, "door"]]],
+  tpo: ["بانتري سحاب", w => [[1, 1, "pull"]]],
+  tdr: ["ضلف وتحتها أدراج", w => [[.55, w >= 60 ? 2 : 1, "door"], [.15, 1, "drawer"], [.15, 1, "drawer"], [.15, 1, "drawer"]]],
+  tov: ["فرن وميكروويف", w => [[.3, 1, "lift"], [.17, 1, "micro"], [.3, 1, "oven"], [.23, 1, "drawer"]]],
+};
+// how the face moves the price against plain doors (drawers need runners, pull-outs and lift-ups their own fittings)
+const costOf = rows => rows.reduce((s, [, n, k]) => s + (k === "drawer" ? 1 : k === "pull" ? 2 : k === "lift" || k === "glass" ? n : 0), 0);
+const costWord = (c, c0) => c <= c0 ? "نفس السعر تقريبًا" : c - c0 <= 2 ? "أغلى شوية" : "أغلى";
+const EXTRAS = {
+  "سفلية": ["سلة قمامة سحاب", "درج جوه الضلفة", "مقسّم معالق للدرج", "رف زيادة"],
+  "علوية": ["مصفاة أطباق", "إضاءة تحت الوحدة", "رف زيادة", "رف زجاج"],
+  "دولاب طويل": ["رفوف سحاب", "إضاءة جوه", "رف زيادة"],
+};
+const NO_STORE = ["الغسالة", "التلاجة", "غسالة الأطباق", "الشفاط"];   // a machine: only a written change
+function frontsFor(u) {          // the faces that fit this unit (width in cm, row, and what sits in it)
+  const w = u.cm, ap = u.ap;
+  if (u.row === "دولاب طويل") return ap === "الفرن" || ap === "الميكروويف" ? ["tov", "t2"] : ["t2", "tdr", w <= 60 && "tpo", "tov"].filter(Boolean);
+  if (u.row === "علوية") return [w <= 60 && "d1", w >= 50 && "d2", w >= 50 && "lift", "glass", "open"].filter(Boolean);
+  if (ap === "الحوض") return [w <= 60 && "d1", w >= 50 && "d2"].filter(Boolean);
+  if (ap === "الفرن" || ap === "الميكروويف") return [];
+  if (w <= 30) return ["po", "d1", "open"];
+  return [w <= 60 && "d1", w >= 50 && "d2", "dr2", "dr3", w <= 80 && "dr4", "dd", "open"].filter(Boolean);
+}
+// Draw a face on a canvas (the store pictures and the sketch laid on the unit in 3D use the same drawing).
+function drawFront(cv, rows, row, W, H) {
+  cv.width = W; cv.height = H; const g = cv.getContext("2d"), m = Math.max(2, Math.min(W, H) * .018);
+  g.fillStyle = "#f4efe7"; g.fillRect(0, 0, W, H);
+  const lw = Math.max(1.5, Math.min(W, H) * .012), hl = (x, y, len, vert) => { g.fillStyle = "#a8714a"; const t = Math.max(3, lw * 1.6);
+    vert ? g.fillRect(x - t / 2, y, t, len) : g.fillRect(x, y - t / 2, len, t); };
+  let y = 0;
+  for (const [h, n, k] of rows) {
+    const rh = h * H;
+    for (let i = 0; i < n; i++) {
+      const x0 = i * W / n + m / 2, y0 = y + m / 2, cw = W / n - m, ch = rh - m;
+      if (k === "open") { g.fillStyle = "#d8cfc2"; g.fillRect(x0, y0, cw, ch); g.fillStyle = "#b9ad9c"; g.fillRect(x0, y0 + ch - lw * 2, cw, lw * 2); continue; }
+      g.fillStyle = k === "oven" || k === "micro" ? "#2f2c29" : "#fbf8f3"; g.fillRect(x0, y0, cw, ch);
+      g.strokeStyle = "#2b2723"; g.lineWidth = lw; g.strokeRect(x0, y0, cw, ch);
+      if (k === "glass") { g.fillStyle = "#dfe7ea"; g.fillRect(x0 + cw * .14, y0 + ch * .08, cw * .72, ch * .84); }
+      if (k === "oven" || k === "micro") { g.strokeStyle = "#8a8580"; g.strokeRect(x0 + cw * .1, y0 + ch * .3, cw * .8, ch * .55); hl(x0 + cw * .2, y0 + ch * .16, cw * .6, false); continue; }
+      const len = Math.min(cw * .5, Math.max(ch, cw) * .18);
+      if (k === "drawer" || k === "pull") hl(x0 + cw / 2 - len / 2, y0 + Math.min(ch * .22, 26), len, false);
+      else if (k === "lift") hl(x0 + cw / 2 - len / 2, y0 + ch - Math.min(ch * .14, 22), len, false);
+      else {                     // a door: the handle by the opening side (two doors meet in the middle; one door opens on the left as you face it)
+        const vl = Math.min(ch * .3, Math.max(cw, ch) * .16), hx = n === 2 ? (i === 0 ? x0 + cw - cw * .1 : x0 + cw * .1) : x0 + cw * .1;
+        const hy = row === "علوية" ? y0 + ch - vl - ch * .08 : row === "دولاب طويل" ? y0 + ch / 2 - vl / 2 : y0 + ch * .08;
+        hl(hx, hy, vl, true);
+      }
+    }
+    y += rh;
+  }
+  return cv;
+}
+const frontPic = (rows, row, wcm, hcm) => { const H = 150, W = Math.round(Math.max(50, Math.min(190, H * wcm / hcm))); return drawFront(document.createElement("canvas"), rows, row, W, H).toDataURL(); };
+const changeText = (u, key, extras) => u.wall.name + " · " + u.label + " ← " + [key ? FRONTS[key][0] : "", ...extras].filter(Boolean).join(" + ");
+
 function drawPicks() {
   const w = q("#editWhere"); if (!w) return;
   w.innerHTML = V3D.picks.map((p, i) => `<span>${esc(p)}<button data-i="${i}" aria-label="شيل">✕</button></span>`).join("");
-  w.querySelectorAll("button").forEach(b => b.onclick = () => { V3D.picks.splice(+b.dataset.i, 1); drawPicks(); });
+  w.querySelectorAll("button").forEach(b => b.onclick = () => { const t = V3D.picks.splice(+b.dataset.i, 1)[0]; if (V3D.drop) V3D.drop(t); drawPicks(); });
   const k = q("#walk3d"); if (k && !q("#editBox").hidden) k.innerHTML = V3D.picks.length
     ? "<b>اختار وحدة تانية</b><span>ارجع للمطبخ 3D وزوّد وحدة على نفس التعديل</span>"
     : "<b>ادخل مطبخك</b><span>شوفه 3D كأنك واقف فيه، واختار أي وحدة تعدّلها</span>";
@@ -783,13 +877,15 @@ async function open3d() {
     v.innerHTML = `<canvas></canvas><button class="x" aria-label="اقفل">✕</button>
       <p class="tip">اسحب عشان تبص حواليك · دوس على أي وحدة</p>
       <div class="load"><i></i><span>بنجهز مطبخك…</span></div>
+      <button class="cart" hidden></button>
       <div class="bar"><div class="walls"></div>
-        <div class="unit" hidden><div><b></b><small></small></div><button class="btn go">عدّل الوحدة دي</button></div></div>`;
+        <div class="unit" hidden><div><b></b><small></small></div><button class="note">اكتب تعديل</button><button class="btn go">غيّر النوع</button></div>
+        <div class="shop" hidden></div></div>`;
     document.body.appendChild(v);
     v.querySelector(".x").onclick = close3d;
   }
   v.classList.add("on"); document.documentElement.style.overflow = "hidden";
-  if (V3D.go) { V3D.go(); return; }
+  if (V3D.go) { if (V3D.sync) V3D.sync(); V3D.go(); return; }
   V3D.src = src;
   try { await build3d(v, src); }
   catch (e) { console.error(e); v.querySelector(".load span").textContent = "مقدرناش نفتح الـ3D دلوقتي، جرّب تاني بعد شوية."; V3D.src = null; }
@@ -874,7 +970,8 @@ function read3d(THREE, root) {
       let ap = applOf(u.name) || applOf(u.parts.filter(p => p.s.y >= .3).map(p => p.name).join(" ")) || applOf(u.parts.map(p => p.name).join(" "));
       if (ap === "الشباك") ap = null;
       if (ap) strong.push(ap); else n[row] = (n[row] || 0) + 1;
-      u.wall = w; u.label = (ap || row + " " + n[row]) + " · " + Math.round((Math.abs(r.x) * u.s.x + Math.abs(r.z) * u.s.z) * 100) + " سم";
+      u.wall = w; u.row = row; u.ap = ap; u.cm = Math.round((Math.abs(r.x) * u.s.x + Math.abs(r.z) * u.s.z) * 100);
+      u.label = (ap || row + " " + n[row]) + " · " + u.cm + " سم";
     });
     walls.push(w);
   }
@@ -954,6 +1051,7 @@ async function build3d(v, src) {
     if (!u) { card.hidden = true; return; }
     light(u, true);
     card.querySelector("b").textContent = u.label; card.querySelector("small").textContent = u.wall.name;
+    card.querySelector(".go").hidden = NO_STORE.includes(u.ap) || !(frontsFor(u).length || EXTRAS[u.row]);
     card.hidden = false;
     // the card covers the bottom: tilt the view so the picked unit sits a little above the middle
     const p = u.c.clone().project(cam);
@@ -964,14 +1062,77 @@ async function build3d(v, src) {
     }
     chips.querySelectorAll("button").forEach(b => b.classList.toggle("on", K.walls[+b.dataset.i] === u.wall));
   };
-  card.querySelector(".btn").onclick = () => {
-    if (!sel) return;
-    const t = sel.wall.name + " · " + sel.label;
-    if (!V3D.picks.includes(t)) V3D.picks.push(t);
-    choose(null); close3d();
+  // to the edit box with what he picked (he can still write and add photos there)
+  const toEdit = () => {
+    choose(null); closeShop(); close3d();
     if (q("#editBtn") && !q("#editBtn").hidden) q("#editBtn").click();
     drawPicks(); if (q("#editBox")) q("#editBox").scrollIntoView({ block: "start", behavior: "smooth" });
   };
+  const keyOf = u => u.wall.name + " · " + u.label;
+  card.querySelector(".note").onclick = () => { if (!sel) return; const t = keyOf(sel); if (!V3D.picks.some(p => p.startsWith(t))) V3D.picks.push(t); toEdit(); };
+
+  // The store: the new face is sketched on the unit itself while he chooses (like IKEA's planner), kept once he adds it.
+  const shop = v.querySelector(".shop"), cart = v.querySelector(".cart"), marks = new Map(), U3 = new Map();
+  K.units.forEach(u => U3.set(keyOf(u), u));
+  V3D.choice = V3D.choice || {};
+  const layFront = (u, key) => {
+    const k = keyOf(u), old = marks.get(k);
+    if (old) { scene.remove(old); old.geometry.dispose(); old.material.map.dispose(); old.material.dispose(); marks.delete(k); }
+    dirty = true; if (!key) return;
+    const f = u.wall.f, r = u.wall.r, dep = Math.abs(f.x) * u.s.x + Math.abs(f.z) * u.s.z;
+    const y0 = u.b.min.y + (u.b.min.y - K.floor < .05 ? .1 : 0), y1 = u.b.max.y - (u.row === "سفلية" ? .04 : 0), h = y1 - y0, w = u.cm / 100;
+    const rows = FRONTS[key][1](u.cm), px = 420;
+    const tex = new THREE.CanvasTexture(drawFront(document.createElement("canvas"), rows, u.row, Math.round(w * px), Math.round(h * px)));
+    tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex }));
+    const c = u.c.clone().addScaledVector(f, -(dep / 2 + .006)); c.y = (y0 + y1) / 2;
+    mesh.position.copy(c); mesh.lookAt(c.clone().sub(f));
+    scene.add(mesh); marks.set(k, mesh);
+  };
+  const drawCart = () => { const n = V3D.picks.length; cart.hidden = !n; cart.textContent = "ابعت تعديلاتك · " + n; if (n) tip.style.opacity = 0; };
+  cart.onclick = toEdit;
+  V3D.drop = t => { const k = t.split(" ← ")[0], u = U3.get(k); delete V3D.choice[k]; if (u) layFront(u, null); drawCart(); };
+  V3D.clear = () => { [...marks.keys()].forEach(k => { const u = U3.get(k); if (u) layFront(u, null); }); V3D.choice = {}; drawCart(); };
+  let shopU = null;
+  const closeShop = () => { if (!shopU) return; const u = shopU; shopU = null; shop.hidden = true; shop.parentNode.classList.remove("shopping"); layFront(u, (V3D.choice[keyOf(u)] || {}).key); };
+  // turn the view so the unit sits in the free strip above the store
+  const showAbove = u => {
+    const free = shop.getBoundingClientRect().top / (canvas.clientHeight || 1), ny = 1 - free;       // NDC y of the strip's middle
+    const hd = Math.hypot(u.c.x - cam.position.x, u.c.z - cam.position.z), t = Math.tan(fov * Math.PI / 360);
+    const p1 = clamp(Math.atan2(u.c.y - cam.position.y, hd) - Math.atan(ny * t), -1.2, 1.2);
+    anim = { y0: yaw, y1: yaw, p0: pitch, p1, f0: fov, f1: fov, e0: cam.position.clone(), e1: cam.position.clone() };
+  };
+  const openShop = u => {
+    const k = keyOf(u), was = V3D.choice[k] || { key: null, extras: [] }, keys = frontsFor(u);
+    let key = was.key; const extras = new Set(was.extras);
+    const hcm = Math.max(30, Math.round((u.b.max.y - u.b.min.y) * 100) - (u.row === "سفلية" ? 14 : 0));
+    shopU = u; card.hidden = true; shop.hidden = false;
+    shop.innerHTML = `<h4><span>${esc(u.label)}</span><button class="back" aria-label="رجوع">✕</button></h4>
+      ${keys.length ? `<h5>شكل الوش</h5><div class="fronts"><button data-k=""><span class="keep">✓</span>زي ما هو<small>اللي في التصميم</small></button>${keys.map(x => {
+        const rows = FRONTS[x][1](u.cm);
+        return `<button data-k="${x}"><img src="${frontPic(rows, u.row, u.cm, hcm)}" alt="">${FRONTS[x][0]}<small>${costWord(costOf(rows), 0)}</small></button>`; }).join("")}</div>` : ""}
+      ${EXTRAS[u.row] ? `<h5>من جوه</h5><div class="extras">${EXTRAS[u.row].map(x => `<button>${x}</button>`).join("")}</div>` : ""}
+      <button class="btn put">حطها في تعديلاتي</button><p class="hint">لو السعر هيتغيّر بنقولك مع التصميم الجديد، قبل ما نبدأ</p>`;
+    const paint = () => {
+      shop.querySelectorAll(".fronts button").forEach(b => b.classList.toggle("on", (b.dataset.k || null) === key));
+      shop.querySelectorAll(".extras button").forEach(b => b.classList.toggle("on", extras.has(b.textContent)));
+      shop.querySelector(".put").disabled = !key && !extras.size && !was.key && !was.extras.length;
+    };
+    shop.querySelectorAll(".fronts button").forEach(b => b.onclick = () => { key = b.dataset.k || null; layFront(u, key); paint(); });
+    shop.querySelectorAll(".extras button").forEach(b => b.onclick = () => { extras.has(b.textContent) ? extras.delete(b.textContent) : extras.add(b.textContent); paint(); });
+    shop.querySelector(".back").onclick = () => { closeShop(); face(u.wall); choose(u); };
+    shop.querySelector(".put").onclick = () => {
+      const i = V3D.picks.findIndex(p => p.split(" ← ")[0] === k); if (i >= 0) V3D.picks.splice(i, 1);
+      if (key || extras.size) { V3D.choice[k] = { key, extras: [...extras] }; V3D.picks.push(changeText(u, key, [...extras])); }
+      else delete V3D.choice[k];
+      shopU = null; shop.hidden = true; shop.parentNode.classList.remove("shopping"); layFront(u, key); choose(null); face(u.wall); drawCart(); drawPicks();
+    };
+    shop.parentNode.classList.add("shopping");
+    paint(); showAbove(u);
+    const on = shop.querySelector(".fronts .on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" });
+    if (sel) light(sel, false), sel = null;   // the sketch shows plainly while he chooses
+  };
+  card.querySelector(".go").onclick = () => { if (sel) openShop(sel); };
   const caster = new THREE.Raycaster(), ndc = new THREE.Vector2();
   const tap = e => {
     const r = canvas.getBoundingClientRect();
@@ -979,6 +1140,7 @@ async function build3d(v, src) {
     caster.setFromCamera(ndc, cam);
     const h = caster.intersectObject(gltf.scene, true).find(x => x.object.isMesh);
     const u = h && K.unitOf(h.object);
+    if (shopU) { closeShop(); if (!u) return; }
     choose(u && u !== sel ? u : null);
   };
 
@@ -1010,8 +1172,9 @@ async function build3d(v, src) {
   v.querySelector(".load").hidden = true;
   cam.aspect = (canvas.clientWidth || 1) / (canvas.clientHeight || 1);
   face(K.walls[0], true);
-  V3D.go();
-  window.__k3d = K;   // for testing
+  V3D.go(); drawCart();
+  V3D.sync = drawCart;   // the basket count when he comes back to the 3D after removing a change
+  K.pick = choose; window.__k3d = K;   // for testing
 }
 
 async function record(what, extra) {
