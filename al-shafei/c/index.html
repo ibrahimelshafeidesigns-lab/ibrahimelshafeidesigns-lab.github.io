@@ -93,6 +93,12 @@ button:disabled { pointer-events: none; }   /* the tap falls through to the page
 .pin.wait { opacity: .35; }
 #me { position: absolute; z-index: 600; bottom: 12px; left: 12px; width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--paper); box-shadow: 0 1px 6px rgba(0,0,0,.15); cursor: pointer; display: grid; place-items: center; }
 #layer { position: absolute; z-index: 600; top: 12px; right: 12px; height: 32px; padding: 0 14px; border-radius: 16px; border: 0; background: var(--paper); box-shadow: 0 1px 6px rgba(0,0,0,.15); font: 400 12px var(--sans); color: var(--ink); cursor: pointer; }
+#mapFind { position: absolute; z-index: 700; top: 12px; left: 12px; right: 112px; margin: 0; }
+#mapQ { width: 100%; height: 32px; padding: 0 14px; border-radius: 16px; border: 0; background: var(--paper); box-shadow: 0 1px 6px rgba(0,0,0,.15); font: 400 13px var(--sans); color: var(--ink); outline: none; box-sizing: border-box; -webkit-appearance: none; }
+#mapHits { list-style: none; margin: 6px 0 0; padding: 4px 0; background: var(--paper); border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,.18); max-height: 180px; overflow: auto; }
+#mapHits li { padding: 9px 14px; font: 400 13px/1.4 var(--sans); color: var(--ink); cursor: pointer; border-bottom: 1px solid var(--line); }
+#mapHits li:last-child { border-bottom: 0; }
+#mapHits li.none { color: var(--mute, #888); cursor: default; }
 #me i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--copper); }
 .leaflet-control-attribution { font-size: 8px !important; background: rgba(247,245,241,.7) !important; }
 .payto { margin: 26px 0 4px; border-top: 1px solid var(--line); }
@@ -847,7 +853,7 @@ function home() {
         <p class="t">${esc(sp.address || "المكان اللي على الخريطة")}</p>
         <div class="placeBtns">${sp.map ? `<a class="linkish" href="${sp.map}" target="_blank" rel="noopener">شوفه على الخريطة</a>` : ""}<button class="linkish" id="newPlace">مكان تاني؟</button></div></div>` : ""; })()}
       <div id="placeNew"${savedPlace() ? " hidden" : ""}>
-      <div class="mapbox"><div id="map"></div><div class="pin wait" id="pin"></div><button id="me" aria-label="موقعي"><i></i></button><button id="layer">خريطة</button></div>
+      <div class="mapbox"><div id="map"></div><div class="pin wait" id="pin"></div><form id="mapFind" autocomplete="off"><input id="mapQ" type="search" enterkeyhint="search" placeholder="دوّر على المنطقة أو الكمبوند"><ul id="mapHits" hidden></ul></form><button id="me" aria-label="موقعي"><i></i></button><button id="layer">خريطة</button></div>
       <p class="hint" id="locMsg">حرّك الخريطة لحد ما الدبوس يبقى على المكان</p>
       <textarea id="addr" rows="2" placeholder="العنوان بالتفصيل (الدور، الشقة)"></textarea></div>
       <button class="btn yes" id="okVisit" disabled>تأكيد الحجز</button></div>`;
@@ -1281,6 +1287,28 @@ function wire() {
     };
     findMe(false);
     q("#me").onclick = () => findMe(true);
+    // Search a place by name (area, compound, street) inside Egypt; tap a result and the map jumps there (Ibrahim 2026-11-30).
+    const hits = q("#mapHits"), mq = q("#mapQ");
+    q("#mapFind").onsubmit = async e => {
+      e.preventDefault(); const t = mq.value.trim(); if (!t) return; mq.blur();
+      hits.hidden = false; hits.innerHTML = `<li class="none">بندوّر…</li>`;
+      let list = [];
+      try {
+        const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&countrycodes=eg&limit=6&accept-language=ar&q=${encodeURIComponent(t)}`);
+        list = await r.json();
+      } catch (_) {}
+      if (!list.length) { hits.innerHTML = `<li class="none">مش لاقيين المكان ده، جرّب اسم تاني أو حرّك الخريطة</li>`; return; }
+      const name = p => p.display_name.split(/\s*[,،]\s*/).filter(w => !/^\d+$/.test(w) && w !== "مصر").slice(0, 3).join("، ").replace(/</g, "&lt;");
+      const seenN = new Set(); list = list.filter(p => !seenN.has(name(p)) && seenN.add(name(p)));
+      hits.innerHTML = list.map((p, i) => `<li data-i="${i}">${name(p)}</li>`).join("");
+      hits.querySelectorAll("li[data-i]").forEach(li => li.onclick = () => {
+        const p = list[+li.dataset.i]; stop(); byHand = true; hits.hidden = true;
+        map.setView([+p.lat, +p.lon], 17);
+        say("حرّك الخريطة لحد ما الدبوس يبقى على العمارة بالظبط");
+      });
+    };
+    mq.oninput = () => { if (!mq.value.trim()) hits.hidden = true; };
+    L.DomEvent.disableClickPropagation(q("#mapFind")); L.DomEvent.disableScrollPropagation(q("#mapFind"));
     };
     if (saved) q("#newPlace").onclick = () => { useSaved = false; q("#place").hidden = true; q("#placeNew").hidden = false; initMap(); ready(); };
     else initMap();
