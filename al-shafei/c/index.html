@@ -652,7 +652,7 @@ function home() {
     const have = ws.map(w => (w.project || "").split("·")[0].trim());
     const first = have[0] || "مطبخك", mine = /^مطبخ/.test(first) ? "مطبخك" : first;
     const pool = MORE.filter(m => !have.some(x => x && (x === m[1] || x.startsWith(m[1]) || m[1].startsWith(x))));
-    if (pool.length && ws.length < 10) h += `<div class="card match"><h2>يكمّل ${esc(mine)}</h2>
+    if (pool.length && ws.length < 10) h += `<div class="card match">
       <p class="t">عايز نعملك حاجة تانية؟ اختار ونجهزلك السعر.</p>
       <div class="types" id="moreKinds">${pool.map(m => `<button type="button"><svg viewBox="0 0 48 48" aria-hidden="true">${ICON[m[0]] || ""}</svg><span>${m[1]}</span></button>`).join("")}</div>
       <button class="btn go" id="moreSend" hidden></button>
