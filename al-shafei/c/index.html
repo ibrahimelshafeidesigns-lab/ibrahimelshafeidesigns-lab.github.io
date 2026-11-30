@@ -109,7 +109,7 @@ ul.miss li:last-child { border-bottom: 1px solid var(--line); }
 .mi .thumbs { display: flex; gap: 6px; width: 100%; overflow-x: auto; }
 .mi .thumbs:empty { display: none; }
 .mi .thumbs img { width: 56px; height: 56px; object-fit: cover; border-radius: 2px; flex: none; }
-#editBox textarea, #moreBox textarea { width: 100%; margin-top: 18px; padding: 14px 2px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; font: 300 15px/1.6 var(--sans); color: var(--ink); resize: none; outline: none; }
+#editBox textarea, .match textarea { width: 100%; margin-top: 18px; padding: 14px 2px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; font: 300 15px/1.6 var(--sans); color: var(--ink); resize: none; outline: none; }
 #editBox .mi { margin-top: 14px; }
 #editBox > .t { margin-top: 26px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
@@ -275,7 +275,15 @@ body.terms #terms, body:not(.terms) #home { animation: fade .5s ease both; }
 @media (prefers-reduced-motion: reduce) { .card.wait svg path { stroke-dashoffset: 0; } }
 .works { margin-top: 22px; } .works .row span small { display: block; font-size: 12px; color: var(--mute); margin-top: 3px; }
 .works .row span:last-child { text-align: end; } .works .row span:last-child small { margin: 0 0 3px; }
-#moreBox { margin-top: 26px; } #moreBox textarea { margin-top: 14px; }
+.match .mrow { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 18px 0 0; padding: 0 0 4px; scrollbar-width: none; }
+.match .mrow::-webkit-scrollbar { display: none; }
+.mcard { flex: 0 0 62%; scroll-snap-align: start; border: 0; padding: 0; background: none; text-align: right; font: inherit; color: var(--ink); cursor: pointer; }
+.mcard img { width: 100%; aspect-ratio: 4/5; object-fit: cover; border-radius: 14px; display: block; outline: 2px solid transparent; outline-offset: 2px; transition: outline-color .2s; }
+.mcard.on img { outline-color: var(--ink); }
+.mcard b { display: block; margin-top: 10px; font-weight: 500; font-size: 15px; }
+.mcard small { display: block; color: var(--mute, #888); font-size: 13px; margin-top: 2px; }
+.match #moreSend { margin-top: 18px; }
+.linkish { display: block; margin: 16px auto 0; border: 0; background: none; font: inherit; font-size: 14px; color: var(--mute, #888); text-decoration: underline; cursor: pointer; }
 .permit { margin-top: 26px; } .permit .hint { margin-bottom: 10px; }
 .demo { text-align: center; font: 300 11px var(--sans); color: var(--mute); margin: 12px 0 22px; }
 .demo button { font: inherit; color: var(--copper); background: none; border: 0; padding: 0 6px; cursor: pointer; text-decoration: underline; }
@@ -369,7 +377,16 @@ function viewOf(R, k) {
 function setRoot(R) { ROOT = R; const ws = works(R), k = ws.findIndex(w => !paidW(w)); J = k < 0 ? ws.length - 1 : k; C = viewOf(R, J); }
 const jid = (j = J) => j ? id + "~" + j : id;   // this phone's own record of his taps, per work
 // What he can add after a deposit.
-const MORE_KINDS = ["مطبخ", "دريسنج", "دولاب", "وحدة تليفزيون", "غرفة نوم", "حمام", "مكتب", "حاجة تانية"];
+// Add more work = our real work that goes with his (Ibrahim 2026-11-30 «not a question, show him work to match his current one»).
+// A client's own "match" [{kind, pic, text}] (pictures picked to go with his kitchen) overrides this list.
+const SITE_IMG = "https://ibrahimelshafeidesigns-lab.github.io/al-shafei/img/";
+const MATCH = [
+  { kind: "وحدة تليفزيون", pic: "tv-units-built-by-our-workshop-12/p12-01-s.jpg", text: "معلّقة، بنفس خشب مطبخك" },
+  { kind: "دريسنج", pic: "mokattam-dressing-room-14/p14-01-s.jpg", text: "أدراج وإضاءة جوه" },
+  { kind: "غرفة نوم", pic: "master-bedroom-built-by-our-workshop-60/p60-01-s.jpg", text: "دولاب بإضاءة وضلفة زجاج" },
+  { kind: "مكتب", pic: "home-office-built-by-our-workshop-63/p63-01-s.jpg", text: "مكتب ودواليب حيطة" },
+  { kind: "جزامة ومدخل", pic: "entrance-consoles-built-by-our-workshop-69/p69-01-s.jpg", text: "جزامة وتكسيد خشب للمدخل" },
+];
 // The install date is set by the deposit (Ibrahim 2026-11-30): paid_on + the quote's days (terms: 45 days from the deposit).
 function installDay(w) {
   const p0 = (w.payments || [])[0] || {}, days = parseInt(String((w.quote && w.quote.days) || "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))) || 45;
@@ -620,13 +637,16 @@ function home() {
       <div class="permit">${accepted0("permit") ? `<p class="hint">✓ وصلنا ورق تصريح الدخول</p>` : ""}
         <label class="btn line" id="permitBtn"><span>${accepted0("permit") ? "ابعت ورق تاني" : "الكمبوند طالب تصريح دخول؟ ارفع الورق"}</span>
         <input type="file" accept="image/*,application/pdf" multiple hidden id="permitFiles"></label></div>
-      <button class="btn walk" id="moreBtn"><b>عايز تضيف شغل تاني؟</b><span>دولاب، وحدة تليفزيون، غرفة نوم… نمشي معاك نفس الخطوات</span></button>
-      <div id="moreBox" hidden>
-        <p class="t">تحب نعملك إيه كمان؟</p>
-        <div class="chips" id="moreKinds">${MORE_KINDS.map(k => `<button class="chip">${k}</button>`).join("")}</div>
-        <textarea id="moreText" rows="2" placeholder="تفاصيل لو حابب (المكان، المقاس التقريبي)"></textarea>
-        <button class="btn go" id="moreSend" disabled>ابعت</button>
-      </div></div>`;
+      </div>`;
+    const have = ws.map(w => (w.project || "").split("·")[0].trim());
+    const first = have[0] || "مطبخك", mine = /^مطبخ/.test(first) ? "مطبخك" : first;
+    const pool = (ROOT.match || MATCH).filter(m => !have.some(x => x && (x === m.kind || m.kind.startsWith(x) || x.startsWith(m.kind))));
+    if (pool.length && ws.length < 10) h += `<div class="card match"><h2>يكمّل ${esc(mine)}</h2>
+      <p class="t">من شغلنا، بنفس الخامات والألوان. اختار اللي يعجبك ونجهزلك السعر.</p>
+      <div class="mrow" id="moreKinds">${pool.map((m, i) => `<button class="mcard" data-i="${i}"><img src="${/^(https?:|f\/)/.test(m.pic) ? (m.pic.startsWith("f/") ? API + m.pic : m.pic) : SITE_IMG + m.pic}" alt="" loading="lazy"><b>${esc(m.kind)}</b><small>${esc(m.text || "")}</small></button>`).join("")}</div>
+      <button class="btn go" id="moreSend" hidden></button>
+      <button class="linkish" id="moreOther">حاجة تانية؟</button>
+      <textarea id="moreText" rows="2" placeholder="اكتب اللي محتاجه" hidden></textarea></div>`;
   }
 
   // Finished steps: one line each, no buttons.
@@ -738,19 +758,21 @@ function wire() {
     if (await record("permit", { text: n + (n === 1 ? " ملف" : n === 2 ? " ملفين" : " ملفات"), job: 0 })) home(); else sp.textContent = label;
   };
   // Add more work (Ibrahim 2026-11-30): he picks what; the shop gets a phone alert and the link starts that work from the rough price.
-  if (q("#moreBtn")) {
+  if (q("#moreSend")) {
     let kind = "";
-    const ready = () => q("#moreSend").disabled = !(kind && (kind !== "حاجة تانية" || q("#moreText").value.trim()));
-    q("#moreBtn").onclick = () => { q("#moreBox").hidden = false; q("#moreBtn").hidden = true; q("#moreBox").scrollIntoView({ block: "center", behavior: "smooth" }); };
-    document.querySelectorAll("#moreKinds .chip").forEach(c => c.onclick = () => {
-      document.querySelectorAll("#moreKinds .chip").forEach(x => x.classList.toggle("on", x === c)); kind = c.textContent; ready();
-      if (kind === "حاجة تانية") q("#moreText").focus();
+    const show = label => { const b = q("#moreSend"); b.hidden = !label; b.disabled = false; b.textContent = label; };
+    document.querySelectorAll("#moreKinds .mcard").forEach(c => c.onclick = () => {
+      document.querySelectorAll("#moreKinds .mcard").forEach(x => x.classList.toggle("on", x === c));
+      kind = c.querySelector("b").textContent; q("#moreText").hidden = true; show("ضيف " + kind);
     });
-    q("#moreText").oninput = ready;
+    q("#moreOther").onclick = () => {
+      document.querySelectorAll("#moreKinds .mcard").forEach(x => x.classList.remove("on"));
+      kind = "حاجة تانية"; q("#moreText").hidden = false; q("#moreText").focus(); show(""); };
+    q("#moreText").oninput = () => show(q("#moreText").value.trim() ? "ابعت" : "");
     q("#moreSend").onclick = async () => {
-      const b = q("#moreSend"), text = q("#moreText").value.trim(), name = kind === "حاجة تانية" ? text.slice(0, 40) : kind;
+      const b = q("#moreSend"), text = kind === "حاجة تانية" ? q("#moreText").value.trim() : "", name = kind === "حاجة تانية" ? text.slice(0, 40) : kind, was = b.textContent;
       b.disabled = true; b.textContent = "…";
-      if (!(await record("more", { kind: name, text, job: 0 }))) { b.disabled = false; b.textContent = "ابعت"; return; }
+      if (!(await record("more", { kind: name, text, job: 0 }))) { b.disabled = false; b.textContent = was; return; }
       if (DEMO) { const a = JSON.parse(localStorage.getItem("demo:jobs") || "[]"); a.push({ kind: name }); localStorage.setItem("demo:jobs", JSON.stringify(a)); setRoot(demoView()); }
       else if (LIVE) { try { const r = await fetch(API + "data", { cache: "no-cache" }); if (r.ok) setRoot(await r.json()); } catch (e) {} }
       else { ROOT.jobs = (ROOT.jobs || []).concat([{ project: name, stage: 0 }]); setRoot(ROOT); }
