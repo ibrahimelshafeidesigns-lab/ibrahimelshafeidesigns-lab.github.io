@@ -109,7 +109,7 @@ ul.miss li:last-child { border-bottom: 1px solid var(--line); }
 .mi .thumbs { display: flex; gap: 6px; width: 100%; overflow-x: auto; }
 .mi .thumbs:empty { display: none; }
 .mi .thumbs img { width: 56px; height: 56px; object-fit: cover; border-radius: 2px; flex: none; }
-#editBox textarea { width: 100%; margin-top: 18px; padding: 14px 2px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; font: 300 15px/1.6 var(--sans); color: var(--ink); resize: none; outline: none; }
+#editBox textarea, #moreBox textarea { width: 100%; margin-top: 18px; padding: 14px 2px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; font: 300 15px/1.6 var(--sans); color: var(--ink); resize: none; outline: none; }
 #editBox .mi { margin-top: 14px; }
 #editBox > .t { margin-top: 26px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
@@ -273,6 +273,9 @@ body.terms #terms, body:not(.terms) #home { animation: fade .5s ease both; }
 .card.wait .busy i:nth-child(2) { animation-delay: .2s; } .card.wait .busy i:nth-child(3) { animation-delay: .4s; }
 @keyframes busy { 0%, 100% { opacity: .2; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
 @media (prefers-reduced-motion: reduce) { .card.wait svg path { stroke-dashoffset: 0; } }
+.works { margin-top: 22px; } .works .row span small { display: block; font-size: 12px; color: var(--mute); margin-top: 3px; }
+.works .row span:last-child { text-align: end; } .works .row span:last-child small { margin: 0 0 3px; }
+#moreBox { margin-top: 26px; } #moreBox textarea { margin-top: 14px; }
 .permit { margin-top: 26px; } .permit .hint { margin-bottom: 10px; }
 .demo { text-align: center; font: 300 11px var(--sans); color: var(--mute); margin: 12px 0 22px; }
 .demo button { font: inherit; color: var(--copper); background: none; border: 0; padding: 0 6px; cursor: pointer; text-decoration: underline; }
@@ -351,6 +354,28 @@ const id = GH ? T : LIVE ? location.pathname.split("/")[2] : DEMO ? "demo" : (ne
 const API = GH ? "https://edith.tail4ca497.ts.net/c/" + T + "/" : "";
 const pic = p => !p || /^(https?:|data:|\/)/.test(p) ? p : API + p;   // pictures live on the shop app
 let C = null;
+// One link, several works (Ibrahim 2026-11-30): after his deposit the client can add more (a TV unit, a bedroom...); each added
+// work goes through the same steps with its own deposit. ROOT = the whole link: work 0 = the top-level fields, work n = ROOT.jobs[n-1].
+// C = the work on screen: the first one whose deposit isn't in yet; when all are paid, the last page lists them all with install dates.
+let ROOT = null, J = 0;
+const JOB_KEYS = ["project", "stage", "missing", "rough", "visit_slots", "visit", "visit_done", "design", "quote", "payments", "accepted", "edit", "from_client"];
+const works = R => [R, ...(R.jobs || [])];
+const paidW = w => !!(w.payments && w.payments[0] && w.payments[0].paid);
+function viewOf(R, k) {
+  const v = {}; for (const x in R) if (x !== "jobs" && !JOB_KEYS.includes(x)) v[x] = R[x];
+  const w = works(R)[k] || {}; for (const x of JOB_KEYS) if (w[x] !== undefined) v[x] = w[x];
+  return v;
+}
+function setRoot(R) { ROOT = R; const ws = works(R), k = ws.findIndex(w => !paidW(w)); J = k < 0 ? ws.length - 1 : k; C = viewOf(R, J); }
+const jid = (j = J) => j ? id + "~" + j : id;   // this phone's own record of his taps, per work
+// What he can add after a deposit.
+const MORE_KINDS = ["مطبخ", "دريسنج", "دولاب", "وحدة تليفزيون", "غرفة نوم", "حمام", "مكتب", "حاجة تانية"];
+// The install date is set by the deposit (Ibrahim 2026-11-30): paid_on + the quote's days (terms: 45 days from the deposit).
+function installDay(w) {
+  const p0 = (w.payments || [])[0] || {}, days = parseInt(String((w.quote && w.quote.days) || "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))) || 45;
+  const at = p0.paid_on && new Date(new Date(p0.paid_on).getTime() + days * 864e5);
+  return at && !isNaN(at) ? at.toLocaleDateString("ar-EG-u-nu-latn", { weekday: "long", day: "numeric", month: "long" }).replace("،", "") : days + " يوم من المقدم";
+}
 
 // What we still need from the client, answered right on the line (Ibrahim 2026-11-30: "shot the place should open client
 // gallery, ارتفاع السقف should just open numbers keyboard"): a photo line opens the phone's pictures, a size line a number pad.
@@ -375,7 +400,8 @@ function shrink(file) {
 
 function stamp(d) { return d.toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" }) + " · " + d.toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" }); }
 function said(key) { return C.accepted && C.accepted[key]; }
-function accepted(key) { return (C.accepted && C.accepted[key]) || localStorage.getItem("acc:" + id + ":" + key); }
+function accepted(key) { return (C.accepted && C.accepted[key]) || localStorage.getItem("acc:" + jid() + ":" + key); }
+const accepted0 = key => (ROOT.accepted && ROOT.accepted[key]) || localStorage.getItem("acc:" + id + ":" + key);   // link-wide taps (the permit)
 
 // The page shows ONE thing: the step the client is on now. Finished steps shrink to one line each.
 // wait_* = the client has done his part and the shop is working: a drawing animates and says we'll be in touch.
@@ -398,7 +424,7 @@ const AR_MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "ما
 function visitPassed() {
   if (DEMO) return !!demoFlag("visited");
   if (C.visit_done || (C.stage || 0) >= 2) return true;
-  const b = JSON.parse(localStorage.getItem("visit:" + id) || "null") || C.visit; if (!b || !b.day) return false;
+  const b = JSON.parse(localStorage.getItem("visit:" + jid()) || "null") || C.visit; if (!b || !b.day) return false;
   const m = String(b.day).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[إآ]/g, "أ").match(/(\d{1,2})\s+(\S+)/); if (!m) return false;
   const mon = AR_MONTHS.findIndex(x => x.replace(/[أ]/g, "ا") === m[2].replace(/[أ]/g, "ا")); if (mon < 0) return false;
   const now = new Date(); let y = now.getFullYear(); if (mon < now.getMonth() - 6) y++;
@@ -406,18 +432,30 @@ function visitPassed() {
 }
 
 // Demo: what the shop has done so far (flags on this phone); the page hides what isn't "ready" yet.
-const demoFlag = k => localStorage.getItem("demo:" + k);
+const demoFlag = (k, j = J) => localStorage.getItem("demo:" + (j ? j + ":" : "") + k);
 let DEMO_FULL = null, demoTimer = null;
+function demoStage(c, j) {
+  const f = k => demoFlag(k, j);
+  if (!f("priced")) { delete c.rough; delete c.visit_slots; } else delete c.missing;
+  if (!f("designed")) delete c.design;
+  if (!f("quoted")) { delete c.quote; delete c.payments; }
+  if (f("paid") && c.payments) { c.payments[0].paid = true; c.payments[0].paid_on = f("paid_on") || new Date(Date.now() - (j ? 0 : 12 * 864e5)).toISOString().slice(0, 10); }   // demo: the kitchen was paid earlier
+  if (f("edit")) c.edit = JSON.parse(f("edit"));
+  if (f("redesigned") && c.design) c.design.text = "النسخة الجديدة، بعد تعديلك.";
+  return c;
+}
 function demoView() {
-  const c = JSON.parse(JSON.stringify(DEMO_FULL));
-  if (!demoFlag("priced")) { delete c.rough; delete c.visit_slots; } else delete c.missing;
-  if (!demoFlag("designed")) delete c.design;
-  if (!demoFlag("quoted")) { delete c.quote; delete c.payments; }
-  if (demoFlag("paid") && c.payments) { c.payments[0].paid = true; c.payments[0].paid_on = c.payments[0].paid_on || new Date().toISOString().slice(0, 10); }
-  if (demoFlag("edit")) c.edit = JSON.parse(demoFlag("edit"));
-  if (demoFlag("redesigned") && c.design) c.design.text = "النسخة الجديدة، بعد تعديلك.";
+  const c = JSON.parse(JSON.stringify(DEMO_FULL)), more = c.more || {}; delete c.more;
+  demoStage(c, 0);
   // The demo kitchen in 3D is the shop's own "ZZ Demo" kitchen (no client's job), next to this page.
   if (c.design) c.design.model = new URL(localStorage.getItem("demo:model") || "demo_kitchen.glb", location.href).href;
+  // works he added after the deposit: same steps, sample numbers from demo.json "more"
+  const added = JSON.parse(localStorage.getItem("demo:jobs") || "[]");
+  if (added.length) c.jobs = added.map((a, i) => {
+    const w = JSON.parse(JSON.stringify(more[a.kind] || more["*"])); w.project = a.kind;
+    if (w.rough) w.rough.text = "سعر مبدئي لتصنيع وتركيب " + a.kind + ".";
+    return demoStage(w, i + 1);
+  });
   return c;
 }
 // After a few seconds on a waiting screen the shop's next part arrives, as it would on the client's phone.
@@ -425,11 +463,11 @@ function demoNext(now) {
   clearTimeout(demoTimer);
   const next = { wait_rough: "priced", visit: "visited", wait_design: "designed", wait_edit: "redesigned", wait_price: "quoted", deposit: "paid" }[now];
   if (!next) return;
-  demoTimer = setTimeout(() => { if (next === "redesigned") localStorage.removeItem("demo:edit"); localStorage.setItem("demo:" + next, "1"); C = demoView(); home(); window.scrollTo(0, 0); }, now === "deposit" ? 7000 : 5000);
+  demoTimer = setTimeout(() => { if (next === "redesigned") localStorage.removeItem("demo:" + (J ? J + ":" : "") + "edit"); localStorage.setItem("demo:" + (J ? J + ":" : "") + next, "1"); setRoot(demoView()); home(); window.scrollTo(0, 0); }, now === "deposit" ? 7000 : 5000);
 }
 function demoReset() {
-  Object.keys(localStorage).filter(k => k.startsWith("demo:") || k.endsWith(":demo") || k.includes(":demo:")).forEach(k => localStorage.removeItem(k));
-  C = demoView(); q("#home").dataset.step = ""; home(); window.scrollTo(0, 0);
+  Object.keys(localStorage).filter(k => k.startsWith("demo:") || k.endsWith(":demo") || k.includes(":demo:") || k.includes(":demo~")).forEach(k => localStorage.removeItem(k));
+  setRoot(demoView()); q("#home").dataset.step = ""; home(); window.scrollTo(0, 0);
 }
 
 // One line drawing of a run of cabinets (wall units, worktop, base units with a drawer column), drawn stroke by stroke.
@@ -482,7 +520,7 @@ function home() {
   // Greeting only on the first page he sees; after that just the project name.
   const first = now === "missing" || now === "rough" || (now === "wait_rough" && !C.rough);
   let h = (DEMO ? `<p class="demo">نسخة تجربة<button id="demoReset">↺ من الأول</button></p>` : "")
-    + (first ? `<h1>أهلاً ${C.name}</h1>` : "") + `<p class="sub${first ? "" : " kicker"}">${C.project || ""}</p>
+    + (first ? `<h1>أهلاً ${C.name}</h1>` : "") + `<p class="sub${first ? "" : " kicker"}">${now === "make" && works(ROOT).length > 1 ? C.name : C.project || ""}</p>
     <div class="dots">${STAGES.map((_, i) => `<i class="${i < s ? "done" : i === s ? "now" : ""}"></i>`).join("")}</div>`;
 
   if (WAIT[now]) h += `<div class="card main wait">${DRAW}<h2>${WAIT[now][0]}</h2>
@@ -511,7 +549,7 @@ function home() {
       <p class="t">500 ج.م، تُخصم من السعر.</p>
       <div class="slots" id="days">${v.map((x, i) => { const t = x.times || [x.time]; return `<button class="slot" data-i="${i}"><b>${x.day}</b><span>${t.length === 2 ? "ميعادين" : t.length > 2 ? t.length + " مواعيد" : t[0]}</span></button>`; }).join("")}</div>
       <div class="slots times" id="times"></div>
-      ${(said("visit_other") || localStorage.getItem("visitask:" + id))
+      ${(said("visit_other") || localStorage.getItem("visitask:" + jid()))
         ? `<p class="hint sent">✓ وصلنا، هنبعتلك مواعيد تانية هنا.</p>`
         : `<button class="btn line quiet" id="noTime">مفيش ميعاد مناسب؟</button>
       <div id="askTime" hidden>
@@ -525,7 +563,7 @@ function home() {
   }
 
   if (now === "visit") {
-    const b = JSON.parse(localStorage.getItem("visit:" + id) || "null") || C.visit || {};
+    const b = JSON.parse(localStorage.getItem("visit:" + jid()) || "null") || C.visit || {};
     h += `<div class="card main thanks"><h2>نشوفك على خير قريبًا، إن شاء الله<span class="pray">🙏</span></h2>
       <p class="when">${b.day || ""}<span>·</span>${span(b.time)}</p>
       <p class="hint">بعتنالك التأكيد على واتساب، ولو احتجت أي حاجة إحنا معاك.</p></div>`;
@@ -554,7 +592,7 @@ function home() {
       <div class="big">${bigMoney(C.quote.total)}</div>
       ${(C.payments || []).map(p => `<div class="row"><span>${p.label} ${p.pct}%</span><span>${money(p.amount)}</span></div>`).join("")}
       <div class="row"><span>التسليم</span><span>${C.quote.days || "45 يوم من المقدم"}</span></div>
-      ${(said("terms_objection") || localStorage.getItem("obj:" + id)) ? `<p class="t sent">ملاحظتك عندنا، هنرد عليك.</p>` : ""}
+      ${(said("terms_objection") || localStorage.getItem("obj:" + jid())) ? `<p class="t sent">ملاحظتك عندنا، هنرد عليك.</p>` : ""}
       <a class="btn yes" href="#terms">أوافق على السعر</a></div>`;
 
   // Stage 4, the deposit: the amount only. No tap (Ibrahim 2026-11-30): transfer details and the payment screenshot go on
@@ -573,25 +611,33 @@ function home() {
   // The end of the link: the deposit is in (Ibrahim 2026-11-30 «end it at the deposit payment»).
   // The install date is already set by the deposit (Ibrahim 2026-11-30): paid_on + the quote's days (terms: 45 days from the deposit).
   if (now === "make") {
-    const p0 = C.payments[0], days = parseInt(String((C.quote && C.quote.days) || "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))) || 45;
-    const at = p0.paid_on && new Date(new Date(p0.paid_on).getTime() + days * 864e5);
+    const ws = works(ROOT);
     h += `<div class="card main"><h2>شكرًا لثقتك</h2>
       <p class="t">المقدم وصل وبدأنا التصنيع.</p>
-      <div class="row"><span>معاد التركيب</span><span>${at && !isNaN(at) ? at.toLocaleDateString("ar-EG-u-nu-latn", { weekday: "long", day: "numeric", month: "long" }).replace("،", "") : days + " يوم من المقدم"}</span></div>
-      <div class="permit">${accepted("permit") ? `<p class="hint">✓ وصلنا ورق تصريح الدخول</p>` : ""}
-        <label class="btn line" id="permitBtn"><span>${accepted("permit") ? "ابعت ورق تاني" : "الكمبوند طالب تصريح دخول؟ ارفع الورق"}</span>
-        <input type="file" accept="image/*,application/pdf" multiple hidden id="permitFiles"></label></div></div>`;
+      ${ws.length > 1
+        ? `<div class="works">${ws.map(w => `<div class="row"><span>${esc(w.project || "")}<small>المقدم ${money(w.payments[0].amount)} ✓</small></span><span><small>التركيب</small>${installDay(w)}</span></div>`).join("")}</div>`
+        : `<div class="row"><span>معاد التركيب</span><span>${installDay(C)}</span></div>`}
+      <div class="permit">${accepted0("permit") ? `<p class="hint">✓ وصلنا ورق تصريح الدخول</p>` : ""}
+        <label class="btn line" id="permitBtn"><span>${accepted0("permit") ? "ابعت ورق تاني" : "الكمبوند طالب تصريح دخول؟ ارفع الورق"}</span>
+        <input type="file" accept="image/*,application/pdf" multiple hidden id="permitFiles"></label></div>
+      <button class="btn walk" id="moreBtn"><b>عايز تضيف شغل تاني؟</b><span>دولاب، وحدة تليفزيون، غرفة نوم… نمشي معاك نفس الخطوات</span></button>
+      <div id="moreBox" hidden>
+        <p class="t">تحب نعملك إيه كمان؟</p>
+        <div class="chips" id="moreKinds">${MORE_KINDS.map(k => `<button class="chip">${k}</button>`).join("")}</div>
+        <textarea id="moreText" rows="2" placeholder="تفاصيل لو حابب (المكان، المقاس التقريبي)"></textarea>
+        <button class="btn go" id="moreSend" disabled>ابعت</button>
+      </div></div>`;
   }
 
   // Finished steps: one line each, no buttons.
   const done = [];
   // every step behind him, in the journey's order (Ibrahim 2026-11-30: not only the design; the visit and the rest are work done too)
   if (accepted("sent")) done.push(["المقاسات والصور", "وصلتنا"]);
-  if (C.design || (accepted("visit") && now !== "visit" && now !== "book")) { const b = JSON.parse(localStorage.getItem("visit:" + id) || "null") || C.visit; done.push(["المعاينة", (b && b.day) || "تمّت"]); }
+  if (C.design || (accepted("visit") && now !== "visit" && now !== "book")) { const b = JSON.parse(localStorage.getItem("visit:" + jid()) || "null") || C.visit; done.push(["المعاينة", (b && b.day) || "تمّت"]); }
   if (C.design && accepted("design")) done.push(["التصميم", C.design.link ? `<a href="${C.design.link}">افتحه</a>` : "وافقت عليه"]);
   if (C.quote && accepted("terms")) done.push(["السعر النهائي", money(C.quote.total)], ["الشروط", `<a href="#terms">اقرأها</a>`]);
   if (C.payments && C.payments[0] && C.payments[0].paid) done.push(["المقدم", money(C.payments[0].amount)]);
-  if (done.length) h += `<div class="done-list">${done.map(d => `<div class="row"><span>✓ ${d[0]}</span><span>${d[1]}</span></div>`).join("")}</div>`;
+  if (done.length && !(now === "make" && works(ROOT).length > 1)) h += `<div class="done-list">${done.map(d => `<div class="row"><span>✓ ${d[0]}</span><span>${d[1]}</span></div>`).join("")}</div>`;
 
   const last = q("#home").dataset.step;
   q("#home").innerHTML = h;
@@ -609,7 +655,7 @@ function watch(now) {
   clearTimeout(watchTimer);
   if (!WAIT[now] && now !== "visit" && now !== "deposit") return;
   watchTimer = setTimeout(async () => {
-    try { const r = await fetch(API + "data", { cache: "no-cache" }); if (r.ok) { C = await r.json(); if (!document.body.classList.contains("terms")) home(); else watch(now); return; } } catch (e) {}
+    try { const r = await fetch(API + "data", { cache: "no-cache" }); if (r.ok) { setRoot(await r.json()); if (!document.body.classList.contains("terms")) home(); else watch(now); return; } } catch (e) {}
     watch(now);
   }, 60000);
 }
@@ -689,8 +735,28 @@ function wire() {
       n++;
     }
     sp.textContent = "…";
-    if (await record("permit", { text: n + (n === 1 ? " ملف" : n === 2 ? " ملفين" : " ملفات") })) home(); else sp.textContent = label;
+    if (await record("permit", { text: n + (n === 1 ? " ملف" : n === 2 ? " ملفين" : " ملفات"), job: 0 })) home(); else sp.textContent = label;
   };
+  // Add more work (Ibrahim 2026-11-30): he picks what; the shop gets a phone alert and the link starts that work from the rough price.
+  if (q("#moreBtn")) {
+    let kind = "";
+    const ready = () => q("#moreSend").disabled = !(kind && (kind !== "حاجة تانية" || q("#moreText").value.trim()));
+    q("#moreBtn").onclick = () => { q("#moreBox").hidden = false; q("#moreBtn").hidden = true; q("#moreBox").scrollIntoView({ block: "center", behavior: "smooth" }); };
+    document.querySelectorAll("#moreKinds .chip").forEach(c => c.onclick = () => {
+      document.querySelectorAll("#moreKinds .chip").forEach(x => x.classList.toggle("on", x === c)); kind = c.textContent; ready();
+      if (kind === "حاجة تانية") q("#moreText").focus();
+    });
+    q("#moreText").oninput = ready;
+    q("#moreSend").onclick = async () => {
+      const b = q("#moreSend"), text = q("#moreText").value.trim(), name = kind === "حاجة تانية" ? text.slice(0, 40) : kind;
+      b.disabled = true; b.textContent = "…";
+      if (!(await record("more", { kind: name, text, job: 0 }))) { b.disabled = false; b.textContent = "ابعت"; return; }
+      if (DEMO) { const a = JSON.parse(localStorage.getItem("demo:jobs") || "[]"); a.push({ kind: name }); localStorage.setItem("demo:jobs", JSON.stringify(a)); setRoot(demoView()); }
+      else if (LIVE) { try { const r = await fetch(API + "data", { cache: "no-cache" }); if (r.ok) setRoot(await r.json()); } catch (e) {} }
+      else { ROOT.jobs = (ROOT.jobs || []).concat([{ project: name, stage: 0 }]); setRoot(ROOT); }
+      home(); window.scrollTo(0, 0);
+    };
+  }
   if (q("#okDesign")) q("#okDesign").onclick = async () => { q("#okDesign").disabled = true; await record("design", {}); home(); };
   // A change to the design (Ibrahim 2026-11-30): he writes it (photos if he likes) here; Ibrahim gets it as a phone alert and
   // the page waits on «بنعدّل التصميم» until the new version is put (client_link.py put with "design" clears "edit").
@@ -731,7 +797,7 @@ function wire() {
       const when = await record("design_edit", { text: text + (n ? (text ? " · " : "") + n + " صور" : "") });
       if (!when) { btn.disabled = false; btn.textContent = "ابعت التعديل"; return; }
       C.edit = { text, when }; V3D.picks = []; if (V3D.clear) V3D.clear();
-      if (DEMO) localStorage.setItem("demo:edit", JSON.stringify(C.edit));
+      if (DEMO) localStorage.setItem("demo:" + (J ? J + ":" : "") + "edit", JSON.stringify(C.edit));
       home(); window.scrollTo(0, 0);
     };
   }
@@ -767,7 +833,7 @@ function wire() {
       q("#askSend").onclick = async () => {
         q("#askSend").disabled = true;
         if (!(await record("visit_other", { text: q("#askText").value.trim() }))) { q("#askSend").disabled = false; return; }
-        localStorage.setItem("visitask:" + id, "1");
+        localStorage.setItem("visitask:" + jid(), "1");
         q("#askTime").outerHTML = `<p class="hint sent">✓ وصلنا، هنبعتلك مواعيد تانية هنا.</p>`;
       };
     }
@@ -811,7 +877,7 @@ function wire() {
       const b = { day: slot.day, time: hour, address: q("#addr").value.trim(), map: where };
       q("#okVisit").disabled = true; q("#okVisit").textContent = "…";
       if (!(await record("visit", b))) { q("#okVisit").disabled = false; q("#okVisit").textContent = "تأكيد الحجز"; return; }
-      localStorage.setItem("visit:" + id, JSON.stringify(b));
+      localStorage.setItem("visit:" + jid(), JSON.stringify(b));
       home(); window.scrollTo(0, 0);
     };
   }
@@ -1677,13 +1743,13 @@ async function build3d(v, src) {
 
 async function record(what, extra) {
   const when = stamp(new Date());
-  const url = LIVE ? API + "answer" : C.accept_url;
+  const url = LIVE ? API + "answer" : C.accept_url, jb = extra && extra.job !== undefined ? extra.job : J;
   if (url) {
     let ok = false;
-    try { const r = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ c: id, what, when, ...extra, at: new Date().toISOString() }) }); ok = r.ok && (await r.json()).ok; } catch (e) {}
+    try { const r = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ c: id, what, when, ...extra, job: jb, at: new Date().toISOString() }) }); ok = r.ok && (await r.json()).ok; } catch (e) {}
     if (!ok) { alert("الإنترنت فصل، جرّب تاني."); return null; }
   }
-  if (what !== "terms_objection" && what !== "visit_other" && what !== "design_edit") localStorage.setItem("acc:" + id + ":" + what, when);
+  if (what !== "terms_objection" && what !== "visit_other" && what !== "design_edit" && what !== "more") localStorage.setItem("acc:" + jid(jb) + ":" + what, when);
   return when;
 }
 
@@ -1700,7 +1766,7 @@ async function loadTerms() {
 function agreeBox() {
   const ok = accepted("terms");
   if (ok) { q("#agree").innerHTML = `<div class="done">✓ وافقت على الشروط · ${ok}</div>`; return; }
-  const asked = (said("terms_objection") || localStorage.getItem("obj:" + id));
+  const asked = (said("terms_objection") || localStorage.getItem("obj:" + jid()));
   const clauses = [...q("#termsBody").querySelectorAll("section h2")].map(h => h.textContent.trim().replace(/^(\d+)/, "$1 · "));
   q("#agree").innerHTML = `<p class="lock" id="lock">اقرأ لآخر الشروط ↓</p>
     ${asked ? `<p class="t sent">✓ ملاحظتك وصلتنا</p>` : ""}
@@ -1740,7 +1806,7 @@ async function sendObjection() {
   const which = q("#objWhich").value, text = q("#objText").value.trim();
   const when = await record("terms_objection", { clause: which, text });
   if (!when) return;
-  localStorage.setItem("obj:" + id, when);
+  localStorage.setItem("obj:" + jid(), when);
   agreeBox(); home();
 }
 
@@ -1756,7 +1822,7 @@ window.addEventListener("hashchange", route);
 
 fetch(LIVE ? API + "data" : DEMO ? "demo.json" : `clients/${encodeURIComponent(id)}.json`, { cache: "no-cache" })
   .then(r => { if (!r.ok) throw 0; return r.json(); })
-  .then(d => { if (DEMO) { DEMO_FULL = d; d = demoView(); } C = d; home(); route(); })
+  .then(d => { if (DEMO) { DEMO_FULL = d; d = demoView(); } setRoot(d); home(); route(); })
   .catch(() => q("#home").innerHTML = `<p class="err">الرابط ده مش شغال. كلّمنا على واتساب.</p>`);
 </script>
 </body>
