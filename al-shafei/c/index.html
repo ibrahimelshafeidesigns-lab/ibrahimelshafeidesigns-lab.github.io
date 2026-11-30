@@ -84,6 +84,12 @@ p.t { font-size: 15px; line-height: 1.9; margin: 6px auto; color: #5c5650; max-w
 #layer { position: absolute; z-index: 600; top: 12px; right: 12px; height: 32px; padding: 0 14px; border-radius: 16px; border: 0; background: var(--paper); box-shadow: 0 1px 6px rgba(0,0,0,.15); font: 400 12px var(--sans); color: var(--ink); cursor: pointer; }
 #me i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--copper); }
 .leaflet-control-attribution { font-size: 8px !important; background: rgba(247,245,241,.7) !important; }
+.payto { margin: 26px 0 4px; border-top: 1px solid var(--line); }
+.pay { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 12px; padding: 14px 0; text-align: start; border-bottom: 1px solid var(--line); }
+.pay span { grid-column: 1; font-size: 12px; color: var(--mute); }
+.pay b { grid-column: 1; font: 400 20px/1.3 var(--latin); letter-spacing: .04em; direction: ltr; text-align: right; unicode-bidi: isolate; }
+.pay small { grid-column: 1; font-size: 12px; color: var(--mute); }
+.pay .copy { grid-column: 2; grid-row: 1 / span 3; font: 400 12px var(--sans); color: var(--copper); background: none; border: 1px solid var(--copper); border-radius: 16px; padding: 6px 14px; cursor: pointer; }
 .hint { text-align: center; font-size: 12px; color: var(--mute); margin: 6px 0 0; }
 
 /* confirmed states */
@@ -208,6 +214,9 @@ body.terms #terms, body:not(.terms) #home { animation: fade .5s ease both; }
 /* One page per client. Live: the shop app serves it at /c/<token>/ (WorkerApp.ClientLink.cs); laptop test: clients/<id>.json.
    Accept: POSTs to the shop app when ACCEPT_URL is set; otherwise opens WhatsApp to Ibrahim with the accept message. */
 const SHOP_WA = "201017036259";
+// Where the client sends the deposit (Ibrahim 2026-11-30: "the client should see the deposit with our number to transfer to").
+// One line per way to pay: {how, to, name}. A client's own "pay_to" in his data replaces these.
+const PAY_TO = [];
 const STAGES = ["الطلب", "المعاينة", "التصميم", "عرض السعر", "المقدم", "التصنيع", "التركيب", "التسليم"];
 const q = s => document.querySelector(s);
 const money = n => Number(n).toLocaleString("en-US") + " ج.م";
@@ -312,7 +321,7 @@ const WAIT = {
   wait_rough: ["بنجهزلك السعر المبدئي", "هيظهرلك هنا على نفس اللينك، وهنكلمك أول ما يجهز."],
   wait_design: ["بنشتغل على تصميمك", "أول ما يجهز هيظهرلك هنا، وهنكلمك."],
   wait_price: ["بنجهزلك السعر النهائي", "هيظهرلك هنا على نفس اللينك، وهنكلمك أول ما يجهز."],
-  make: ["بدأنا التصنيع", "المقدم وصل، شكرًا لثقتك. هنكلمك قبل التركيب."],
+  make: ["بدأنا التصنيع", "المقدم وصل، شكرًا لثقتك. هتتابع معانا كل مرحلة في الشغل أول بأول هنا."],
 };
 
 // 60/20/20: deposit rounded down to a clean thousand, the rest split in clean 500s, total exact (his rule, same as Rough-Quote-Pdf.py).
@@ -415,10 +424,13 @@ function home() {
   // WhatsApp; the step ends when the shop sets payments[0].paid = true (client_link.py paid).
   if (now === "deposit") {
     const p0 = (C.payments && C.payments[0]) || { pct: 60, amount: split(C.quote.total)[0] };
+    const payTo = C.pay_to || PAY_TO;
     h += `<div class="card main"><h2>المقدم</h2>
       <div class="big">${bigMoney(p0.amount)}</div>
       <p class="t">${p0.pct || 60}% من الإجمالي، وبعده نبدأ التصنيع على طول.</p>
-      <p class="hint">بيانات التحويل هتوصلك على واتساب.</p></div>`;
+      ${payTo.length ? `<div class="payto">${payTo.map(x => `<div class="pay"><span>${x.how}</span><b>${x.to}</b>${x.name ? `<small>${x.name}</small>` : ""}<button class="copy" data-v="${x.to}">انسخ</button></div>`).join("")}</div>
+      <p class="hint">بعد التحويل ابعتلنا صورة الإيصال على واتساب.</p>`
+      : `<p class="hint">بيانات التحويل هتوصلك على واتساب.</p>`}</div>`;
   }
 
   // Finished steps: one line each, no buttons.
@@ -456,6 +468,10 @@ function wire() {
   if (q("#roughAnyway")) q("#roughAnyway").onclick = async () => { q("#roughAnyway").disabled = true; if (!(await record("rough_anyway", {}))) { q("#roughAnyway").disabled = false; return; } home(); };
   // Demo: "send them" (photo + height on WhatsApp) counts as sent, so the walk-through goes on.
   if (DEMO && q(".card.main .miss")) q(".card.main .btn.yes").onclick = e => { e.preventDefault(); localStorage.setItem("acc:demo:rough_anyway", "1"); home(); };
+  document.querySelectorAll(".pay .copy").forEach(b => b.onclick = async () => {
+    try { await navigator.clipboard.writeText(b.dataset.v); } catch (e) { const t = document.createElement("textarea"); t.value = b.dataset.v; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
+    b.textContent = "✓ اتنسخ"; setTimeout(() => b.textContent = "انسخ", 2000);
+  });
   if (q("#okDesign")) q("#okDesign").onclick = async () => { q("#okDesign").disabled = true; await record("design", {}); home(); };
   // Design renders: swipe moves the dots; a tap shows the picture full screen, a tap closes it.
   const gal = q("#gal");
