@@ -342,6 +342,10 @@ body.terms #terms, body:not(.terms) #home { animation: fade .5s ease both; }
 .match .types::-webkit-scrollbar { display: none; }
 .match .types button { flex: 0 0 108px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 104px; padding: 12px 4px 10px; border: 1px solid var(--line); background: rgba(246,243,238,.6); color: var(--ink); font: 400 14px/1.3 var(--sans); cursor: pointer; transition: color .3s, border-color .3s, background .3s; }
 .match .types svg { width: 46px; height: 46px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.match .types.groups { display: grid; grid-template-columns: repeat(3, 1fr); overflow: visible; }
+.match .types.groups button { flex: none; }
+#moreSub { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+#moreSub[hidden] { display: none; }
 .match .types button.on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 .match #moreSend { margin-top: 18px; }
 .linkish { display: block; margin: 16px auto 0; border: 0; background: none; font: inherit; font-size: 14px; color: var(--mute, #888); text-decoration: underline; cursor: pointer; }
@@ -495,6 +499,10 @@ function savedPlace() {
 const MORE = [["kitchen", "مطبخ"], ["laundry", "وحدة غسيل"], ["bathroom", "وحدات حمام"], ["dressing", "دريسنج"], ["wardrobe", "دولاب"], ["bedroom", "غرفة نوم"],
   ["bed", "سرير"], ["kids", "أوضة أطفال"], ["tv", "وحدة تليفزيون"], ["living", "ريسبشن ومعيشة"], ["library", "مكتبة"], ["buffet", "بوفيه ونيش"],
   ["panel", "تجليد حوائط"], ["shoe", "جزامة"], ["console", "كونسول ومدخل"], ["office", "مكتب"]];
+// The 16 kinds in 6 groups (Ibrahim 2026-11-30 "make groups that contain all of them but categorized"):
+// the client taps a group, then the kind inside it; a group with one kind is picked straight away.
+const GROUPS = [["مطبخ", ["kitchen"]], ["دريسنج", ["dressing"]], ["دولاب", ["wardrobe"]], ["غرفة نوم", ["bedroom", "bed", "kids"]],
+  ["معيشة", ["living", "tv", "library", "buffet", "panel"]], ["وحدات تانية", ["bathroom", "laundry", "shoe", "console", "office"]]];
 const ADD_MISSING = ["صورة للمكان", "عرض الحيطة"];
 // Each kind of added work asks its own short brief (Ibrahim 2026-11-30 "a standard for every new project page"): the kitchen as before
 // (style, colour, appliances); a dressing / wardrobe: hanging or shelves, its size, its shape; a TV unit and the small units: a look,
@@ -896,7 +904,9 @@ function home() {
     const pool = MORE.filter(m => !have.some(x => x && (x === m[1] || x.startsWith(m[1]) || m[1].startsWith(x))));
     if (pool.length && ws.length < 10) h += `<div class="card match">
       <h2>كمّل بيتك معانا</h2>
-      <div class="types" id="moreKinds">${pool.map(m => `<button type="button"><svg viewBox="0 0 48 48" aria-hidden="true">${ICON[m[0]] || ""}</svg><span>${m[1]}</span></button>`).join("")}</div>
+      <div class="types groups" id="moreKinds">${GROUPS.map(g => [g, pool.filter(m => g[1].includes(m[0]))]).filter(x => x[1].length).map(([g, ks]) =>
+        `<button type="button" data-ks="${ks.map(m => m[0]).join(",")}"><svg viewBox="0 0 48 48" aria-hidden="true">${ICON[ks[0][0]] || ""}</svg><span>${ks.length === 1 ? ks[0][1] : g[0]}</span></button>`).join("")}</div>
+      <div class="types" id="moreSub" hidden></div>
       <button class="btn go" id="moreSend" hidden></button>
       <button class="linkish" id="moreOther">حاجة تانية؟</button>
       <textarea id="moreText" rows="2" placeholder="اكتب اللي محتاجه" hidden></textarea></div>`;
@@ -1096,12 +1106,19 @@ function wire() {
       };
       const timer = setInterval(tick, 30); }
     const show = label => { const b = q("#moreSend"); b.hidden = !label; b.disabled = false; b.textContent = label; };
+    const pickKind = c => { q("#moreSub").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === c));
+      kind = c.querySelector("span").textContent; q("#moreText").hidden = true; show("ضيف " + kind); };
     document.querySelectorAll("#moreKinds button").forEach(c => c.onclick = () => {
       document.querySelectorAll("#moreKinds button").forEach(x => x.classList.toggle("on", x === c));
-      kind = c.querySelector("span").textContent; q("#moreText").hidden = true; show("ضيف " + kind);
+      const ks = c.dataset.ks.split(","), sub = q("#moreSub"); q("#moreText").hidden = true;
+      if (ks.length === 1) { sub.hidden = true; kind = c.querySelector("span").textContent; show("ضيف " + kind); return; }
+      sub.innerHTML = ks.map(k => { const m = MORE.find(x => x[0] === k); return `<button type="button"><svg viewBox="0 0 48 48" aria-hidden="true">${ICON[k] || ""}</svg><span>${m[1]}</span></button>`; }).join("");
+      sub.hidden = false; kind = ""; show("");
+      sub.querySelectorAll("button").forEach(b => b.onclick = () => pickKind(b));
+      sub.scrollIntoView({ block: "nearest", behavior: "smooth" });
     });
     q("#moreOther").onclick = () => {
-      document.querySelectorAll("#moreKinds button").forEach(x => x.classList.remove("on"));
+      document.querySelectorAll("#moreKinds button, #moreSub button").forEach(x => x.classList.remove("on")); q("#moreSub").hidden = true;
       kind = "حاجة تانية"; q("#moreText").hidden = false; q("#moreText").focus(); show(""); };
     q("#moreText").oninput = () => show(q("#moreText").value.trim() ? "ابعت" : "");
     q("#moreSend").onclick = async () => {
