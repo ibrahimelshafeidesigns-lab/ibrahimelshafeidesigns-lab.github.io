@@ -102,15 +102,17 @@ ul.miss li:last-child { border-bottom: 1px solid var(--line); }
 .mi.mpic { display: block; }
 .mi .thumbs { margin-top: 10px; }
 .mi.mpic label { display: flex; width: 100%; align-items: center; justify-content: space-between; cursor: pointer; }
-.mi .add { font: 400 13px var(--sans); color: var(--copper); border: 1px solid var(--copper); border-radius: 16px; padding: 6px 14px; }
+.mi .add, .numin { box-sizing: border-box; height: 36px; min-width: 128px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font: 400 14px var(--sans); color: var(--copper); border: 1px solid var(--copper); border-radius: 18px; padding: 0 16px; }
 .mi .thumbs { display: flex; gap: 6px; width: 100%; overflow-x: auto; }
 .mi .thumbs:empty { display: none; }
 .mi .thumbs img { width: 56px; height: 56px; object-fit: cover; border-radius: 2px; flex: none; }
-.numin { display: flex; align-items: baseline; gap: 6px; }
-.numin input, .mi .txt { width: 90px; padding: 6px 2px; border: 0; border-bottom: 1px solid var(--line); background: none; font: 400 18px var(--latin); color: var(--ink); text-align: center; outline: none; }
-.mi .txt { width: 50%; font: 300 15px var(--sans); }
-.numin input:focus, .mi .txt:focus { border-color: var(--ink); }
-.numin small { font-size: 12px; color: var(--mute); }
+.numin input { width: 52px; padding: 0; border: 0; background: none; font: 400 14px var(--sans); color: var(--copper); text-align: center; outline: none; -moz-appearance: textfield; }
+.numin input::placeholder { color: var(--copper); opacity: .5; }
+.numin input::-webkit-outer-spin-button, .numin input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.numin:focus-within { background: rgba(176,122,79,.06); }
+.numin small { font: inherit; color: var(--copper); }
+.mi .txt { width: 50%; padding: 6px 2px; border: 0; border-bottom: 1px solid var(--line); background: none; font: 300 15px var(--sans); color: var(--ink); outline: none; }
+.mi .txt:focus { border-color: var(--ink); }
 
 /* finished steps */
 .done-list { margin-top: 64px; }
@@ -271,7 +273,7 @@ function missRow(m, i) {
   const k = missKind(m);
   if (k === "pic") return `<li class="mi mpic"><label><span>${m}</span><b class="add">+ اختار صور</b>
     <input type="file" accept="image/*" multiple hidden data-i="${i}"></label><div class="thumbs" id="th${i}"></div></li>`;
-  if (k === "num") return `<li class="mi"><span>${m}</span><span class="numin"><input type="number" inputmode="decimal" min="0" placeholder="٠" data-i="${i}"><small>سم</small></span></li>`;
+  if (k === "num") return `<li class="mi"><span>${m}</span><label class="numin"><input type="number" inputmode="decimal" min="0" placeholder="اكتب" data-i="${i}"><small>سم</small></label></li>`;
   return `<li class="mi"><span>${m}</span><input type="text" class="txt" data-i="${i}"></li>`;
 }
 // A phone photo is 3-8 MB: sent as a 1600 px JPEG (about 300 KB), one by one.
