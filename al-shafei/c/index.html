@@ -1162,8 +1162,11 @@ async function build3d(v, src) {
     const inBasis = g => g.setRotationFromMatrix(new THREE.Matrix4().makeBasis(r, UP, out));   // x = his right, y = up, z = toward him
     // the carcass inside: its sides, back and the fronts' back face
     const cs = [0, 1].flatMap(i => [0, 1].flatMap(j => [0, 1].map(k => new THREE.Vector3(i ? u.b.max.x : u.b.min.x, 0, k ? u.b.max.z : u.b.min.z))));
-    const cr0 = Math.min(...cs.map(rOf)) + .018, cr1 = Math.max(...cs.map(rOf)) - .018, cback = Math.min(...cs.map(dOf)) + .012;
+    // only behind its own fronts and never deeper than a real carcass (a corner unit's box runs along the other wall too)
     const cfront = Math.min(...fr.map(f => f.b.d0)) - .003;
+    const cr0 = Math.max(Math.min(...cs.map(rOf)), Math.min(...fr.map(f => f.b.r0)) - .002) + .018;
+    const cr1 = Math.min(Math.max(...cs.map(rOf)), Math.max(...fr.map(f => f.b.r1)) + .002) - .018;
+    const cback = Math.max(Math.min(...cs.map(dOf)) + .012, cfront - (u.row === "علوية" ? .33 : .56));
     for (const f of fr) {
       const b = f.b, w = b.r1 - b.r0, h = b.y1 - b.y0, mid = (b.r0 + b.r1) / 2;
       const peers = fr.filter(o => o !== f && Math.min(o.b.y1, b.y1) - Math.max(o.b.y0, b.y0) > .5 * h);
@@ -1240,11 +1243,21 @@ async function build3d(v, src) {
     return u.fronts;
   };
   const moving = new Set();
-  const swing = (u, open) => {
+  const move = (f, to, delay) => { if (f.to === to) return; f.to = to; f.delay = delay || 0; f.t0 = null; moving.add(f); };
+  // doors and flaps open together; drawers one at a time: the one he tapped (Ibrahim 2026-11-30), else the top one
+  const swing = (u, open, at) => {
     if (!u) return;
     if (open && marks.has(keyOf(u))) return;        // a new face is sketched on it: keep it shut
     const fs = open ? cutFronts(u) : (u.fronts || []);
-    fs.forEach((f, i) => { f.to = open ? 1 : 0; f.delay = open ? i * 110 : 0; f.t0 = null; moving.add(f); });
+    const drs = fs.filter(f => f.kind === "drawer"), one = open && (at && at.kind === "drawer" ? at : !at && drs.length ? drs.reduce((a, b) => a.b.y1 > b.b.y1 ? a : b) : null);
+    fs.forEach((f, i) => move(f, open && (f.kind !== "drawer" || f === one) ? 1 : 0, open && f.kind !== "drawer" ? i * 110 : 0));
+  };
+  // which front he tapped: the one the hit mesh moves with, else the closed front under his finger
+  const frontAt = (u, h) => {
+    if (!h || !u.fronts) return null;
+    for (let o = h.object; o; o = o.parent) { const f = u.fronts.find(f => f.grp === o); if (f) return f; }
+    const r = u.wall.r, p = h.point, rr = p.x * r.x + p.z * r.z;
+    return u.fronts.find(f => rr > f.b.r0 - .005 && rr < f.b.r1 + .005 && p.y > f.b.y0 - .005 && p.y < f.b.y1 + .005) || null;
   };
   stepSwing = t => {
     if (!moving.size) return false;
@@ -1259,11 +1272,11 @@ async function build3d(v, src) {
     }
     return true;
   };
-  const choose = u => {
+  const choose = (u, h) => {
     if (sel) { light(sel, false); if (sel !== u) swing(sel, false); } sel = u; dirty = true;
     if (!u) { card.hidden = true; return; }
     // a unit that opens shows itself by opening, in its real colours; the copper tint only for what stays shut
-    if (!cutFronts(u).length || marks.has(keyOf(u))) light(u, true); swing(u, true);
+    if (!cutFronts(u).length || marks.has(keyOf(u))) light(u, true); swing(u, true, frontAt(u, h));
     card.querySelector("b").textContent = u.label; card.querySelector("small").textContent = u.wall.name;
     card.querySelector(".go").hidden = NO_STORE.includes(u.ap) || !(frontsFor(u).length || EXTRAS[u.row]);
     card.hidden = false;
@@ -1361,7 +1374,10 @@ async function build3d(v, src) {
     const h = caster.intersectObject(gltf.scene, true).find(x => x.object.isMesh);
     const u = h && (h.object.userData.unit || K.unitOf(h.object));
     if (shopU) { closeShop(); if (!u) return; }
-    choose(u && u !== sel ? u : null);
+    // another drawer of the open unit: that one slides out and the open one goes back in; the open one again shuts it
+    const f = u && u === sel && !marks.has(keyOf(u)) ? frontAt(u, h) : null;
+    if (f && f.kind === "drawer") { if (f.to) move(f, 0); else swing(u, true, f); dirty = true; return; }
+    choose(u && u !== sel ? u : null, h);
   };
 
   // Look around: one finger turns, two fingers zoom; a short tap picks.
