@@ -546,6 +546,7 @@ function home() {
         <textarea id="editText" rows="3" placeholder="اكتب التعديل اللي عايزه"></textarea>
         <div class="mi mpic"><label><span>صور توضّح (لو حابب)</span><b class="add">+ اختار صور</b><input type="file" accept="image/*" multiple hidden id="editPics"></label><div class="thumbs" id="editTh"></div></div>
         <button class="btn go" id="editSend" disabled>ابعت التعديل</button>
+        <button class="btn line quiet" id="editBack">مفيش تعديل؟ ارجع وافق على التصميم</button>
       </div></div>`;
 
   if (now === "price") h += `<div class="card main"><h2>السعر النهائي</h2>
@@ -674,6 +675,8 @@ function wire() {
       if (on) q("#editText").focus();
     });
     q("#editBtn").onclick = () => { q("#editBox").hidden = false; q("#editBtn").hidden = true; q("#okDesign").hidden = true; q("#editText").focus(); };
+    // changed his mind: back to the approve button (Ibrahim 2026-11-30)
+    q("#editBack").onclick = () => { q("#editBox").hidden = true; q("#editBtn").hidden = false; q("#okDesign").hidden = false; q("#okDesign").scrollIntoView({ block: "center", behavior: "smooth" }); };
     q("#editText").oninput = ready;
     q("#editPics").onchange = () => {
       pics = pics.concat([...q("#editPics").files]).slice(0, 10); q("#editPics").value = "";
