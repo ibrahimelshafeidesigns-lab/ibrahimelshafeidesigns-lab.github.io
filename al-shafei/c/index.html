@@ -221,6 +221,28 @@ ul.miss li:last-child { border-bottom: 1px solid var(--line); }
 #v3d .bar.shopping .walls { display: none; }
 #v3d .shop { padding-top: 12px; } #v3d .shop h5 { margin-top: 10px; }
 #v3d .fronts button { width: 96px; padding: 8px 6px 6px; gap: 4px; } #v3d .fronts img, #v3d .fronts .keep { height: 60px; }
+#v3d .sayb { display: block; width: 100%; margin-top: 10px; padding: 11px 16px; border: 0; border-radius: 4px; background: var(--copper); color: #fff; cursor: pointer; box-shadow: 0 2px 14px rgba(0,0,0,.18); }
+#v3d .sayb b { display: block; font: 500 18px var(--sans); }
+#v3d .sayb span { display: block; margin-top: 2px; font-size: 12px; opacity: .85; }
+#v3d .bar.shopping .sayb, #v3d .bar.saying .sayb, #v3d .bar.saying .walls, #v3d .bar.saying .unit { display: none; }
+#v3d .say { margin-top: 10px; background: var(--paper); border-radius: 4px; padding: 12px 16px 14px; box-shadow: 0 2px 14px rgba(0,0,0,.18); }
+#v3d .say h4 { margin: 0; font: 400 17px var(--sans); text-align: right; display: flex; align-items: center; gap: 8px; }
+#v3d .say h4 span { flex: 1; } #v3d .say h4 button { border: 0; background: none; font-size: 15px; color: var(--mute); cursor: pointer; padding: 4px 6px; }
+#v3d .say textarea { width: 100%; box-sizing: border-box; margin-top: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: #fff; font: 300 15px/1.5 var(--sans); color: var(--ink); resize: none; outline: none; }
+#v3d .say .put { display: block; width: 100%; margin: 12px 0 0; background: var(--ink); color: var(--paper); }
+#v3d .say .put:disabled { opacity: .35; }
+.vmic { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; direction: rtl; }
+.vmic .rec { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid var(--line); background: #fff; font: 400 14px var(--sans); color: var(--ink); cursor: pointer; }
+.vmic .rec i { width: 10px; height: 10px; border-radius: 50%; background: var(--copper); }
+.vmic .rec.on { border-color: #c0392b; color: #c0392b; } .vmic .rec.on i { background: #c0392b; border-radius: 2px; animation: vblink 1s infinite; }
+@keyframes vblink { 50% { opacity: .3; } }
+.vmic .vn { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 6px 0 12px; border-radius: 20px; background: var(--ink); color: var(--paper); font: 400 13px var(--sans); }
+.vmic .vn button { border: 0; background: none; color: inherit; font-size: 13px; cursor: pointer; padding: 6px; }
+#v3d .finger { position: absolute; z-index: 3; pointer-events: none; }
+#v3d .finger i { position: absolute; left: -20px; top: -20px; width: 40px; height: 40px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 6px rgba(0,0,0,.4); animation: fring 1.8s ease-out infinite; }
+#v3d .finger b { position: absolute; left: -17px; top: -4px; font-size: 44px; line-height: 1; filter: drop-shadow(0 2px 5px rgba(0,0,0,.45)); animation: ftap 1.8s ease-in-out infinite; }
+@keyframes ftap { 0%, 100% { transform: translate(10px, 22px); } 40% { transform: translate(0, 0); } 50% { transform: translate(0, 3px) scale(.94); } 60% { transform: translate(0, 0); } }
+@keyframes fring { 0%, 42% { opacity: 0; transform: scale(.4); } 50% { opacity: 1; transform: scale(.6); } 100% { opacity: 0; transform: scale(1.7); } }
 #v3d .shop .hint { margin: 8px 16px 0; font-size: 11.5px; color: var(--mute); text-align: center; }
 .wait .yours { margin-top: 14px; font-size: 14px; color: var(--muted, #8a837b); }
 .numin input { width: 52px; padding: 0; border: 0; background: none; font: 400 14px var(--sans); color: var(--copper); text-align: center; outline: none; -moz-appearance: textfield; }
@@ -881,6 +903,7 @@ function home() {
         <p class="t">التعديل في إيه؟</p>
         <div class="chips" id="editKinds">${EDIT_KINDS.map((k, i) => `<button class="chip" data-i="${i}">${k[0]}</button>`).join("")}</div>
         <textarea id="editText" rows="3" placeholder="اكتب التعديل اللي عايزه"></textarea>
+        <div class="vmic" id="editMic"></div>
         <div class="mi mpic"><label><span>صور توضّح (لو حابب)</span><b class="add">+ اختار صور</b><input type="file" accept="image/*" multiple hidden id="editPics"></label><div class="thumbs" id="editTh"></div></div>
         <button class="btn go" id="editSend" disabled>ابعت التعديل</button>
         <button class="btn line quiet" id="editBack">مفيش تعديل؟ ارجع وافق على التصميم</button>
@@ -1171,8 +1194,9 @@ function wire() {
   // A change to the design (Ibrahim 2026-11-30): he writes it (photos if he likes) here; Ibrahim gets it as a phone alert and
   // the page waits on «بنعدّل التصميم» until the new version is put (client_link.py put with "design" clears "edit").
   if (q("#editBtn")) {
-    let pics = []; const kinds = new Set();
-    const btn = q("#editSend"), ready = () => btn.disabled = !(q("#editText").value.trim() || pics.length);
+    let pics = []; const kinds = new Set(), said = [];
+    const btn = q("#editSend"), ready = () => btn.disabled = !(q("#editText").value.trim() || pics.length || said.length || V3D.picks.length) || m.busy();
+    const m = mic(q("#editMic"), said, () => ready()); V3D.ready = ready;
     if (q("#walk3d")) q("#walk3d").onclick = () => open3d();
     if (q("#walls")) q("#walls").onclick = () => openWalls();
     drawPicks();
@@ -1202,13 +1226,20 @@ function wire() {
         if (!ok) { alert("الإنترنت فصل، جرّب تاني."); btn.disabled = false; btn.textContent = "ابعت التعديل"; return; }
         n++;
       }
+      const voices = V3D.voices.concat(said.map((x, i) => ({ ...x, t: "🎤 رسالة صوتية عامة " + (i + 1) }))); let nv = 0;
+      for (const x of voices) {
+        btn.textContent = `بنبعت الصوت ${nv + 1} من ${voices.length}…`;
+        if (!(await upVoice(x))) { alert("الإنترنت فصل، جرّب تاني."); btn.disabled = false; btn.textContent = "ابعت التعديل"; return; }
+        nv++;
+      }
       const kind = [...kinds].sort((a, b) => a - b).map(i => EDIT_KINDS[i][0]).join("، ");
       const where = V3D.picks.map(p => "[" + p + "]").join(" ");
       const text = (where ? where + " " : "") + (kind ? "[" + kind + "] " : "") + q("#editText").value.trim();
       btn.textContent = "…";
-      const when = await record("design_edit", { text: text + (n ? (text ? " · " : "") + n + " صور" : "") });
+      const extra = [n ? n + " صور" : "", said.length ? said.length + " رسائل صوتية عامة" : ""].filter(Boolean).join(" · ");
+      const when = await record("design_edit", { text: text + (extra ? (text ? " · " : "") + extra : "") });
       if (!when) { btn.disabled = false; btn.textContent = "ابعت التعديل"; return; }
-      C.edit = { text, when }; V3D.picks = []; if (V3D.clear) V3D.clear();
+      C.edit = { text, when }; V3D.picks = []; V3D.voices = []; if (V3D.clear) V3D.clear();
       if (DEMO) localStorage.setItem("demo:" + (J ? J + ":" : "") + "edit", JSON.stringify(C.edit));
       home(); window.scrollTo(0, 0);
     };
@@ -1329,9 +1360,42 @@ function wire() {
 // The design's .glb (client_link.py model) opens full screen with the eye at 160 cm in the middle of the room. Drag looks
 // around, pinch (or the mouse wheel) zooms. The kitchen is read from the model itself: big pieces are units, small ones
 // (doors, handles, fillers) belong to the unit they sit on, and each unit goes to the wall right behind it. Chips at the
-// bottom turn to a wall; a tap picks a unit (copper): «غيّر النوع» opens the unit store below, «اكتب تعديل» puts the unit
-// at the top of the edit box; «ابعت تعديلاتك» (top) takes the whole basket there.
-const V3D = { picks: [] };
+// bottom turn to a wall; a tap picks a unit (copper): «عدّل الوحدة» opens the unit store below; the big «تعديل» under it
+// opens a message box (text and/or voice notes) on that unit, or on the whole kitchen when none is picked (Ibrahim
+// 2026-11-30: «just like he's texting me»); «ابعت تعديلاتك» (top) takes the whole basket to the edit box.
+const V3D = { picks: [], voices: [] };
+
+// Voice notes on a design change (Ibrahim 2026-11-30): tap to record, tap again to stop, 2 minutes at most; ▶ plays, ✕ drops.
+function mic(host, list, changed) {
+  const fmt = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  let rec = null, t0 = 0, tick = null;
+  const draw = () => {
+    host.innerHTML = list.map((x, i) => `<span class="vn"><button class="play" data-i="${i}" aria-label="اسمع">▶</button>رسالة صوتية ${fmt(x.secs)}<button class="del" data-i="${i}" aria-label="شيل">✕</button></span>`).join("")
+      + `<button class="rec${rec ? " on" : ""}" type="button"><i></i>${rec ? "وقّف التسجيل · " + fmt(Math.round((Date.now() - t0) / 1000)) : "سجّل رسالة صوتية"}</button>`;
+    host.querySelector(".rec").onclick = () => rec ? rec.stop() : start();
+    host.querySelectorAll(".play").forEach(b => b.onclick = () => new Audio(URL.createObjectURL(list[+b.dataset.i].blob)).play());
+    host.querySelectorAll(".del").forEach(b => b.onclick = () => { list.splice(+b.dataset.i, 1); draw(); if (changed) changed(); });
+  };
+  const start = async () => {
+    if (!navigator.mediaDevices || !window.MediaRecorder) return alert("الموبايل ده مش بيسجّل من هنا، اكتب التعديل.");
+    let st; try { st = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { return alert("محتاجين إذن الميكروفون عشان نسجّل."); }
+    const type = ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus"].find(t => MediaRecorder.isTypeSupported(t)) || "";
+    const parts = []; rec = new MediaRecorder(st, type ? { mimeType: type } : undefined); t0 = Date.now();
+    rec.ondataavailable = e => { if (e.data.size) parts.push(e.data); };
+    rec.onstop = () => {
+      clearInterval(tick); st.getTracks().forEach(x => x.stop());
+      const secs = Math.max(1, Math.round((Date.now() - t0) / 1000)), blob = new Blob(parts, { type: (rec.mimeType || type || "audio/webm").split(";")[0] });
+      rec = null; if (blob.size > 300) list.push({ blob, secs }); draw(); if (changed) changed();
+    };
+    rec.start(); tick = setInterval(() => { if (Date.now() - t0 > 120000) rec.stop(); else draw(); }, 1000); draw(); if (changed) changed();
+  };
+  draw();
+  return { busy: () => !!rec };
+}
+async function upVoice(x) {
+  if (DEMO || !LIVE) return true;
+  try { const r = await fetch(API + "up", { method: "POST", headers: { "Content-Type": x.blob.type || "audio/webm" }, body: x.blob }); return r.ok && (await r.json()).ok; } catch (e) { return false; }
+}
 const APPL = [[/sink|حوض/i, "الحوض"], [/hob|cooker|stove|gas|بوتاجاز/i, "البوتاجاز"], [/fridge|refrig|تلاج/i, "التلاجة"],
   [/dish ?wash|أطباق/i, "غسالة الأطباق"], [/wash|linge|غسال/i, "الغسالة"], [/oven|فرن/i, "الفرن"], [/hood|شفاط/i, "الشفاط"],
   [/micro|ميكرو/i, "الميكروويف"], [/window|شباك/i, "الشباك"]];
@@ -1517,7 +1581,8 @@ function openWalls() {
 function drawPicks() {
   const w = q("#editWhere"); if (!w) return;
   w.innerHTML = V3D.picks.map((p, i) => `<span>${esc(p)}<button data-i="${i}" aria-label="شيل">✕</button></span>`).join("");
-  w.querySelectorAll("button").forEach(b => b.onclick = () => { const t = V3D.picks.splice(+b.dataset.i, 1)[0]; if (V3D.drop) V3D.drop(t); drawPicks(); });
+  w.querySelectorAll("button").forEach(b => b.onclick = () => { const t = V3D.picks.splice(+b.dataset.i, 1)[0]; V3D.voices = V3D.voices.filter(x => x.t !== t); if (V3D.drop) V3D.drop(t); drawPicks(); });
+  if (V3D.ready) V3D.ready();
   const k = q("#walk3d"); if (k && !q("#editBox").hidden) k.innerHTML = V3D.picks.length
     ? "<b>اختار وحدة تانية</b><span>ارجع للمطبخ 3D وزوّد وحدة على نفس التعديل</span>"
     : "<b>اختار من المطبخ 3D</b><span>ادخل مطبخك واختار الوحدة اللي عايز تغيّرها</span>";
@@ -1534,8 +1599,9 @@ async function open3d() {
       <div class="load"><i></i><span>بنجهز مطبخك…</span></div>
       <button class="cart" hidden></button>
       <div class="bar"><div class="walls"></div>
-        <div class="unit" hidden><div><b></b><small></small></div><button class="note">اكتب تعديل</button><button class="btn go">غيّر النوع</button></div>
-        <div class="shop" hidden></div></div>`;
+        <div class="unit" hidden><div><b></b><small></small></div><button class="btn go">عدّل الوحدة</button></div>
+        <div class="shop" hidden></div><div class="say" hidden></div>
+        <button class="sayb"><b>تعديل</b><span>على المطبخ كله</span></button></div>`;
     document.body.appendChild(v);
     v.querySelector(".x").onclick = close3d;
   }
@@ -2110,7 +2176,9 @@ async function build3d(v, src) {
   };
   const choose = (u, h) => {
     if (sel) { light(sel, false); if (sel !== u) swing(sel, false); } sel = u; dirty = true;
+    sayLbl();
     if (!u) { card.hidden = true; return; }
+    localStorage.setItem("tap3d:" + id, "1"); const fg = v.querySelector(".finger"); if (fg) { fg.remove(); tip.style.opacity = 0; }
     // a unit that opens shows itself by opening, in its real colours; the copper tint only for what stays shut
     if (!cutFronts(u).length || marks.has(keyOf(u))) light(u, true); swing(u, true, frontAt(u, h));
     card.querySelector("b").textContent = u.label; card.querySelector("small").textContent = u.wall.name;
@@ -2132,7 +2200,30 @@ async function build3d(v, src) {
     drawPicks(); if (q("#editBox")) q("#editBox").scrollIntoView({ block: "start", behavior: "smooth" });
   };
   const keyOf = u => u.wall.name + " · " + u.label;
-  card.querySelector(".note").onclick = () => { if (!sel) return; const t = keyOf(sel); if (!V3D.picks.some(p => p.startsWith(t))) V3D.picks.push(t); toEdit(); };
+  // The big «تعديل»: a message on the picked unit, or on the whole kitchen; text and/or voice notes, into the basket.
+  const say = v.querySelector(".say"), sayb = v.querySelector(".sayb");
+  function sayLbl() { sayb.querySelector("span").textContent = sel ? "على " + sel.label : "على المطبخ كله"; }
+  let sayU = null;
+  const closeSay = () => { say.hidden = true; say.innerHTML = ""; say.parentNode.classList.remove("saying"); };
+  sayb.onclick = () => {
+    sayU = sel; const name = sayU ? sayU.label : "المطبخ كله", vs = [];
+    say.innerHTML = `<h4><span>تعديل على ${esc(name)}</span><button class="back" aria-label="رجوع">✕</button></h4>
+      <textarea rows="3" placeholder="اكتب اللي عايزه، زي ما بتبعت رسالة"></textarea><div class="vmic"></div>
+      <button class="btn put" disabled>حطها في تعديلاتي</button>`;
+    say.hidden = false; say.parentNode.classList.add("saying");
+    const ta = say.querySelector("textarea"), put = say.querySelector(".put");
+    const ok = () => put.disabled = !(ta.value.trim() || vs.length) || m.busy();
+    const m = mic(say.querySelector(".vmic"), vs, ok);
+    ta.oninput = ok;
+    say.querySelector(".back").onclick = () => { if (m.busy()) return; closeSay(); };
+    put.onclick = () => {
+      const where = sayU ? keyOf(sayU) : "المطبخ كله", t = ta.value.trim();
+      if (t) V3D.picks.push(where + " · «" + t + "»");
+      vs.forEach(x => { V3D.vn = (V3D.vn || 0) + 1; const tag = where + " · 🎤 رسالة صوتية " + V3D.vn; V3D.voices.push({ t: tag, blob: x.blob, secs: x.secs }); V3D.picks.push(tag); });
+      closeSay(); choose(null); drawCart(); drawPicks();
+    };
+    if (sayU) showAbove(sayU, say);
+  };
 
   // The store: the new face is sketched on the unit itself while he chooses (like IKEA's planner), kept once he adds it.
   const shop = v.querySelector(".shop"), cart = v.querySelector(".cart"), marks = new Map(), U3 = new Map();
@@ -2153,17 +2244,18 @@ async function build3d(v, src) {
     scene.add(mesh); marks.set(k, mesh);
   };
   const drawCart = () => {
-    const n = V3D.picks.length, sum = Object.entries(V3D.choice).reduce((s, [k, c]) => { const u = U3.get(k); return s + (u ? choiceDelta(u, c.key, c.extras) : 0); }, 0);
+    const n = V3D.picks.length; if (n) tip.style.opacity = 0; const sum = Object.entries(V3D.choice).reduce((s, [k, c]) => { const u = U3.get(k); return s + (u ? choiceDelta(u, c.key, c.extras) : 0); }, 0);
     // always there: with nothing picked it opens the written edit (one «عندي تعديل» button leads here; Ibrahim 2026-11-30)
-    cart.hidden = false; cart.textContent = n ? "ابعت تعديلاتك · " + n + (Math.abs(sum) >= 200 ? " · " + priceWord(sum) : "") : "اكتب تعديلك"; if (n) tip.style.opacity = 0; };
+    // only with something in it: the big «تعديل» covers a change on the whole kitchen
+    cart.hidden = !n; cart.textContent = "ابعت تعديلاتك · " + n + (Math.abs(sum) >= 200 ? " · " + priceWord(sum) : ""); };
   cart.onclick = toEdit;
   V3D.drop = t => { const k = t.split(" ← ")[0], u = U3.get(k); delete V3D.choice[k]; if (u) layFront(u, null); drawCart(); };
   V3D.clear = () => { [...marks.keys()].forEach(k => { const u = U3.get(k); if (u) layFront(u, null); }); V3D.choice = {}; drawCart(); };
   let shopU = null;
   const closeShop = () => { if (!shopU) return; const u = shopU; shopU = null; shop.hidden = true; shop.parentNode.classList.remove("shopping"); layFront(u, (V3D.choice[keyOf(u)] || {}).key); };
   // turn the view so the unit sits in the free strip above the store
-  const showAbove = u => {
-    const free = shop.getBoundingClientRect().top / (canvas.clientHeight || 1), ny = 1 - free;       // NDC y of the strip's middle
+  const showAbove = (u, box) => {
+    const free = (box || shop).getBoundingClientRect().top / (canvas.clientHeight || 1), ny = 1 - free;       // NDC y of the strip's middle
     const hd = Math.hypot(u.c.x - cam.position.x, u.c.z - cam.position.z), t = Math.tan(fov * Math.PI / 360);
     const p1 = clamp(Math.atan2(u.c.y - cam.position.y, hd) - Math.atan(ny * t), -1.2, 1.2);
     anim = { y0: yaw, y1: yaw, p0: pitch, p1, f0: fov, f1: fov, e0: cam.position.clone(), e1: cam.position.clone() };
@@ -2172,7 +2264,7 @@ async function build3d(v, src) {
     const k = keyOf(u), was = V3D.choice[k] || { key: null, extras: [] }, keys = frontsFor(u);
     let key = was.key; const extras = new Set(was.extras);
     const hcm = unitH(u);
-    shopU = u; card.hidden = true; shop.hidden = false;
+    shopU = u; card.hidden = true; shop.hidden = false; closeSay();
     shop.innerHTML = `<h4><span>${esc(u.label)}</span><button class="back" aria-label="رجوع">✕</button></h4>
       ${keys.length ? `<h5>شكل الوش</h5><div class="fronts"><button data-k=""><span class="keep">✓</span>زي ما هو<small>اللي في التصميم</small></button>${keys.map(x => {
         const rows = FRONTS[x][1](u.cm);
@@ -2209,6 +2301,7 @@ async function build3d(v, src) {
     caster.setFromCamera(ndc, cam);
     const h = caster.intersectObject(gltf.scene, true).find(x => x.object.isMesh);
     const u = h && (h.object.userData.unit || K.unitOf(h.object));
+    if (!say.hidden) closeSay();
     if (shopU) { closeShop(); if (!u) return; }
     // another drawer of the open unit: that one slides out and the open one goes back in; the open one again shuts it
     const f = u && u === sel && !marks.has(keyOf(u)) ? frontAt(u, h) : null;
@@ -2244,7 +2337,18 @@ async function build3d(v, src) {
   v.querySelector(".load").hidden = true;
   cam.aspect = (canvas.clientWidth || 1) / (canvas.clientHeight || 1);
   face(K.walls[0], true);
-  V3D.go(); drawCart();
+  V3D.go(); drawCart(); sayLbl();
+  // Until he has tapped a unit once: a finger taps the unit nearest the middle, so he knows a tap picks it (Ibrahim 2026-11-30)
+  if (!localStorage.getItem("tap3d:" + id)) setTimeout(() => {
+    if (sel || shopU || !say.hidden || v.querySelector(".finger")) return;
+    let best = null, bd = 9;
+    K.units.forEach(u => { const p = u.c.clone().project(cam); if (p.z < 1 && Math.abs(p.x) < .7 && p.y > -.35 && p.y < .6) { const d = Math.hypot(p.x, p.y - .1); if (d < bd) { bd = d; best = p; } } });
+    if (!best) return;
+    const f = document.createElement("div"); f.className = "finger"; f.innerHTML = "<i></i><b>👆</b>";
+    f.style.left = (best.x + 1) / 2 * canvas.clientWidth + "px"; f.style.top = (1 - best.y) / 2 * canvas.clientHeight + "px";
+    v.appendChild(f); tip.textContent = "دوس على أي وحدة عشان تعدّلها"; tip.style.opacity = 1;
+    canvas.addEventListener("pointerdown", () => f.remove(), { once: true });
+  }, 1500);
   V3D.sync = drawCart;   // the basket count when he comes back to the 3D after removing a change
   K.pick = choose; K.look = (y, p) => { anim = null; yaw = y; pitch = p; dirty = true; }; window.__k3d = K;   // for testing
 }
