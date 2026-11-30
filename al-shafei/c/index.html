@@ -753,7 +753,23 @@ function roughDetails(r) {
 // "12 – 2 الضهر" reads as "من 12 لحد 2 الضهر" (no backwards numbers in Arabic).
 const span = t => String(t || "").replace(/^\s*(\d+)\s*[–-]\s*(\d+)/, "من $1 لحد $2");
 
+// Demo of one project type's brief alone: ?t=demo&brief=wardrobe (Ibrahim 2026-11-30 "a link for each project type brief")
+const BRIEF_ONLY = DEMO && new URLSearchParams(location.search).get("brief");
+if (BRIEF_ONLY) localStorage.removeItem("acc:demo:sent");
+function briefOnly() {
+  const kind = (MORE.find(x => x[0] === BRIEF_ONLY) || [, BRIEF_ONLY])[1]; C.project = kind;
+  const done = localStorage.getItem("acc:" + jid() + ":sent");
+  q("#home").innerHTML = `<p class="demo">نسخة تجربة<button id="demoReset">↺ من الأول</button></p><p class="sub kicker">${esc(kind)}</p>`
+    + (done ? `<div class="card main"><h2>✓ وصلتنا</h2><p class="t">هنتواصل مع حضرتك بالسعر المبدئي.</p></div>`
+      : `<div class="card main"><h2>عرّفنا على ${esc(kind)}</h2>
+      <p class="t">اختار اللي يعجبك، وكله اختياري. على قد اللي تبعته نجهزلك السعر.</p>
+      ${briefHtml(briefOf(kind))}
+      <div class="snav"><button class="btn line" id="bBack">رجوع</button><button class="btn yes" id="bNext">التالي</button><button class="btn yes" id="sendBrief" disabled hidden>ابعت</button></div></div>`);
+  q("#demoReset").onclick = () => { localStorage.removeItem("acc:demo:sent"); briefOnly(); window.scrollTo(0, 0); };
+  wire();
+}
 function home() {
+  if (BRIEF_ONLY) return briefOnly();
   const now = step(), s = Math.max(C.stage || 0, STEP_STAGE[now] || 0);   // the dots never lag behind the step
   // Greeting only on the first page he sees; after that just the project name.
   // Greeting only on the very first page he sees, never again later in the journey or on added works (Ibrahim 2026-11-30).
