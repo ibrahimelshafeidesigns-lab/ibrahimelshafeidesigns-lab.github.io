@@ -106,6 +106,9 @@ ul.miss li:last-child { border-bottom: 1px solid var(--line); }
 .mi .thumbs { display: flex; gap: 6px; width: 100%; overflow-x: auto; }
 .mi .thumbs:empty { display: none; }
 .mi .thumbs img { width: 56px; height: 56px; object-fit: cover; border-radius: 2px; flex: none; }
+#editBox textarea { width: 100%; margin-top: 18px; padding: 14px 2px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; font: 300 15px/1.6 var(--sans); color: var(--ink); resize: none; outline: none; }
+#editBox .mi { margin-top: 14px; }
+.wait .yours { margin-top: 14px; font-size: 14px; color: var(--muted, #8a837b); }
 .numin input { width: 52px; padding: 0; border: 0; background: none; font: 400 14px var(--sans); color: var(--copper); text-align: center; outline: none; -moz-appearance: textfield; }
 .numin input::placeholder { color: var(--copper); opacity: .5; }
 .numin input::-webkit-outer-spin-button, .numin input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
@@ -239,6 +242,7 @@ body.terms #terms, body:not(.terms) #home { animation: fade .5s ease both; }
 /* One page per client. Live: the shop app serves it at /c/<token>/ (WorkerApp.ClientLink.cs); laptop test: clients/<id>.json.
    Accept: POSTs to the shop app when ACCEPT_URL is set; otherwise opens WhatsApp to Ibrahim with the accept message. */
 const SHOP_WA = "201017036259";
+const esc = s => String(s || "").replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
 // Where the client sends the deposit (Ibrahim 2026-11-30: "the client should see the deposit with our number to transfer to").
 // One line per way to pay: {how, to, name}. A client's own "pay_to" in his data replaces these.
 const PAY_TO = [{ how: "إنستاباي (على الحساب البنكي)", to: "01554453918" }];
@@ -309,13 +313,13 @@ function step() {
   if (!C.rough && !C.visit_slots && !C.design) return "wait_rough";
   if (C.visit_slots && !accepted("visit") && !C.design) return "book";
   if (!C.design) return visitPassed() ? "wait_design" : "visit";
-  if (!accepted("design")) return "design";
+  if (!accepted("design")) return C.edit ? "wait_edit" : "design";   // an edit asked: wait until the shop puts the new version (that clears C.edit)
   if (!C.quote) return "wait_price";
   if (!accepted("terms")) return "price";
   if (!(C.payments && C.payments[0] && C.payments[0].paid)) return "deposit";   // the shop marks paid only when the money is in
   return "make";
 }
-const STEP_STAGE = { missing: 0, wait_rough: 0, rough: 0, book: 1, visit: 1, wait_design: 2, design: 2, wait_price: 3, price: 3, deposit: 4, make: 5 };
+const STEP_STAGE = { missing: 0, wait_rough: 0, rough: 0, book: 1, visit: 1, wait_design: 2, wait_edit: 2, design: 2, wait_price: 3, price: 3, deposit: 4, make: 5 };
 
 // The visit is over (so we're on the design) once its day has passed, or the shop says so (stage 2+ or visit_done).
 const AR_MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
@@ -338,14 +342,16 @@ function demoView() {
   if (!demoFlag("designed")) delete c.design;
   if (!demoFlag("quoted")) { delete c.quote; delete c.payments; }
   if (demoFlag("paid") && c.payments) c.payments[0].paid = true;
+  if (demoFlag("edit")) c.edit = JSON.parse(demoFlag("edit"));
+  if (demoFlag("redesigned") && c.design) c.design.text = "النسخة الجديدة، بعد تعديلك.";
   return c;
 }
 // After a few seconds on a waiting screen the shop's next part arrives, as it would on the client's phone.
 function demoNext(now) {
   clearTimeout(demoTimer);
-  const next = { wait_rough: "priced", visit: "visited", wait_design: "designed", wait_price: "quoted", deposit: "paid" }[now];
+  const next = { wait_rough: "priced", visit: "visited", wait_design: "designed", wait_edit: "redesigned", wait_price: "quoted", deposit: "paid" }[now];
   if (!next) return;
-  demoTimer = setTimeout(() => { localStorage.setItem("demo:" + next, "1"); C = demoView(); home(); window.scrollTo(0, 0); }, now === "deposit" ? 7000 : 5000);
+  demoTimer = setTimeout(() => { if (next === "redesigned") localStorage.removeItem("demo:edit"); localStorage.setItem("demo:" + next, "1"); C = demoView(); home(); window.scrollTo(0, 0); }, now === "deposit" ? 7000 : 5000);
 }
 function demoReset() {
   Object.keys(localStorage).filter(k => k.startsWith("demo:") || k.endsWith(":demo") || k.includes(":demo:")).forEach(k => localStorage.removeItem(k));
@@ -366,6 +372,7 @@ const DRAW = `<svg viewBox="0 0 210 130" aria-hidden="true">
 const WAIT = {
   wait_rough: ["بنجهزلك السعر المبدئي", "هيظهرلك هنا، وهتوصلك رسالة أول ما يجهز."],
   wait_design: ["بنشتغل على تصميمك", "أول ما يجهز هيظهرلك هنا، وهتوصلك رسالة."],
+  wait_edit: ["بنعدّل التصميم", "النسخة الجديدة هتظهرلك هنا، وهتوصلك رسالة أول ما تجهز."],
   wait_price: ["بنجهزلك السعر النهائي", "هيظهرلك هنا، وهتوصلك رسالة أول ما يجهز."],
   make: ["بدأنا التصنيع", "المقدم وصل، شكرًا لثقتك. هتتابع معانا كل مرحلة في الشغل أول بأول هنا."],
 };
@@ -406,7 +413,8 @@ function home() {
     <div class="dots">${STAGES.map((_, i) => `<i class="${i < s ? "done" : i === s ? "now" : ""}"></i>`).join("")}</div>`;
 
   if (WAIT[now]) h += `<div class="card main wait">${DRAW}<h2>${WAIT[now][0]}</h2>
-      <p class="hint">${WAIT[now][1]}</p><div class="busy"><i></i><i></i><i></i></div></div>`;
+      <p class="hint">${WAIT[now][1]}</p><div class="busy"><i></i><i></i><i></i></div>
+      ${now === "wait_edit" && C.edit.text ? `<p class="yours">تعديلك: ${esc(C.edit.text)}</p>` : ""}</div>`;
 
   if (now === "missing") h += `<div class="card main"><h2>طلبك وصلنا</h2>
       <p class="t">ناقصنا عشان نسعّر:</p>
@@ -457,7 +465,12 @@ function home() {
       <p class="t">${C.design.text || ""}</p>
       ${C.design.link && !ps.length ? `<a class="btn line" href="${C.design.link}" style="margin-top:34px">افتح التصميم</a>` : ""}
       <button class="btn yes" id="okDesign">أوافق على التصميم</button>
-      <a class="btn line" href="https://wa.me/${SHOP_WA}">عندي تعديل</a></div>`;
+      <button class="btn line" id="editBtn">عندي تعديل</button>
+      <div id="editBox" hidden>
+        <textarea id="editText" rows="3" placeholder="اكتب التعديل اللي عايزه"></textarea>
+        <div class="mi mpic"><label><span>صور توضّح (لو حابب)</span><b class="add">+ اختار صور</b><input type="file" accept="image/*" multiple hidden id="editPics"></label><div class="thumbs" id="editTh"></div></div>
+        <button class="btn go" id="editSend" disabled>ابعت التعديل</button>
+      </div></div>`;
 
   if (now === "price") h += `<div class="card main"><h2>السعر النهائي</h2>
       <div class="big">${bigMoney(C.quote.total)}</div>
@@ -567,6 +580,36 @@ function wire() {
     b.textContent = "✓ اتنسخ"; setTimeout(() => b.textContent = "انسخ", 2000);
   });
   if (q("#okDesign")) q("#okDesign").onclick = async () => { q("#okDesign").disabled = true; await record("design", {}); home(); };
+  // A change to the design (Ibrahim 2026-11-30): he writes it (photos if he likes) here; Ibrahim gets it as a phone alert and
+  // the page waits on «بنعدّل التصميم» until the new version is put (client_link.py put with "design" clears "edit").
+  if (q("#editBtn")) {
+    let pics = [];
+    const btn = q("#editSend"), ready = () => btn.disabled = !(q("#editText").value.trim() || pics.length);
+    q("#editBtn").onclick = () => { q("#editBox").hidden = false; q("#editBtn").hidden = true; q("#okDesign").hidden = true; q("#editText").focus(); };
+    q("#editText").oninput = ready;
+    q("#editPics").onchange = () => {
+      pics = pics.concat([...q("#editPics").files]).slice(0, 10); q("#editPics").value = "";
+      q("#editTh").innerHTML = pics.map(f => `<img src="${URL.createObjectURL(f)}" alt="">`).join("");
+      q("#editBox .add").textContent = `✓ ${pics.length} صور · زوّد`; ready();
+    };
+    btn.onclick = async () => {
+      btn.disabled = true; let n = 0;
+      for (const f of pics) {
+        btn.textContent = `بنبعت الصور ${n + 1} من ${pics.length}…`;
+        let ok = DEMO || !LIVE;
+        if (!ok) try { const r = await fetch(API + "up", { method: "POST", headers: { "Content-Type": "image/jpeg" }, body: await shrink(f) }); ok = r.ok && (await r.json()).ok; } catch (e) {}
+        if (!ok) { alert("الإنترنت فصل، جرّب تاني."); btn.disabled = false; btn.textContent = "ابعت التعديل"; return; }
+        n++;
+      }
+      const text = q("#editText").value.trim();
+      btn.textContent = "…";
+      const when = await record("design_edit", { text: text + (n ? (text ? " · " : "") + n + " صور" : "") });
+      if (!when) { btn.disabled = false; btn.textContent = "ابعت التعديل"; return; }
+      C.edit = { text, when };
+      if (DEMO) localStorage.setItem("demo:edit", JSON.stringify(C.edit));
+      home(); window.scrollTo(0, 0);
+    };
+  }
   // Design renders: swipe moves the dots; a tap shows the picture full screen, a tap closes it.
   const gal = q("#gal");
   if (gal) {
@@ -659,7 +702,7 @@ async function record(what, extra) {
     try { const r = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ c: id, what, when, ...extra, at: new Date().toISOString() }) }); ok = r.ok && (await r.json()).ok; } catch (e) {}
     if (!ok) { alert("الإنترنت فصل، جرّب تاني."); return null; }
   }
-  if (what !== "terms_objection" && what !== "visit_other") localStorage.setItem("acc:" + id + ":" + what, when);
+  if (what !== "terms_objection" && what !== "visit_other" && what !== "design_edit") localStorage.setItem("acc:" + id + ":" + what, when);
   return when;
 }
 
