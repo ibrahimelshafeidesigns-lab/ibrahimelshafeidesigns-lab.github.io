@@ -129,38 +129,9 @@ h2{font-size:clamp(32px,4.6vw,68px);line-height:1.04;font-weight:700;margin-bott
 .gbtn{margin-top:30px;padding:18px 40px;border-radius:999px;border:none;background:var(--gold);color:var(--navy);font-weight:700;font-size:19px;cursor:pointer;box-shadow:0 10px 40px rgba(242,179,61,.35)}
 
 /* screen buzz */
-body.shake #stage,body.shake #aud{animation:screenBuzz .55s linear}
+body.shake #stage{animation:screenBuzz .55s linear}
 @keyframes screenBuzz{0%,100%{transform:none}10%,50%,90%{transform:translate(-10px,3px) rotate(-.8deg)}30%,70%{transform:translate(10px,-3px) rotate(.8deg)}}
 
-/* ---------- AUDIENCE ---------- */
-#aud{position:fixed;inset:0;z-index:2;display:none;flex-direction:column;padding:22px 20px 28px}
-body.audience #aud{display:flex}
-body.audience #stage,body.audience #hud,body.audience #help,body.audience #prog{display:none}
-.atop{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--soft)}
-.brand{font-weight:700;color:var(--gold);font-size:15px}
-#acard{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:14px}
-#acard .big{font-family:'Space Grotesk',Arial,sans-serif;font-size:clamp(30px,9vw,52px);font-weight:700;line-height:1.08}
-#acard .sm{color:var(--soft);font-size:17px;line-height:1.5}
-.aph{width:120px;margin:0 auto}
-.aph.go{animation:phShake .12s linear 12}
-@keyframes phShake{0%,100%{transform:none}25%{transform:translateX(-7px) rotate(-5deg)}75%{transform:translateX(7px) rotate(5deg)}}
-.abtns{display:grid;gap:12px;margin-top:10px}
-.abtn{padding:20px;border-radius:18px;border:1px solid var(--line);background:var(--glass);color:var(--paper);font-size:19px;font-weight:600;cursor:pointer}
-.abtn.yes{background:var(--gold);color:var(--navy);border-color:var(--gold)}
-.abtn.sel{outline:3px solid #fff}
-.abtn:disabled{opacity:.55}
-.thanks{color:var(--gold)}
-.instr{font-size:20px;line-height:1.5;background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:18px;text-align:left}
-.abtns.four{grid-template-columns:repeat(4,minmax(0,1fr))}
-.abtns.four .abtn{padding:18px 0;font-size:24px}
-.flow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:clamp(10px,1.6vw,24px)}
-.node{padding:clamp(18px,2.4vw,34px);text-align:center}
-.node .t{font-size:clamp(22px,2.6vw,38px);font-weight:700;margin-bottom:6px}
-.node p:not(.t){font-size:clamp(14px,1.5vw,20px);color:var(--soft);line-height:1.4}
-.node.me{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),0 0 80px rgba(242,179,61,.35);transform:scale(.88);animation:neck 2.4s ease-in-out infinite}
-.node.me .t{color:var(--gold)}
-@keyframes neck{50%{box-shadow:0 0 0 2px var(--gold),0 0 120px rgba(242,179,61,.6)}}
-.arrow{font-family:'Space Grotesk',Arial,sans-serif;font-size:clamp(30px,4vw,60px);color:var(--gold)}
 @media (max-width:760px){.flow{grid-template-columns:minmax(0,1fr)}.arrow{transform:rotate(90deg);text-align:center}}
 
 @media (max-width:760px){
@@ -182,19 +153,10 @@ body.audience #stage,body.audience #hud,body.audience #help,body.audience #prog{
 
 <!-- presenter gate -->
 <div class="gate" id="pgate">
-  <p class="eyebrow">Live interactive presentation</p>
+  <p class="eyebrow">A presentation by Ibrahim Ali</p>
   <h1>The Bottleneck <span class="shine">Is Me</span></h1>
   <p>Ibrahim Ali</p>
   <button class="gbtn" id="pstart">Start presentation</button>
-</div>
-
-<!-- audience gate -->
-<div class="gate" id="agate" style="display:none">
-  <svg class="aph" viewBox="0 0 120 200" aria-hidden="true"><rect x="20" y="10" width="80" height="160" rx="16" fill="none" stroke="#F6F4EE" stroke-width="6"/><circle cx="60" cy="150" r="6" fill="#F6F4EE"/><path d="M8 60Q0 90 8 120M112 60Q120 90 112 120" stroke="#F2B33D" stroke-width="6" fill="none" stroke-linecap="round"/></svg>
-  <h1 style="font-size:clamp(34px,10vw,64px);margin-top:18px">The Bottleneck <span class="shine">Is Me</span></h1>
-  <p>You are about to join Ibrahim Ali’s presentation. Your phone will become part of it.</p>
-  <p style="font-size:14px">Turn your sound and vibration <b>on</b> and keep this page open.</p>
-  <button class="gbtn" id="ajoin">Join live</button>
 </div>
 
 <div id="stage">
@@ -390,32 +352,19 @@ body.audience #stage,body.audience #hud,body.audience #help,body.audience #prog{
 
 <div id="hud"><div></div><div id="nav"><span id="count"></span><button id="prev" aria-label="Previous slide">‹</button><button id="next" aria-label="Next slide">›</button></div></div>
 
-<!-- audience view -->
-<div id="aud">
-  <div class="atop"><span class="brand">The Bottleneck Is Me</span><span id="astat">Connecting…</span></div>
-  <div id="acard"></div>
-  <div class="atop" style="justify-content:center;color:var(--dim)">Ibrahim Ali · live</div>
-</div>
-<label style="position:fixed;left:-999px;top:-999px;opacity:0" id="haptLabel"><input type="checkbox" switch></label>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
 const NOTES = ["Good morning, everyone. My name is Ibrahim Ali. Today I want to talk about a problem I live with every single day: what happens when an entire business depends on one person, and that person is also a full-time university student.", "Did you hear that? That is what my phone does all day long: another call, another question from the workshop. Between lectures, while I study, and late at night. (Press B to buzz again.)", "Let me explain my situation. I am a university student, with lectures, assignments and examinations. At the same time, I own and run a workshop that produces custom cabinetry and kitchens, from design to installation. I lead a team of skilled craftsmen who are accustomed to pen, paper and verbal instructions. And I answer to clients and to an investor.", "This problem has a name in business: key-person dependency. It describes a business that cannot function without one individual, because their knowledge, decisions and relationships are concentrated in a single mind. When that person is absent, everything stalls.", "In my workshop, it manifests in four ways. First, every decision waits for me: a measurement, a material, a client's change. Second, crucial knowledge lives only in my head. Third, verbal instructions and rough sketches are easily misinterpreted. And fourth, when I am at university, errors occur, and they cost material, time and trust.", "The root cause is simple. Every piece of information flows from the client, through me, to the workers. I am the designer, the manager, the translator and the memory. Like the neck of a bottle, no matter how much flows in, only so much can pass through. That is the bottleneck.", "This is not only my experience. The construction industry, the closest to mine, has measured it. A study by PlanGrid and FMI of nearly 600 professionals found that 48 percent of all rework is caused by poor communication and poor project information. Professionals spend five and a half hours a week just hunting for data like revised drawings and cut sheets, and fourteen and a half hours a week, almost two full working days, on avoidable issues.", "Let me ask you a question, and please answer it honestly in your mind: could your workplace, or your family's business, run for a week without its key person? For many of us, the honest answer is no.", "Now a quick experiment. Read these instructions and tell me: how many shelves are in the right cabinet? (Give the class a few seconds.) (Click.) Now here is the same information as a drawing. (Click.) The answer is three. Same information: one version takes effort to decode, the other takes a single glance. That is exactly why my workers now receive drawings, not explanations.", "So what does being indispensable cost? It costs my education, because every call during a lecture steals attention from my future. It limits growth, because the workshop can only grow as large as one person can supervise. It reduces value, because buyers and investors discount owner-dependent businesses. And it costs wellbeing: there is no day off when everything depends on you.", "One idea changed my thinking. Michael Gerber, in The E-Myth Revisited, says that if your business depends on you, you don't own a business, you have a job. His advice is to work on your business, not just in it.", "So, in October I launched my solution: build a system, not a hero. Zain is one source of truth where every design file is prepared. The workers app delivers clear, visual shop drawings straight to every worker's phone. One standard for every file, designed to feel like pen and paper so the workers adopt it instantly. And finally, people and technology: a new operations manager for daily decisions, supported by AI agents that catch problems early.", "Here is the transformation. Before, every answer came from my phone, instructions were verbal, knowledge was locked in my head, and my studies were constantly interrupted. After: answers live inside the system, shop drawings are standardised and visual, knowledge is documented and shared, and I have focused time for my studies.", "To be honest, the system is still being refined, and not everything works perfectly yet. But every question that no longer reaches my phone is a small victory, and proof that the workshop can stand on its own.", "The key takeaway: the goal isn't to work harder. It's to become unnecessary. A business that needs me every minute isn't free, and neither am I.", "These are the references behind every figure and idea in this presentation.", "Thank you very much for your attention. I would be delighted to answer any questions or hear your reflections."];
 const Q = new URLSearchParams(location.search);
-const ROOM_FROM_URL = Q.get('j');
-const AUDIENCE = !!ROOM_FROM_URL;
+const AUDIENCE = false;
 const SPEAKER = Q.has('speaker');
 const bc = ('BroadcastChannel' in window) ? new BroadcastChannel('pv-speaker') : null;
-const BROKERS = Q.get('broker') ? [Q.get('broker')] : ['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081'];
 const $ = s => document.querySelector(s);
 const canVibrate = typeof navigator.vibrate === 'function';
 let lsGet = k => { try { return localStorage.getItem(k); } catch(e){ return null; } };
 let lsSet = (k,v) => { try { localStorage.setItem(k,v); } catch(e){} };
 const rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[b % 31]).join('');
-const ROOM = AUDIENCE ? ROOM_FROM_URL.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8) : (lsGet('pvRoom') || (()=>{const r=rid(5); lsSet('pvRoom',r); return r;})());
-const MY_ID = lsGet('pvId') || (()=>{const r=rid(10); lsSet('pvId',r); return r;})();
-const BASE = 'phantomvib/v1/' + ROOM + '/';
 
 /* ---------------- audio + haptics ---------------- */
 let actx = null;
@@ -507,74 +456,12 @@ function realVibrate(pattern){
   })();
 })();
 
-/* ---------------- live connection ---------------- */
-let client=null, connected=false;
-const handlers=[];
-function connect(onState){
-  if(!window.mqtt){ onState(false,'Live library unavailable'); return; }
-  let bi=0;
-  const tryNext=()=>{
-    if(bi>=BROKERS.length){ onState(false,'Live mode offline'); return; }
-    const url=BROKERS[bi++]; let done=false;
-    let c; try{ c=mqtt.connect(url,{clientId:'pv_'+MY_ID+'_'+rid(4),connectTimeout:7000,reconnectPeriod:3000,keepalive:30,clean:true}); }catch(e){ tryNext(); return; }
-    const to=setTimeout(()=>{ if(!done){ done=true; try{c.end(true);}catch(e){} tryNext(); } },8000);
-    c.on('connect',()=>{
-      if(!done){ done=true; clearTimeout(to); client=c; }
-      if(client!==c) return;
-      connected=true; c.subscribe(BASE+(AUDIENCE?'ctrl':'up'),{qos:0}); onState(true);
-      handlers.forEach(h=>h('_connect'));
-    });
-    c.on('close',()=>{ if(client===c){ connected=false; onState(false,'Reconnecting…'); } });
-    c.on('error',()=>{});
-    c.on('message',(topic,buf)=>{ let m; try{ m=JSON.parse(buf.toString()); }catch(e){ return; } if(!m||typeof m!=='object') return; handlers.forEach(h=>h(m)); });
-  };
-  tryNext();
-}
-function send(topicEnd,obj,retain){ if(client&&connected){ try{ client.publish(BASE+topicEnd,JSON.stringify(obj),{qos:0,retain:!!retain}); }catch(e){} } }
 function hash(str){ let h=2166136261; for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
 
 /* =============== PRESENTER =============== */
 if(!AUDIENCE && !SPEAKER){
   const slides=[...document.querySelectorAll('.slide')];
   let i=0, busy=false, started=false;
-  const presence=new Map(), poll=new Map(), expAns=new Map();
-  let expSeed=null;
-  handlers.push(m=>{
-    if(m==='_connect') return;
-    const id=typeof m.id==='string'?m.id.slice(0,24):null; if(!id) return;
-    if(m.t==='hi'){ presence.set(id,Date.now()); updJoined(); }
-    if(m.t==='vote'&&(m.v==='yes'||m.v==='no')){ presence.set(id,Date.now()); poll.set(id,m.v); updPoll(); }
-    if(m.t==='exp'&&m.seed===expSeed&&(m.g==='w'||m.g==='d')){ expAns.set(id,{g:m.g,ok:!!m.ok,ms:Math.max(0,Math.min(120000,+m.ms||0))}); updExp(); }
-  });
-  function alive(){ const now=Date.now(); let n=0; presence.forEach(ts=>{ if(now-ts<30000) n++; }); return n; }
-  function updJoined(){ animNum($('#joinedN'),alive()); }
-  function updPoll(){
-    let y=0,n=0; poll.forEach(v=>v==='yes'?y++:n++); const tot=y+n||1;
-    $('#pollYes').textContent=y; $('#pollNo').textContent=n; $('#pollTotal').textContent=y+n;
-    $('#pollYesBar').style.width=(y/tot*100)+'%'; $('#pollNoBar').style.width=(n/tot*100)+'%';
-  }
-  function updExp(){
-    const G={w:{n:0,ok:0,ms:0},d:{n:0,ok:0,ms:0}};
-    expAns.forEach(x=>{ const g=G[x.g]; g.n++; if(x.ok) g.ok++; g.ms+=x.ms; });
-    const pct=g=>g.n?Math.round(g.ok/g.n*100):0, sec=g=>g.n?(g.ms/g.n/1000).toFixed(1):'0';
-    $('#eA').textContent=pct(G.w)+'%'; $('#eAn').textContent=G.w.n; $('#eAs').textContent=sec(G.w);
-    $('#eB').textContent=pct(G.d)+'%'; $('#eBn').textContent=G.d.n; $('#eBs').textContent=sec(G.d);
-    const v=$('#verdict');
-    if(G.w.n&&G.d.n){
-      const faster=(G.w.ms/G.w.n)>(G.d.ms/G.d.n), better=pct(G.d)>=pct(G.w);
-      v.innerHTML = (better&&faster) ? 'The drawing group was <b class="gold">more accurate and faster</b>. That is exactly why my workers now receive drawings, not explanations.'
-        : better ? 'The drawing group was <b class="gold">more accurate</b>. Clear visuals leave less room for misinterpretation.'
-        : faster ? 'The drawing group answered <b class="gold">faster</b>. Visuals cut the time spent decoding instructions.'
-        : 'Interesting: this room beat the odds. In a noisy workshop, under pressure, words are far less forgiving.';
-      v.classList.add('on');
-    } else if(G.w.n+G.d.n){ v.textContent='Answers are coming in…'; v.classList.add('on'); }
-  }
-  function runExperiment(){
-    expSeed=rid(6); expAns.clear(); updExp(); $('#verdict').classList.remove('on');
-    $('#expRes').style.display='grid'; $('#runExp').textContent='Run it again';
-    send('ctrl',{t:'exp',seed:expSeed});
-    shakeScreen(); buzzSound(700);
-  }
   function buzzRoom(kind){
     const pattern = kind===2 ? [80,60,80,60,300] : [400,120,400];
     shakeScreen(); buzzSound(kind===2?600:900);
@@ -588,7 +475,6 @@ if(!AUDIENCE && !SPEAKER){
       setTimeout(()=>requestAnimationFrame(function st(ts){ if(!t0)t0=ts; const p=Math.min((ts-t0)/1500,1), e=1-Math.pow(1-p,4); el.textContent=(from+(end-from)*e).toFixed(dec)+unit; if(p<1) requestAnimationFrame(st); }),450);
     });
   }
-  function broadcastSlide(){ send('ctrl',{t:'slide',i,aud:slides[i].dataset.aud,n:slides.length},true); }
   function enter(s){
     window.setStation && window.setStation(+s.dataset.cam||0, ['cover','buzz','quote','lesson','thanks'].includes(s.dataset.aud));
     step=0; setSteps(s,0); countUp(s);
@@ -655,59 +541,6 @@ if(SPEAKER){
   addEventListener('keydown',e=>{ if(['ArrowRight',' ','PageDown','Enter'].includes(e.key)){e.preventDefault();post({t:'next'});} if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();post({t:'prev'});} if(e.key==='b'||e.key==='B') post({t:'buzz'}); });
 }
 
-/* =============== AUDIENCE =============== */
-if(AUDIENCE){
-  document.body.classList.add('audience');
-  $('#pgate').style.display='none'; $('#agate').style.display='flex';
-  const CAB_SVG='<svg viewBox="0 0 240 170" style="width:100%;max-width:300px;margin:0 auto;display:block" aria-label="Two cabinets: the left with 4 shelves, the right with 3 shelves"><g fill="none" stroke="#F6F4EE" stroke-width="3"><rect x="10" y="10" width="105" height="150" rx="3"/><rect x="125" y="10" width="105" height="150" rx="3"/></g><g stroke="#F2B33D" stroke-width="4"><line x1="12" y1="40" x2="113" y2="40"/><line x1="12" y1="70" x2="113" y2="70"/><line x1="12" y1="100" x2="113" y2="100"/><line x1="12" y1="130" x2="113" y2="130"/><line x1="127" y1="47" x2="228" y2="47"/><line x1="127" y1="85" x2="228" y2="85"/><line x1="127" y1="122" x2="228" y2="122"/></g><text x="62" y="8" fill="#B9C4DA" font-size="0">L</text></svg>';
-  const card=$('#acard'); let state={aud:'cover'}, voted=null, expSeen=null;
-  const phoneSvg='<svg class="aph" id="aph" viewBox="0 0 120 200" aria-hidden="true"><rect x="20" y="10" width="80" height="160" rx="16" fill="none" stroke="#F6F4EE" stroke-width="6"/><circle cx="60" cy="150" r="6" fill="#F6F4EE"/><path d="M8 60Q0 90 8 120M112 60Q120 90 112 120" stroke="#F2B33D" stroke-width="6" fill="none" stroke-linecap="round"/></svg>';
-  const el=(html)=>{ card.innerHTML=html; };
-  function render(){
-    const a=state.aud;
-    if(a==='poll'){
-      el('<p class="sm">Live poll</p><p class="big">Could your workplace run a week without its key person?</p><div class="abtns"><button class="abtn yes" data-v="yes">Yes, it would run smoothly</button><button class="abtn" data-v="no">No, it would struggle</button></div><p class="sm" id="pmsg"></p>');
-      card.querySelectorAll('.abtn').forEach(b=>{ if(voted===b.dataset.v) b.classList.add('sel'); b.onclick=()=>{ voted=b.dataset.v; send('up',{t:'vote',v:voted,id:MY_ID}); card.querySelectorAll('.abtn').forEach(x=>x.classList.toggle('sel',x===b)); $('#pmsg').textContent='Answer sent. Look at the screen!'; }; });
-      return;
-    }
-    if(a==='exp'){ el(phoneSvg+'<p class="big">Get ready…</p><p class="sm">You are about to receive instructions from the workshop. Answer as fast as you can.</p>'); return; }
-    if(a==='join'||a==='cover'){ el(phoneSvg+'<p class="big">You’re in.</p><p class="sm">Keep this page open and your phone in your hand or pocket. Watch the big screen.</p>'); return; }
-    if(a==='buzz'){ el(phoneSvg+'<p class="big">Did you feel that?</p><p class="sm">That is one call from the workshop. Imagine it all day.</p>'); return; }
-    if(a==='lesson'){ el('<p class="big">The goal isn’t to work harder.<br><span class="thanks">It’s to become unnecessary.</span></p>'); return; }
-    if(a==='quote'){ el('<p class="big">“If your business depends on you… <span class="thanks">you have a job.</span>”</p><p class="sm">Michael E. Gerber</p>'); return; }
-    if(a==='thanks'){ el(phoneSvg+'<p class="big thanks">Thank you for taking part!</p><p class="sm">You were part of a live experiment on how instructions travel.</p>'); return; }
-    el(phoneSvg+'<p class="big">Watch the screen</p><p class="sm">Slide '+((state.i|0)+1)+' of '+(state.n|0)+'. Your phone will come alive again soon.</p>');
-  }
-  function shakeIcon(){ const p=$('#aph'); if(p){ p.classList.remove('go'); void p.offsetWidth; p.classList.add('go'); } }
-  handlers.push(m=>{
-    if(m==='_connect'){ send('up',{t:'hi',id:MY_ID}); return; }
-    if(m.t==='slide'&&typeof m.aud==='string'){ const changed=m.aud!==state.aud||+m.i!==state.i; state={aud:m.aud,i:+m.i,n:+m.n}; if(changed) render(); }
-    if(m.t==='buzz'&&Array.isArray(m.pattern)){ const pat=m.pattern.slice(0,8).map(x=>Math.max(0,Math.min(1000,+x||0))); realVibrate(pat); shakeScreen(); buzzSound(500); shakeIcon(); }
-    if(m.t==='exp'&&typeof m.seed==='string'&&m.seed!==expSeen){
-      expSeen=m.seed;
-      const g = (hash(MY_ID+m.seed)%2===0) ? 'w' : 'd';
-      realVibrate([120]); shakeScreen();
-      const body = g==='w'
-        ? '<p class="sm">Your instructions, in words</p><p class="instr">Two cabinets stand side by side. The left cabinet has one more shelf than the right cabinet. Together, they hold seven shelves.</p>'
-        : '<p class="sm">Your instructions, as a drawing</p>'+CAB_SVG;
-      el(body+'<p class="big" style="font-size:24px;margin-top:10px">How many shelves are in the <span class="thanks">right</span> cabinet?</p><div class="abtns four"><button class="abtn" data-a="2">2</button><button class="abtn" data-a="3">3</button><button class="abtn" data-a="4">4</button><button class="abtn" data-a="5">5</button></div>');
-      const t0=performance.now();
-      card.querySelectorAll('.abtn').forEach(b=>b.onclick=()=>{
-        const ms=Math.round(performance.now()-t0), ok=b.dataset.a==='3';
-        send('up',{t:'exp',seed:m.seed,g,ok,ms,id:MY_ID});
-        el('<p class="sm">'+(ok?'Correct':'Not quite')+' · '+(ms/1000).toFixed(1)+' seconds</p><p class="big">'+(ok?'The answer is <span class="thanks">3</span>.':'The right cabinet has <span class="thanks">3</span> shelves.')+'</p><p class="sm">You received the instructions '+(g==='w'?'in words':'as a drawing')+'. Look at the screen to compare.</p>');
-      });
-    }
-  });
-  setInterval(()=>send('up',{t:'hi',id:MY_ID}),10000);
-  $('#ajoin').addEventListener('click',()=>{
-    unlockAudio(); $('#agate').classList.add('hide'); realVibrate([60]);
-    try{ navigator.wakeLock && navigator.wakeLock.request('screen').catch(()=>{}); }catch(e){}
-    render();
-    connect((ok,msg)=>{ $('#astat').textContent= ok ? '● Live' : msg; $('#astat').style.color= ok ? '#4ADE80' : ''; });
-  });
-  document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ try{ navigator.wakeLock && navigator.wakeLock.request('screen').catch(()=>{}); }catch(e){} } });
-}
 }
 </script>
 </body>
