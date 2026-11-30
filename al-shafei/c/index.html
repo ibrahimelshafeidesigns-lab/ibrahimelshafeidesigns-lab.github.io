@@ -506,7 +506,10 @@ function wire() {
   if (q("#sendMiss")) {
     const files = {}, btn = q("#sendMiss");
     const filled = () => Object.values(files).some(a => a.length) || [...document.querySelectorAll(".miss input:not([type=file])")].some(x => x.value.trim());
-    const ready = () => btn.disabled = !filled();
+    // Photos but no ceiling height: we price on the usual 260 cm and say so on the button (Ibrahim 2026-11-30).
+    const ceil = [...document.querySelectorAll(".miss input[type=number]")].find(x => /ارتفاع|سقف/.test(C.missing[+x.dataset.i]));
+    const usual = () => ceil && !ceil.value.trim() && Object.values(files).some(a => a.length);
+    const ready = () => { btn.disabled = !filled(); btn.textContent = usual() ? "ابعت، هنشتغل على ارتفاع سقف 260" : "ابعتهم"; };
     document.querySelectorAll(".miss input[type=file]").forEach(inp => inp.onchange = () => {
       const i = inp.dataset.i; files[i] = (files[i] || []).concat([...inp.files]).slice(0, 10); inp.value = "";
       q("#th" + i).innerHTML = files[i].map(f => `<img src="${URL.createObjectURL(f)}" alt="">`).join("");
@@ -516,18 +519,20 @@ function wire() {
     document.querySelectorAll(".miss input:not([type=file])").forEach(x => x.oninput = ready);
     btn.onclick = async () => {
       btn.disabled = true;
-      const all = [].concat(...Object.values(files)); let n = 0;
+      const label = btn.textContent, assumed = usual();
+      if (assumed) ceil.value = "260";
+      const all =[].concat(...Object.values(files)); let n = 0;
       for (const f of all) {
         btn.textContent = `بنبعت الصور ${n + 1} من ${all.length}…`;
         let ok = DEMO || !LIVE;
         if (!ok) try { const r = await fetch(API + "up", { method: "POST", headers: { "Content-Type": "image/jpeg" }, body: await shrink(f) }); ok = r.ok && (await r.json()).ok; } catch (e) {}
-        if (!ok) { alert("الإنترنت فصل، جرّب تاني."); btn.disabled = false; btn.textContent = "ابعتهم"; return; }
+        if (!ok) { alert("الإنترنت فصل، جرّب تاني."); btn.disabled = false; btn.textContent = label; return; }
         n++;
       }
       const text = [...document.querySelectorAll(".miss input:not([type=file])")].filter(x => x.value.trim())
-        .map(x => C.missing[+x.dataset.i] + ": " + x.value.trim() + (x.type === "number" ? " سم" : "")).join(" · ");
+        .map(x => C.missing[+x.dataset.i] + ": " + x.value.trim() + (x.type === "number" ? " سم" : "") + (assumed && x === ceil ? " (ماكتبهوش، الافتراضي)" : "")).join(" · ");
       btn.textContent = "…";
-      if (!(await record("sent", { text: text + (n ? (text ? " · " : "") + n + " صور" : "") }))) { btn.disabled = false; btn.textContent = "ابعتهم"; return; }
+      if (!(await record("sent", { text: text + (n ? (text ? " · " : "") + n + " صور" : "") }))) { btn.disabled = false; btn.textContent = label; return; }
       home(); window.scrollTo(0, 0);
     };
   }
