@@ -765,6 +765,19 @@ const span = t => String(t || "").replace(/^\s*(\d+)\s*[–-]\s*(\d+)/, "من $1
 
 // Demo of one project type's brief alone: ?t=demo&brief=wardrobe (Ibrahim 2026-11-30 "a link for each project type brief")
 const BRIEF_ONLY = DEMO && new URLSearchParams(location.search).get("brief");
+// Demo straight to a stage: ?t=demo&at=rough|visit|design|price|deposit (Ibrahim 2026-11-30 "a link straight to the rough price")
+{ const at = DEMO && new URLSearchParams(location.search).get("at"), order = ["rough", "visit", "design", "price", "deposit"], n = order.indexOf(at);
+  if (n >= 0) {
+    Object.keys(localStorage).filter(k => k.startsWith("demo:") || k.endsWith(":demo") || k.includes(":demo:") || k.includes(":demo~")).forEach(k => localStorage.removeItem(k));
+    localStorage.setItem("hi:demo", "-");
+    const flag = k => localStorage.setItem("demo:" + k, "1"), ok = k => localStorage.setItem("acc:demo:" + k, "x");
+    flag("priced");
+    if (n > 0) ok("rough");
+    if (n > 1) { ok("visit"); flag("visited"); flag("designed"); }
+    if (n > 2) { ok("design"); flag("quoted"); }
+    if (n > 3) ok("terms");
+    history.replaceState(null, "", location.pathname + "?t=demo");   // a reload or "من الأول" goes on from here normally
+  } }
 if (BRIEF_ONLY) localStorage.removeItem("acc:demo:sent");
 function briefOnly() {
   const kind = (MORE.find(x => x[0] === BRIEF_ONLY) || [, BRIEF_ONLY])[1]; C.project = kind;
