@@ -557,7 +557,7 @@ const MORE = [["kitchen", "مطبخ"], ["laundry", "وحدة غسيل"], ["bathr
 // the client taps a group, then the kind inside it; a group with one kind is picked straight away.
 const GROUPS = [["أبواب", ["doors"]], ["دريسنج", ["dressing"]], ["غرفة نوم", ["bedroom", "bed", "wardrobe", "kids"]], ["مطبخ", ["kitchen"]], ["جزامة", ["shoe"]],
   ["معيشة", ["living", "tv", "library", "buffet", "panel"]], ["وحدات تانية", ["console", "bathroom", "laundry", "office"]]];
-const ADD_MISSING = ["صورة للمكان", "عرض الحيطة"];
+const ADD_MISSING = kind => kind === "أبواب" ? ["صورة للمكان"] : ["صورة للمكان", "عرض الحيطة"];   // doors need no wall width
 // Each kind of added work asks its own short brief (Ibrahim 2026-11-30 "a standard for every new project page"): the kitchen as before
 // (style, colour, appliances); a dressing / wardrobe: hanging or shelves, its size, its shape; a TV unit and the small units: a look,
 // a size if he has one, the colour, nothing more. Field: [id, question, type, options]; look/color = pictures (Pinterest, same as
@@ -754,7 +754,7 @@ function demoView() {
   // works he added after the deposit: same steps, sample numbers from demo.json "more"
   const added = JSON.parse(localStorage.getItem("demo:jobs") || "[]");
   if (added.length) c.jobs = added.map((a, i) => {
-    const w = JSON.parse(JSON.stringify(more[a.kind] || more["*"])); w.project = a.kind; w.missing = ADD_MISSING.slice();
+    const w = JSON.parse(JSON.stringify(more[a.kind] || more["*"])); w.project = a.kind; w.missing = ADD_MISSING(a.kind);
     if (w.rough) w.rough.text = "سعر مبدئي لتصنيع وتركيب " + a.kind + ".";
     return demoStage(w, i + 1);
   });
@@ -1184,7 +1184,7 @@ function wire() {
       if (!(await record("more", { kind: name, text, job: 0 }))) { if (card) { card.classList.remove("on"); card.disabled = false; } return false; }
       if (DEMO) { const a = JSON.parse(localStorage.getItem("demo:jobs") || "[]"); a.push({ kind: name }); localStorage.setItem("demo:jobs", JSON.stringify(a)); setRoot(demoView()); }
       else if (LIVE) { try { const r = await fetch(API + "data", { cache: "no-cache" }); if (r.ok) setRoot(await r.json()); } catch (e) {} }
-      else { ROOT.jobs = (ROOT.jobs || []).concat([{ project: name, stage: 0, missing: ADD_MISSING.slice() }]); setRoot(ROOT); }
+      else { ROOT.jobs = (ROOT.jobs || []).concat([{ project: name, stage: 0, missing: ADD_MISSING(name) }]); setRoot(ROOT); }
       home(); window.scrollTo(0, 0); return true;
     };
     document.querySelectorAll("#moreKinds button").forEach(c => c.onclick = () => {
