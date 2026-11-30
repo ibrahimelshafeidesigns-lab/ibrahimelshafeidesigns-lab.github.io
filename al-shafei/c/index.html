@@ -563,11 +563,24 @@ const ADD_MISSING = kind => kind === "أبواب" ? ["صورة للمكان"] : 
 // a size if he has one, the colour, nothing more. Field: [id, question, type, options]; look/color = pictures (Pinterest, same as
 // the first brief form workers\brief.html), one/many = chips, num = cm box, photo = his pictures. Everything is optional.
 const PIN = "https://i.pinimg.com/736x/";
+// Every kind but kitchen / dressing / wardrobe: luxurious Pinterest rooms, 4 styles (Ibrahim 2026-12-01).
 const LOOKS = {
   kitchen: [["مودرن", "7f/2b/d2/7f2bd220d08cb0e4cb5dd59d5d7b57e1.jpg"], ["نيو كلاسيك", "d2/30/60/d2306013da476b349e7081122802352c.jpg"], ["كلاسيك", "2f/0f/63/2f0f631eb658e9002004dd88c78af8b1.jpg"], ["مينيمال", "17/ba/7b/17ba7b2f1c56d3f35fac9ba4b90ab51d.jpg"]],
-  tv: [["مودرن", "35/8c/e0/358ce06d81de3186ec772dc7c9a96f19.jpg"], ["نيو كلاسيك", "88/a7/cf/88a7cf69c056bedf3d2f6d56b7cf4015.jpg"], ["مينيمال", "4d/c2/18/4dc21878c60e9b2d51413f6355ca0ce9.jpg"]],
   dressing: [["مودرن", "8b/58/f4/8b58f49f966ac5d1db889a4d0ace93c0.jpg"], ["نيو كلاسيك", "52/65/51/5265511eda334d7a20554b3ef1fa3499.jpg"], ["كلاسيك", "b0/68/cb/b068cb8edf435481cf72f5c82c01a8e7.jpg"], ["مينيمال", "cf/6b/7a/cf6b7ae8db3235ed2b3de79030b63cd6.jpg"]],
-  bedroom: [["مودرن", "fa/cc/ad/faccad91e5fc1a4702a385c18b734fe4.jpg"], ["نيو كلاسيك", "c9/ab/60/c9ab603734fb20ef9438778293a36e11.jpg"], ["كلاسيك", "41/fd/98/41fd98400f1e90a77e590890a24841c2.jpg"], ["مينيمال", "4a/f4/84/4af484b4972de5fb7435da341146dad7.jpg"]],
+  bedroom: [["مودرن", "1b/e0/8e/1be08e861f4aecb8ab852face93348a9.jpg"], ["نيو كلاسيك", "5a/52/7e/5a527eb40a47749368196cd3ce0f82b1.jpg"], ["كلاسيك", "92/a6/03/92a603fb1a36210ac8548f33d0b637ca.jpg"], ["مينيمال", "c9/58/83/c958839f0531e87338a17875c8d55f2f.jpg"]],
+  bed: [["مودرن", "44/8d/20/448d20be741098473c23b73aad3e1e96.jpg"], ["نيو كلاسيك", "8c/fe/b0/8cfeb0d89063bb28a76872f5ca74c4c7.jpg"], ["كلاسيك", "f3/26/83/f3268307845214b24e01c0c09fbd6a46.jpg"], ["مينيمال", "1c/02/0e/1c020e539ea08f0b640d5a70aa0f0c50.jpg"]],
+  kids: [["مودرن", "57/35/08/5735083645fa94bf8a4c73985b09f5dc.jpg"], ["نيو كلاسيك", "f3/7b/27/f37b27344a4c65418a5a2be227294ddc.jpg"], ["كلاسيك", "b0/5a/9f/b05a9f89a716675d2d251f6743f56628.jpg"], ["مينيمال", "b7/9b/07/b79b07c327f18dc2472b3855e73700a2.jpg"]],
+  tv: [["مودرن", "04/64/2d/04642de030d37e97a09402d626168d11.jpg"], ["نيو كلاسيك", "7e/0a/75/7e0a754f2580eec4ecd1bb4c956a0257.jpg"], ["كلاسيك", "0f/f1/7d/0ff17d4f35bbdad0cd15e1ab75ce876a.jpg"], ["مينيمال", "5b/76/df/5b76dfda7f84e4ff09965782df4e50ce.jpg"]],
+  living: [["مودرن", "85/a0/87/85a087aa4b539b8ecbd82728f61ef717.jpg"], ["نيو كلاسيك", "4a/d4/98/4ad498af716c92589bc4df406cb21515.jpg"], ["كلاسيك", "4b/26/e2/4b26e242f0b766a2dd9defdb0af2fa52.jpg"], ["مينيمال", "0b/d0/5e/0bd05ec4d856a1d8faaad905cb0c3db9.jpg"]],
+  library: [["مودرن", "24/5d/e3/245de33571f55c1ad03379ecf8027ada.jpg"], ["نيو كلاسيك", "bb/16/cc/bb16cc27ea8768d73fbfeb7e8862b669.jpg"], ["كلاسيك", "47/bf/b5/47bfb50d39aaf632981b6f405913cb40.jpg"], ["مينيمال", "d8/87/44/d8874494315f0b51b9246de30f72deff.jpg"]],
+  buffet: [["مودرن", "1f/2a/b7/1f2ab7c05361d96bd23b26a1e4c69ca1.jpg"], ["نيو كلاسيك", "d8/af/1e/d8af1e1475af734eada0167cad9970ad.jpg"], ["كلاسيك", "73/2c/a2/732ca2a5bd762851b6a8aec0eb0b4188.jpg"], ["مينيمال", "bf/40/48/bf404800e846a49670e7b788f87b9bf1.jpg"]],
+  panel: [["مودرن", "6c/28/b4/6c28b451638ade3981879af5859f7e07.jpg"], ["نيو كلاسيك", "65/ee/62/65ee62cee4459bf18bf8c7a733a491dc.jpg"], ["كلاسيك", "5b/be/51/5bbe51951bfda1c132e86db7b96dee7a.jpg"], ["مينيمال", "28/af/f1/28aff1be9cb26ffed269fb3265652786.jpg"]],
+  console: [["مودرن", "62/4d/01/624d01634d03ef536c5a3a445b7238a2.jpg"], ["نيو كلاسيك", "dc/ef/11/dcef112ee744f0ac90c026d9c193febd.jpg"], ["كلاسيك", "07/de/5e/07de5e1b27d6c05b868b924a7eb59193.jpg"], ["مينيمال", "6c/75/b3/6c75b35e311fc94aa3a43c3e26da5f0e.jpg"]],
+  office: [["مودرن", "b0/d4/02/b0d402df7a1eeae10fe7408cbe5faaa0.jpg"], ["نيو كلاسيك", "36/c6/26/36c626e209674e6703a290a1e70494fa.jpg"], ["كلاسيك", "4e/83/b8/4e83b8ccf6f28b641c006811ab764148.jpg"], ["مينيمال", "cc/bd/a0/ccbda0db6e58512ad65fd5f9d4ee1e43.jpg"]],
+  bathroom: [["مودرن", "ff/5a/fc/ff5afc2288085c98f82620f56b0a3ac6.jpg"], ["نيو كلاسيك", "23/96/bb/2396bbd5f1dcff85740d6c141f9cbe01.jpg"], ["كلاسيك", "08/f5/d6/08f5d650c9e9799a85ddd5d5e73931e8.jpg"], ["مينيمال", "0b/2b/9b/0b2b9bab6fe3e1abc14402f77b42a1e2.jpg"]],
+  laundry: [["مودرن", "c2/53/56/c253567d6bcd4be4eb71f49a34a0fc4c.jpg"], ["نيو كلاسيك", "27/c7/f4/27c7f4bdb1348915e02a8c650dc33afb.jpg"], ["كلاسيك", "34/dd/a8/34dda8db271ccfca87d008410a283e0b.jpg"], ["مينيمال", "35/11/73/3511739d2bb7135397f3bfa8cf116b6b.jpg"]],
+  shoe: [["مودرن", "72/41/ce/7241ced6e2b07c44b8091b50b8cbb257.jpg"], ["نيو كلاسيك", "a5/bb/a4/a5bba4cf8061301e128136cc759fcec5.jpg"], ["كلاسيك", "a0/c1/7f/a0c17f72b73e350d13ccc3e7b9f4286e.jpg"], ["مينيمال", "4c/3f/78/4c3f785a40a2e8d24c104f456dd91741.jpg"]],
+  doors: [["مودرن", "85/1f/bf/851fbfaeac42db2a7d672278967ee624.jpg"], ["نيو كلاسيك", "d1/91/f4/d191f480de8aec3b16bd7ee8f0f8a647.jpg"], ["كلاسيك", "36/ab/4e/36ab4e0d92b996ac3e57f81df026d744.jpg"], ["مينيمال", "22/f6/6b/22f66b4a0ac0e19c8ac42b6f3ee6f9ba.jpg"]],
 };
 const COLORS_K = [["أبيض", "38/e0/60/38e0601fa03365a794fad7afe452ee1e.jpg"], ["بيج", "cb/d4/44/cbd444e9f96633d20f34ce4c7596949d.jpg"], ["رمادي", "d2/4c/53/d24c539bac0c53eaa94ecce4f054836d.jpg"], ["أسود", "5d/3c/ad/5d3cadb3e1b2c95d3c57bb1697638d12.jpg"],
   ["خشب فاتح", "2e/0e/e7/2e0ee707542ab8163bb1758782ba8f34.jpg"], ["خشب غامق", "d7/e6/75/d7e675cc40b509ea05a9978cea2ce802.jpg"], ["أخضر", "5e/cb/d4/5ecbd4b9e365a4deb6a1178a48e1b27a.jpg"], ["أزرق كحلي", "8d/42/f4/8d42f4f438ee53218633a429bf519c79.jpg"]];
@@ -601,14 +614,17 @@ const BRIEF = {
   wardrobe: [["look", "الضلف", "look", WR_LOOK], ["open", "الضلف بتفتح إزاي؟", "one", ["مفصلي", "سحاب"]], ["mat", "لون الهيكل", "look", DR_MAT],
     ["pref", "تحب يكون فيه أكتر إيه؟", "one", ["تعليق أكتر", "رفوف أكتر", "أدراج أكتر", "متوزّع"]],
     ["wall", "الحيطة", "wall"]],
-  bedroom: [["look", "الشكل", "look", LOOKS.bedroom], ["beds", "كام سرير؟", "one", ["سرير واحد", "سريرين", "أكتر"]],
+  bedroom: [["look", "الشكل اللي يعجبك", "look", LOOKS.bedroom], ["beds", "كام سرير؟", "one", ["سرير واحد", "سريرين", "أكتر"]],
     ["need", "محتاج إيه في الأوضة؟", "many", ["سرير", "كمود", "تسريحة", "دولاب", "مكتب", "وحدة تليفزيون"]], ["wall", "الحيطة", "wall"], ["color", "اللون", "color", COLORS_F]],
   tv: [["look", "الشكل اللي يعجبك", "look", LOOKS.tv], ["wall", "الحيطة", "wall"], ["color", "اللون", "color", COLORS_F]],
 };
-BRIEF.doors = [["look", "الشكل اللي يعجبك", "lookname"], ["count", "كام باب؟", "one", ["باب واحد", "2 – 3", "4 – 6", "أكتر"]], ["color", "اللون", "color", COLORS_F]];
-BRIEF.kids = BRIEF.bedroom;
+BRIEF.doors = [["look", "الشكل اللي يعجبك", "look", LOOKS.doors], ["count", "كام باب؟", "one", ["باب واحد", "2 – 3", "4 – 6", "أكتر"]], ["color", "اللون", "color", COLORS_F]];
+BRIEF.kids = [["look", "الشكل اللي يعجبك", "look", LOOKS.kids], ...BRIEF.bedroom.slice(1)];
+["bed", "living", "library", "buffet", "panel", "console", "office", "bathroom", "laundry", "shoe"].forEach(k => BRIEF[k] = [["look", "الشكل اللي يعجبك", "look", LOOKS[k]], ...SIMPLE.slice(1)]);
+// exact name first, so «مكتب» is never taken for «مكتبة»
+const kindOf = p => MORE.find(x => x[1] === p) || MORE.find(x => (p || "").startsWith(x[1]) || x[1].startsWith(p || "-"));
 function briefOf(project) {
-  const m = MORE.find(x => (project || "").startsWith(x[1]) || x[1].startsWith(project || "-"));
+  const m = kindOf(project);
   return BRIEF[m && m[0]] || SIMPLE;
 }
 const pickHtml = (f, list) => `<div class="pk${list[0][2] ? " ranked" : ""}" style="--n:${list.length}" data-id="${f[0]}" data-t="${f[2] === "color" ? "many" : "one"}">${list.map(x => `<button type="button" data-o="${x[0]}"><img src="${x[1].startsWith("img/") ? x[1] : PIN + x[1]}" alt="" loading="lazy" referrerpolicy="no-referrer"><span>${x[0]}</span></button>`).join("")}</div>${list[0][2] ? `<div class="scale"><span>أوفر</span><i></i><span>أغلى</span></div>` : ""}`;
@@ -647,7 +663,7 @@ function briefHtml(fields) {
 }   // same in WorkerApp.ClientLink.cs "more"
 // the added work's own outline, drawn stroke by stroke on its waiting screens (not the kitchen drawing)
 function drawOf(project) {
-  const m = MORE.find(x => (project || "").startsWith(x[1]) || x[1].startsWith(project || "-"));
+  const m = kindOf(project);
   if (!m || !ICON[m[0]]) return DRAW;
   let d = 0;
   return `<svg class="unit" viewBox="0 0 48 48" aria-hidden="true">${ICON[m[0]].replace(/<(rect|path|circle)/g, (_, t) => `<${t} pathLength="1" style="--d:${d++}"`)}</svg>`;
@@ -836,7 +852,8 @@ addEventListener("load", () => { scrollTo(0, 0); setTimeout(() => scrollTo(0, 0)
     if (n > 4) flag("paid");
     history.replaceState(null, "", location.pathname + "?t=demo");   // a reload or "من الأول" goes on from here normally
   } }
-if (BRIEF_ONLY) localStorage.removeItem("acc:demo:sent");
+const forgetSent = () => Object.keys(localStorage).filter(k => k.startsWith("acc:demo") && k.endsWith(":sent")).forEach(k => localStorage.removeItem(k));
+if (BRIEF_ONLY) forgetSent();
 function briefOnly() {
   const kind = (MORE.find(x => x[0] === BRIEF_ONLY) || [, BRIEF_ONLY])[1]; C.project = kind;
   const done = localStorage.getItem("acc:" + jid() + ":sent");
@@ -846,7 +863,7 @@ function briefOnly() {
       <p class="t">اختار اللي يعجبك.</p>
       ${briefHtml(briefOf(kind))}
       <div class="snav"><button class="btn line" id="bBack">رجوع</button><button class="btn yes" id="bNext">التالي</button><button class="btn yes" id="sendBrief" disabled hidden>ابعت</button></div></div>`);
-  q("#demoReset").onclick = () => { localStorage.removeItem("acc:demo:sent"); briefOnly(); window.scrollTo(0, 0); };
+  q("#demoReset").onclick = () => { forgetSent(); briefOnly(); window.scrollTo(0, 0); };
   wire();
 }
 function home() {
