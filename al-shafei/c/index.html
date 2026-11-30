@@ -112,6 +112,17 @@ ul.miss li:last-child { border-bottom: 1px solid var(--line); }
 #editBox textarea, .match textarea { width: 100%; margin-top: 18px; padding: 14px 2px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; font: 300 15px/1.6 var(--sans); color: var(--ink); resize: none; outline: none; }
 #editBox .mi { margin-top: 14px; }
 #editBox > .t { margin-top: 26px; }
+.brief .bq { display: block; }
+.brief .q { margin: 0 0 4px; font-size: 15px; color: var(--ink); }
+.brief .pk { display: flex; gap: 8px; overflow-x: auto; margin-top: 10px; scrollbar-width: none; }
+.brief .pk::-webkit-scrollbar { display: none; }
+.brief .pk button { flex: 0 0 104px; border: 0; padding: 0; background: none; font: 400 13px var(--sans); color: var(--ink); cursor: pointer; position: relative; }
+.brief .pk img { width: 104px; height: 120px; object-fit: cover; display: block; border-radius: 2px; outline: 2px solid transparent; outline-offset: -2px; }
+.brief .pk span { display: block; margin-top: 6px; }
+.brief .pk button.on img { outline-color: var(--copper); }
+.brief .pk button.on span { color: var(--copper); }
+.brief .pk button.on:after { content: "✓"; position: absolute; top: 6px; inset-inline-start: 6px; width: 22px; height: 22px; border-radius: 50%; background: var(--copper); color: #fff; font: 600 12px/22px sans-serif; text-align: center; }
+.brief .mpic { margin-top: 12px; display: inline-block; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .chip { height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 18px; background: none; font: 400 14px var(--sans); color: var(--ink); cursor: pointer; }
 .chip.on { border-color: var(--copper); background: var(--copper); color: #fff; }
@@ -384,7 +395,56 @@ const jid = (j = J) => j ? id + "~" + j : id;   // this phone's own record of hi
 const MORE = [["kitchen", "مطبخ"], ["laundry", "وحدة غسيل"], ["bathroom", "وحدات حمام"], ["dressing", "دريسنج"], ["wardrobe", "دولاب"], ["bedroom", "غرفة نوم"],
   ["bed", "سرير"], ["kids", "أوضة أطفال"], ["tv", "وحدة تليفزيون"], ["living", "ريسبشن ومعيشة"], ["library", "مكتبة"], ["buffet", "بوفيه ونيش"],
   ["panel", "تجليد حوائط"], ["shoe", "جزامة"], ["console", "كونسول ومدخل"], ["office", "مكتب"]];
-const ADD_MISSING = ["صورة للمكان", "عرض الحيطة"];   // same in WorkerApp.ClientLink.cs "more"
+const ADD_MISSING = ["صورة للمكان", "عرض الحيطة"];
+// Each kind of added work asks its own short brief (Ibrahim 2026-11-30 "a standard for every new project page"): the kitchen as before
+// (style, colour, appliances); a dressing / wardrobe: hanging or shelves, its size, its shape; a TV unit and the small units: a look,
+// a size if he has one, the colour, nothing more. Field: [id, question, type, options]; look/color = pictures (Pinterest, same as
+// the first brief form workers\brief.html), one/many = chips, num = cm box, photo = his pictures. Everything is optional.
+const PIN = "https://i.pinimg.com/736x/";
+const LOOKS = {
+  kitchen: [["مودرن", "7f/2b/d2/7f2bd220d08cb0e4cb5dd59d5d7b57e1.jpg"], ["نيو كلاسيك", "d2/30/60/d2306013da476b349e7081122802352c.jpg"], ["كلاسيك", "2f/0f/63/2f0f631eb658e9002004dd88c78af8b1.jpg"], ["مينيمال", "17/ba/7b/17ba7b2f1c56d3f35fac9ba4b90ab51d.jpg"]],
+  tv: [["مودرن", "35/8c/e0/358ce06d81de3186ec772dc7c9a96f19.jpg"], ["نيو كلاسيك", "88/a7/cf/88a7cf69c056bedf3d2f6d56b7cf4015.jpg"], ["مينيمال", "4d/c2/18/4dc21878c60e9b2d51413f6355ca0ce9.jpg"]],
+  dressing: [["مودرن", "8b/58/f4/8b58f49f966ac5d1db889a4d0ace93c0.jpg"], ["نيو كلاسيك", "52/65/51/5265511eda334d7a20554b3ef1fa3499.jpg"], ["كلاسيك", "b0/68/cb/b068cb8edf435481cf72f5c82c01a8e7.jpg"], ["مينيمال", "cf/6b/7a/cf6b7ae8db3235ed2b3de79030b63cd6.jpg"]],
+  bedroom: [["مودرن", "fa/cc/ad/faccad91e5fc1a4702a385c18b734fe4.jpg"], ["نيو كلاسيك", "c9/ab/60/c9ab603734fb20ef9438778293a36e11.jpg"], ["كلاسيك", "41/fd/98/41fd98400f1e90a77e590890a24841c2.jpg"], ["مينيمال", "4a/f4/84/4af484b4972de5fb7435da341146dad7.jpg"]],
+};
+const COLORS_K = [["أبيض", "38/e0/60/38e0601fa03365a794fad7afe452ee1e.jpg"], ["بيج", "cb/d4/44/cbd444e9f96633d20f34ce4c7596949d.jpg"], ["رمادي", "d2/4c/53/d24c539bac0c53eaa94ecce4f054836d.jpg"], ["أسود", "5d/3c/ad/5d3cadb3e1b2c95d3c57bb1697638d12.jpg"],
+  ["خشب فاتح", "2e/0e/e7/2e0ee707542ab8163bb1758782ba8f34.jpg"], ["خشب غامق", "d7/e6/75/d7e675cc40b509ea05a9978cea2ce802.jpg"], ["أخضر", "5e/cb/d4/5ecbd4b9e365a4deb6a1178a48e1b27a.jpg"], ["أزرق كحلي", "8d/42/f4/8d42f4f438ee53218633a429bf519c79.jpg"]];
+const COLORS_F = [["أبيض", "ea/e6/74/eae674c85ead0c767e8bb13c272150e9.jpg"], ["بيج", "f8/fc/b9/f8fcb934af4f6317f0e2f59333b56b2c.jpg"], ["أسود", "96/9d/e6/969de632e52f436eb8f0598f0375a5bd.jpg"], ["خشب فاتح", "74/5c/98/745c989980ffb099af3fd0b539af7e5b.jpg"],
+  ["خشب غامق", "f4/d6/fe/f4d6fe149412797410cb76c13b8217ab.jpg"], ["أخضر", "77/56/0a/77560ae293655d17005586bd8dc3d4d1.jpg"], ["أزرق كحلي", "8e/82/c8/8e82c8afd3ee11146c5ef2ed69d21097.jpg"]];
+const STYLE_NAMES = ["مودرن", "نيو كلاسيك", "كلاسيك", "مينيمال"];
+const SIMPLE = [["look", "الشكل اللي يعجبك", "lookname"], ["w", "العرض لو معاك", "num"], ["color", "اللون", "color", COLORS_F]];
+const BRIEF = {
+  kitchen: [["look", "الستايل", "look", LOOKS.kitchen], ["color", "الألوان", "color", COLORS_K],
+    ["app", "الأجهزة اللي هتكون في المطبخ", "many", ["بوتاجاز", "مسطح بلت إن", "فرن بلت إن", "ميكرويف", "شفاط", "تلاجة", "ديب فريزر", "غسالة أطباق", "غسالة ملابس", "سخان"]],
+    ["isl", "جزيرة أو بار؟", "one", ["جزيرة", "بار", "لا", "حسب المساحة"]], ["h", "ارتفاع السقف", "num"], ["pic", "صور للمكان", "photo"]],
+  dressing: [["look", "الشكل", "look", LOOKS.dressing], ["shape", "شكل الدريسنج", "one", ["حيطة واحدة", "حرف L", "حرف U", "لسه مش عارف"]],
+    ["hang", "تعليق ولا رفوف؟", "one", ["تعليق أكتر", "رفوف أكتر", "نص ونص"]], ["doors", "الضلف", "one", ["بضلف", "مفتوح", "ضلف زجاج"]],
+    ["need", "محتاج فيه إيه كمان؟", "many", ["أدراج", "مكان للجزم", "شنط", "مراية", "تسريحة", "إضاءة جوه"]],
+    ["w", "عرض الحيطان", "num"], ["h", "ارتفاع السقف", "num"], ["color", "اللون", "color", COLORS_F], ["pic", "صور للمكان", "photo"]],
+  wardrobe: [["look", "الشكل", "look", LOOKS.dressing], ["hang", "تعليق ولا رفوف؟", "one", ["تعليق أكتر", "رفوف أكتر", "نص ونص"]],
+    ["doors", "الضلف", "one", ["مفصلي", "سحاب"]], ["w", "عرض الدولاب", "num"], ["h", "ارتفاع السقف", "num"], ["color", "اللون", "color", COLORS_F], ["pic", "صور للمكان", "photo"]],
+  bedroom: [["look", "الشكل", "look", LOOKS.bedroom], ["beds", "كام سرير؟", "one", ["سرير واحد", "سريرين", "أكتر"]],
+    ["need", "محتاج إيه في الأوضة؟", "many", ["سرير", "كمود", "تسريحة", "دولاب", "مكتب", "وحدة تليفزيون"]], ["color", "اللون", "color", COLORS_F], ["pic", "صور للمكان", "photo"]],
+  tv: [["look", "الشكل اللي يعجبك", "look", LOOKS.tv], ["w", "عرض الحيطة لو معاك", "num"], ["color", "اللون", "color", COLORS_F]],
+};
+BRIEF.kids = BRIEF.bedroom;
+function briefOf(project) {
+  const m = MORE.find(x => (project || "").startsWith(x[1]) || x[1].startsWith(project || "-"));
+  return BRIEF[m && m[0]] || SIMPLE;
+}
+const pickHtml = (f, list) => `<div class="pk" data-id="${f[0]}" data-t="${f[2] === "color" ? "many" : "one"}">${list.map(x => `<button type="button" data-o="${x[0]}"><img src="${PIN + x[1]}" alt="" loading="lazy" referrerpolicy="no-referrer"><span>${x[0]}</span></button>`).join("")}</div>`;
+function briefHtml(fields) {
+  return `<ul class="miss brief">${fields.map(f => {
+    const t = f[2];
+    if (t === "look" || t === "color") return `<li class="bq"><p class="q">${f[1]}</p>${pickHtml(f, f[3])}</li>`;
+    if (t === "lookname") return `<li class="bq"><p class="q">${f[1]}</p><div class="chips" data-id="${f[0]}" data-t="one">${STYLE_NAMES.map(o => `<button type="button" class="chip">${o}</button>`).join("")}</div>
+      <label class="mi mpic"><b class="add">+ صورة لحاجة عاجباك</b><input type="file" accept="image/*" multiple hidden data-f="${f[0]}"></label><div class="thumbs" id="bt_${f[0]}"></div></li>`;
+    if (t === "one" || t === "many") return `<li class="bq"><p class="q">${f[1]}</p><div class="chips" data-id="${f[0]}" data-t="${t}">${f[3].map(o => `<button type="button" class="chip">${o}</button>`).join("")}</div></li>`;
+    if (t === "num") return `<li class="mi"><span>${f[1]}</span><label class="numin"><input type="number" inputmode="decimal" min="0" placeholder="اكتب" data-id="${f[0]}"><small>سم</small></label></li>`;
+    if (t === "photo") return `<li class="mi mpic"><label><span>${f[1]}</span><b class="add">+ اختار صور</b><input type="file" accept="image/*" multiple hidden data-f="${f[0]}"></label><div class="thumbs" id="bt_${f[0]}"></div></li>`;
+    return "";
+  }).join("")}</ul>`;
+}   // same in WorkerApp.ClientLink.cs "more"
 // the added work's own outline, drawn stroke by stroke on its waiting screens (not the kitchen drawing)
 function drawOf(project) {
   const m = MORE.find(x => (project || "").startsWith(x[1]) || x[1].startsWith(project || "-"));
@@ -568,7 +628,11 @@ function home() {
       <p class="hint">${WAIT[now][1]}</p><div class="busy"><i></i><i></i><i></i></div>
       ${now === "wait_edit" && C.edit.text ? `<p class="yours">تعديلك: ${esc(C.edit.text)}</p>` : ""}</div>`;
 
-  if (now === "missing") h += `<div class="card main"><h2>طلبك وصلنا</h2>
+  if (now === "missing" && J > 0) h += `<div class="card main"><h2>عرّفنا على ${esc(C.project || "اللي محتاجه")}</h2>
+      <p class="t">اختار اللي يعجبك، وكله اختياري. على قد اللي تبعته نجهزلك السعر.</p>
+      ${briefHtml(briefOf(C.project))}
+      <button class="btn yes" id="sendBrief" disabled>ابعت</button></div>`;
+  else if (now === "missing") h += `<div class="card main"><h2>طلبك وصلنا</h2>
       <p class="t">ناقصنا عشان نسعّر:</p>
       <ul class="miss">${C.missing.map((m, i) => missRow(m, i)).join("")}</ul>
       ${accepted("rough_anyway")
@@ -712,6 +776,41 @@ function wire() {
   if (q("#okRough")) q("#okRough").onclick = async () => { q("#okRough").disabled = true; await record("rough", {}); home(); };
   // Photo/height not available: price from what we have; Ibrahim gets the request, the rough quote comes on this link.
   if (q("#roughAnyway")) q("#roughAnyway").onclick = async () => { q("#roughAnyway").disabled = true; if (!(await record("rough_anyway", {}))) { q("#roughAnyway").disabled = false; return; } home(); };
+  if (q("#sendBrief")) {
+    const fields = briefOf(C.project), A = {}, files = {}, btn = q("#sendBrief");
+    const ready = () => { btn.disabled = !(Object.values(A).some(v => v && v.length) || Object.values(files).some(a => a.length) || [...document.querySelectorAll(".brief input[type=number]")].some(x => x.value.trim())); };
+    document.querySelectorAll(".brief [data-t]").forEach(g => g.querySelectorAll("button").forEach(b => b.onclick = () => {
+      const id = g.dataset.id, o = b.dataset.o || b.textContent;
+      if (g.dataset.t === "many") { b.classList.toggle("on"); A[id] = [...g.querySelectorAll("button.on")].map(x => x.dataset.o || x.textContent); }
+      else { const on = !b.classList.contains("on"); g.querySelectorAll("button").forEach(x => x.classList.remove("on")); b.classList.toggle("on", on); A[id] = on ? [o] : []; }
+      ready();
+    }));
+    document.querySelectorAll(".brief input[type=file]").forEach(inp => inp.onchange = () => {
+      const k = inp.dataset.f; files[k] = (files[k] || []).concat([...inp.files]).slice(0, 10); inp.value = "";
+      q("#bt_" + k).innerHTML = files[k].map(f => `<img src="${URL.createObjectURL(f)}" alt="">`).join("");
+      inp.closest("label").querySelector(".add").textContent = `✓ ${files[k].length} صور · زوّد`;
+      ready();
+    });
+    document.querySelectorAll(".brief input[type=number]").forEach(x => x.oninput = ready);
+    btn.onclick = async () => {
+      const label = btn.textContent; btn.disabled = true;
+      const all = [].concat(...Object.values(files)); let n = 0;
+      for (const f of all) {
+        btn.textContent = `بنبعت الصور ${n + 1} من ${all.length}…`;
+        let ok = DEMO || !LIVE;
+        if (!ok) try { const r = await fetch(API + "up", { method: "POST", headers: { "Content-Type": "image/jpeg" }, body: await shrink(f) }); ok = r.ok && (await r.json()).ok; } catch (e) {}
+        if (!ok) { alert("الإنترنت فصل، جرّب تاني."); btn.disabled = false; btn.textContent = label; return; }
+        n++;
+      }
+      const text = fields.map(f => {
+        if (f[2] === "num") { const x = document.querySelector(`.brief input[data-id="${f[0]}"]`); return x && x.value.trim() ? f[1] + ": " + x.value.trim() + " سم" : ""; }
+        return A[f[0]] && A[f[0]].length ? f[1] + ": " + A[f[0]].join("، ") : "";
+      }).filter(Boolean).join(" · ");
+      btn.textContent = "…";
+      if (!(await record("sent", { text: text + (n ? (text ? " · " : "") + n + " صور" : "") }))) { btn.disabled = false; btn.textContent = label; return; }
+      home(); window.scrollTo(0, 0);
+    };
+  }
   // Demo: "send them" (photo + height on WhatsApp) counts as sent, so the walk-through goes on.
   if (q("#sendMiss")) {
     const files = {}, btn = q("#sendMiss");
