@@ -108,6 +108,10 @@ ul.miss li:last-child { border-bottom: 1px solid var(--line); }
 .mi .thumbs img { width: 56px; height: 56px; object-fit: cover; border-radius: 2px; flex: none; }
 #editBox textarea { width: 100%; margin-top: 18px; padding: 14px 2px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; font: 300 15px/1.6 var(--sans); color: var(--ink); resize: none; outline: none; }
 #editBox .mi { margin-top: 14px; }
+#editBox > .t { margin-top: 26px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.chip { height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 18px; background: none; font: 400 14px var(--sans); color: var(--ink); cursor: pointer; }
+.chip.on { border-color: var(--copper); background: var(--copper); color: #fff; }
 .wait .yours { margin-top: 14px; font-size: 14px; color: var(--muted, #8a837b); }
 .numin input { width: 52px; padding: 0; border: 0; background: none; font: 400 14px var(--sans); color: var(--copper); text-align: center; outline: none; -moz-appearance: textfield; }
 .numin input::placeholder { color: var(--copper); opacity: .5; }
@@ -242,6 +246,19 @@ body.terms #terms, body:not(.terms) #home { animation: fade .5s ease both; }
 /* One page per client. Live: the shop app serves it at /c/<token>/ (WorkerApp.ClientLink.cs); laptop test: clients/<id>.json.
    Accept: POSTs to the shop app when ACCEPT_URL is set; otherwise opens WhatsApp to Ibrahim with the accept message. */
 const SHOP_WA = "201017036259";
+// Quick choices for a design edit, most asked first (study of 52 client chats + design versions, 2026-11-30:
+// Assets\Brand\Client\CLIENT_EDITS_STUDY.md). The second part is the hint in the box once that choice is picked.
+const EDIT_KINDS = [
+  ["مقاس وحدة", "أنهي وحدة، وعايزها أعرض ولا أضيق بكام؟"],
+  ["جهاز (مكانه أو مقاسه)", "أنهي جهاز؟ ولو اشتريته اكتب مقاسه (عرض × ارتفاع × عمق)"],
+  ["اللون أو الخامة", "اللون أو الخامة اللي عايزها، ولو عندك صورة ابعتها"],
+  ["الأدراج والتقسيم من جوه", "مثلاً: أدراج بدل ضلف، درج بهارات جنب البوتاجاز"],
+  ["زوّد أو شيل وحدة", "أنهي وحدة تتزوّد أو تتشال؟"],
+  ["الضلف والمقابض", "مثلاً: من غير مقابض، ضلفة قلّاب، إزاز"],
+  ["الارتفاع", "مثلاً: الدواليب العلوية لحد السقف"],
+  ["الإضاءة", "إضاءة ليد فين؟"],
+  ["حاجة تانية", "اكتب التعديل اللي عايزه"],
+];
 const esc = s => String(s || "").replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
 // Where the client sends the deposit (Ibrahim 2026-11-30: "the client should see the deposit with our number to transfer to").
 // One line per way to pay: {how, to, name}. A client's own "pay_to" in his data replaces these.
@@ -467,6 +484,8 @@ function home() {
       <button class="btn yes" id="okDesign">أوافق على التصميم</button>
       <button class="btn line" id="editBtn">عندي تعديل</button>
       <div id="editBox" hidden>
+        <p class="t">التعديل في إيه؟</p>
+        <div class="chips" id="editKinds">${EDIT_KINDS.map((k, i) => `<button class="chip" data-i="${i}">${k[0]}</button>`).join("")}</div>
         <textarea id="editText" rows="3" placeholder="اكتب التعديل اللي عايزه"></textarea>
         <div class="mi mpic"><label><span>صور توضّح (لو حابب)</span><b class="add">+ اختار صور</b><input type="file" accept="image/*" multiple hidden id="editPics"></label><div class="thumbs" id="editTh"></div></div>
         <button class="btn go" id="editSend" disabled>ابعت التعديل</button>
@@ -583,8 +602,14 @@ function wire() {
   // A change to the design (Ibrahim 2026-11-30): he writes it (photos if he likes) here; Ibrahim gets it as a phone alert and
   // the page waits on «بنعدّل التصميم» until the new version is put (client_link.py put with "design" clears "edit").
   if (q("#editBtn")) {
-    let pics = [];
+    let pics = []; const kinds = new Set();
     const btn = q("#editSend"), ready = () => btn.disabled = !(q("#editText").value.trim() || pics.length);
+    document.querySelectorAll("#editKinds .chip").forEach(c => c.onclick = () => {
+      const i = +c.dataset.i, on = !kinds.has(i);
+      on ? kinds.add(i) : kinds.delete(i); c.classList.toggle("on", on);
+      q("#editText").placeholder = on ? EDIT_KINDS[i][1] : "اكتب التعديل اللي عايزه";
+      if (on) q("#editText").focus();
+    });
     q("#editBtn").onclick = () => { q("#editBox").hidden = false; q("#editBtn").hidden = true; q("#okDesign").hidden = true; q("#editText").focus(); };
     q("#editText").oninput = ready;
     q("#editPics").onchange = () => {
@@ -601,7 +626,8 @@ function wire() {
         if (!ok) { alert("الإنترنت فصل، جرّب تاني."); btn.disabled = false; btn.textContent = "ابعت التعديل"; return; }
         n++;
       }
-      const text = q("#editText").value.trim();
+      const kind = [...kinds].sort((a, b) => a - b).map(i => EDIT_KINDS[i][0]).join("، ");
+      const text = (kind ? "[" + kind + "] " : "") + q("#editText").value.trim();
       btn.textContent = "…";
       const when = await record("design_edit", { text: text + (n ? (text ? " · " : "") + n + " صور" : "") });
       if (!when) { btn.disabled = false; btn.textContent = "ابعت التعديل"; return; }
