@@ -524,17 +524,17 @@ const SIMPLE = [["look", "الشكل اللي يعجبك", "lookname"], ["w", "�
 const BRIEF = {
   kitchen: [["look", "الستايل", "look", LOOKS.kitchen], ["color", "الألوان", "color", COLORS_K],
     ["app", "الأجهزة اللي هتكون في المطبخ", "many", ["بوتاجاز", "مسطح بلت إن", "فرن بلت إن", "ميكرويف", "شفاط", "تلاجة", "ديب فريزر", "غسالة أطباق", "غسالة ملابس", "سخان"]],
-    ["isl", "جزيرة أو بار؟", "one", ["جزيرة", "بار", "لا", "حسب المساحة"]], ["h", "ارتفاع السقف", "num"], ["pic", "صور للمكان", "photo"]],
+    ["isl", "جزيرة أو بار؟", "one", ["جزيرة", "بار", "لا", "حسب المساحة"]], ["h", "ارتفاع السقف", "num"]],
   dressing: [["look", "الضلف", "look", DR_LOOK], ["mat", "لون الهيكل", "look", DR_MAT],
     ["shape", "شكل الدريسنج", "shape"],
     ["pref", "تحب يكون فيه أكتر إيه؟", "one", ["تعليق أكتر", "رفوف أكتر", "أدراج أكتر", "متوزّع"]],
     ["spec", "أماكن مخصوصة", "many", ["فساتين طويلة", "شنط", "إكسسوارات وساعات", "تسريحة ومراية"]],
-    ["pic", "صور للمكان", "photo"]],
+  ],
   wardrobe: [["look", "الضلف", "look", WR_LOOK], ["open", "الضلف بتفتح إزاي؟", "one", ["مفصلي", "سحاب"]], ["mat", "لون الهيكل", "look", DR_MAT],
     ["pref", "تحب يكون فيه أكتر إيه؟", "one", ["تعليق أكتر", "رفوف أكتر", "أدراج أكتر", "متوزّع"]],
-    ["w", "عرض الحيطة", "num"], ["h", "ارتفاع السقف", "num"], ["pic", "صور للمكان", "photo"]],
+    ["wall", "الحيطة", "wall"]],
   bedroom: [["look", "الشكل", "look", LOOKS.bedroom], ["beds", "كام سرير؟", "one", ["سرير واحد", "سريرين", "أكتر"]],
-    ["need", "محتاج إيه في الأوضة؟", "many", ["سرير", "كمود", "تسريحة", "دولاب", "مكتب", "وحدة تليفزيون"]], ["color", "اللون", "color", COLORS_F], ["pic", "صور للمكان", "photo"]],
+    ["need", "محتاج إيه في الأوضة؟", "many", ["سرير", "كمود", "تسريحة", "دولاب", "مكتب", "وحدة تليفزيون"]], ["color", "اللون", "color", COLORS_F]],
   tv: [["look", "الشكل اللي يعجبك", "look", LOOKS.tv], ["w", "عرض الحيطة لو معاك", "num"], ["color", "اللون", "color", COLORS_F]],
 };
 BRIEF.kids = BRIEF.bedroom;
@@ -570,6 +570,7 @@ function briefHtml(fields) {
       <div class="sides"><div><div class="mi"><span>ارتفاع السقف</span><label class="numin"><input type="number" inputmode="decimal" min="0" placeholder="اكتب" data-id="h"><small>سم</small></label></div></div></div>
       <label class="mi mpic prow"><span>رسمة بإيدك؟</span><b class="add">+ صوّرها</b><input type="file" accept="image/*" multiple hidden data-f="plan"></label><div class="thumbs" id="bt_plan"></div></li>`;
     if (t === "one" || t === "many") return `<li class="bq"><p class="q">${f[1]}</p><div class="chips" data-id="${f[0]}" data-t="${t}">${f[3].map(o => `<button type="button" class="chip">${o}</button>`).join("")}</div></li>`;
+    if (t === "wall") return `<li class="bq"><p class="q">${f[1]}</p><div class="sides"><div>${[["w", "عرض الحيطة"], ["h", "ارتفاع السقف"]].map(r => `<div class="mi"><span>${r[1]}</span><label class="numin"><input type="number" inputmode="decimal" min="0" placeholder="اكتب" data-id="${r[0]}"><small>سم</small></label></div>`).join("")}</div></div></li>`;
     if (t === "num") return `<li class="mi"><span>${f[1]}</span><label class="numin"><input type="number" inputmode="decimal" min="0" placeholder="اكتب" data-id="${f[0]}"><small>سم</small></label></li>`;
     if (t === "photo") return `<li class="mi mpic"><label><span>${f[1]}</span><b class="add">+ اختار صور</b><input type="file" accept="image/*" multiple hidden data-f="${f[0]}"></label><div class="thumbs" id="bt_${f[0]}"></div></li>`;
     return "";
@@ -957,6 +958,11 @@ function wire() {
     });
     q(".brief").addEventListener("input", ready);   // also the side boxes that appear after a shape is picked
     btn.onclick = async () => {
+      const hEl = q('.brief input[data-id="h"]');   // ceiling box on the last screen: same 260 window as Next
+      if (hEl && !hEl.value.trim() && steps[at].contains(hEl)) {
+        if (!(await askCeil())) { const box = hEl.closest(".numin"); box.classList.add("need"); hEl.focus(); hEl.oninput = () => box.classList.remove("need"); return; }
+        hEl.value = "260";
+      }
       const label = btn.textContent; btn.disabled = true;
       const all = [].concat(...Object.values(files)); let n = 0;
       for (const f of all) {
@@ -973,6 +979,7 @@ function wire() {
           const hh = document.querySelector('.brief input[data-id="h"]');
           return [sh].concat(sides.map(x => (sides.length > 1 || x.closest(".sides").querySelectorAll("input").length > 1 ? "الضلع " + x.dataset.side : "طول الحيطة") + ": " + x.value.trim() + " سم"), hh && hh.value.trim() ? "ارتفاع السقف: " + hh.value.trim() + " سم" : "").filter(Boolean).join(" · ");
         }
+        if (f[2] === "wall") return [["w", "عرض الحيطة"], ["h", "ارتفاع السقف"]].map(r => { const x = document.querySelector(`.brief input[data-id="${r[0]}"]`); return x && x.value.trim() ? r[1] + ": " + x.value.trim() + " سم" : ""; }).filter(Boolean).join(" · ");
         if (f[2] === "num") { const x = document.querySelector(`.brief input[data-id="${f[0]}"]`); return x && x.value.trim() ? f[1] + ": " + x.value.trim() + " سم" : ""; }
         return A[f[0]] && A[f[0]].length ? f[1] + ": " + A[f[0]].join("، ") : "";
       }).filter(Boolean).join(" · ");
