@@ -1,0 +1,103 @@
+{
+ "name": "أستاذ أحمد",
+ "project": "مطبخ · التجمع الخامس",
+ "stage": 0,
+ "missing": [
+  "صورة للمكان",
+  "ارتفاع السقف"
+ ],
+ "rough": {
+  "amount": 185000,
+  "text": "سعر مبدئي لتصنيع وتركيب المطبخ.",
+  "date": "29.11.2026",
+  "items": [
+   {
+    "name": "الهيكل",
+    "spec": "خشب معالج هندسيًا (Chipboard)"
+   },
+   {
+    "name": "الدرف",
+    "spec": "PVC AGT"
+   },
+   {
+    "name": "الإكسسوار الأساسي",
+    "spec": "مفصلات ومجر أدراج · صيني Blony"
+   },
+   {
+    "name": "إضاءة الليد",
+    "spec": "شامل"
+   },
+   {
+    "name": "التركيب",
+    "spec": "شامل"
+   },
+   {
+    "name": "نقل ومشال",
+    "price": 2500
+   }
+  ]
+ },
+ "visit_slots": [
+  {
+   "day": "السبت 6 ديسمبر",
+   "times": [
+    "10 – 12 الصبح",
+    "12 – 2 الضهر",
+    "4 – 6 العصر"
+   ]
+  },
+  {
+   "day": "الأحد 7 ديسمبر",
+   "times": [
+    "12 – 2 الضهر",
+    "5 – 7 المغرب"
+   ]
+  },
+  {
+   "day": "التلات 9 ديسمبر",
+   "times": [
+    "10 – 12 الصبح",
+    "4 – 6 العصر"
+   ]
+  },
+  {
+   "day": "الخميس 11 ديسمبر",
+   "times": [
+    "11 – 1 الضهر"
+   ]
+  }
+ ],
+ "design": {
+  "text": "النسخة 3: الكورنر بالرف الدوار، البانتري جنب التلاجة.",
+  "pictures": [
+   "https://ibrahimelshafeidesigns-lab.github.io/al-shafei/img/new-cairo-kitchen-18/p18-01.jpg",
+   "https://ibrahimelshafeidesigns-lab.github.io/al-shafei/img/new-cairo-kitchen-18/p18-02.jpg",
+   "https://ibrahimelshafeidesigns-lab.github.io/al-shafei/img/new-cairo-kitchen-18/p18-03.jpg",
+   "https://ibrahimelshafeidesigns-lab.github.io/al-shafei/img/new-cairo-kitchen-18/p18-04.jpg"
+  ]
+ },
+ "quote": {
+  "total": 192500,
+  "valid": "14 ديسمبر"
+ },
+ "payments": [
+  {
+   "label": "المقدم",
+   "pct": 60,
+   "amount": 115500,
+   "paid": false
+  },
+  {
+   "label": "قبل التركيب",
+   "pct": 20,
+   "amount": 38500,
+   "paid": false
+  },
+  {
+   "label": "بعد التركيب",
+   "pct": 20,
+   "amount": 38500,
+   "paid": false
+  }
+ ]
+}
