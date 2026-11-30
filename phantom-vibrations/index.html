@@ -1,1 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phantom Vibrations – Ibrahim Ali</title>
+<meta name="theme-color" content="#14213D">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Inter:wght@400;600&display=swap">
+<style>
+:root{--navy:#14213D;--paper:#F6F4EE;--gold:#F2B33D;--rust:#A85600;--soft:#C9D3E6;--ink:#4A5568;--card:#FFFDF8;--line:#E3DED2;}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--navy);font-family:'Inter',Arial,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+h1,h2,h3,.big,.num,.year,.statement{font-family:'Space Grotesk',Arial,sans-serif}
 
+#stage{position:fixed;inset:0;perspective:1400px;overflow:hidden}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:max(6vh,48px) max(6vw,24px) max(9vh,72px);background:var(--paper);color:var(--navy);opacity:0;visibility:hidden;backface-visibility:hidden;transform-origin:50% 50%;overflow:hidden}
+.slide.dark{background:var(--navy);color:var(--paper)}
+.slide.gold{background:var(--gold);color:var(--navy)}
+.slide.active{opacity:1;visibility:visible;z-index:2}
+.inner{width:100%;max-width:1200px;margin:0 auto}
+
+/* transitions: 3D rotations */
+.slide.in-cube{animation:cubeIn .8s cubic-bezier(.2,.7,.2,1) both}
+.slide.out-cube{animation:cubeOut .8s cubic-bezier(.2,.7,.2,1) both;visibility:visible;z-index:1}
+.slide.in-cube.back{animation-name:cubeInBack}.slide.out-cube.back{animation-name:cubeOutBack}
+@keyframes cubeIn{from{transform:translateX(60%) rotateY(-80deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes cubeOut{from{transform:none;opacity:1}to{transform:translateX(-60%) rotateY(80deg);opacity:0}}
+@keyframes cubeInBack{from{transform:translateX(-60%) rotateY(80deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes cubeOutBack{from{transform:none;opacity:1}to{transform:translateX(60%) rotateY(-80deg);opacity:0}}
+.slide.in-flip{animation:flipIn .8s cubic-bezier(.2,.7,.2,1) both}
+.slide.out-flip{animation:flipOut .8s cubic-bezier(.2,.7,.2,1) both;visibility:visible;z-index:1}
+@keyframes flipIn{from{transform:rotateX(-90deg) translateY(30%);opacity:0}to{transform:none;opacity:1}}
+@keyframes flipOut{from{transform:none;opacity:1}to{transform:rotateX(90deg) translateY(-30%);opacity:0}}
+.slide.in-spin{animation:spinIn .9s cubic-bezier(.2,.7,.2,1) both}
+.slide.out-spin{animation:spinOut .9s cubic-bezier(.2,.7,.2,1) both;visibility:visible;z-index:1}
+@keyframes spinIn{from{transform:rotate(-180deg) scale(.2);opacity:0}to{transform:none;opacity:1}}
+@keyframes spinOut{from{transform:none;opacity:1}to{transform:rotate(180deg) scale(.2);opacity:0}}
+.slide.in-zoom{animation:zoomIn .7s ease-out both}
+.slide.out-zoom{animation:zoomOut .7s ease-in both;visibility:visible;z-index:1}
+@keyframes zoomIn{from{transform:scale(1.6);opacity:0;filter:blur(8px)}to{transform:none;opacity:1;filter:none}}
+@keyframes zoomOut{from{transform:none;opacity:1}to{transform:scale(.6);opacity:0}}
+
+/* element entrance */
+.slide.active .r{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+.slide.active .r1{animation-delay:.35s}.slide.active .r2{animation-delay:.55s}.slide.active .r3{animation-delay:.75s}.slide.active .r4{animation-delay:.95s}.slide.active .r5{animation-delay:1.15s}
+.r,.r1,.r2,.r3,.r4,.r5{opacity:0}
+@keyframes rise{from{opacity:0;transform:translateY(40px) rotateX(-25deg)}to{opacity:1;transform:none}}
+
+/* type */
+.eyebrow{font-size:clamp(13px,1.6vw,20px);letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--rust);margin-bottom:clamp(10px,2vh,20px)}
+.dark .eyebrow{color:var(--gold)}.gold .eyebrow{color:var(--navy)}
+h1{font-size:clamp(46px,9vw,128px);line-height:.98;font-weight:700}
+h2{font-size:clamp(30px,5vw,64px);line-height:1.05;font-weight:700;margin-bottom:clamp(18px,4vh,44px)}
+.lead{font-size:clamp(19px,2.6vw,34px);line-height:1.35;max-width:1000px}
+.dark .lead{color:var(--soft)}
+.statement{font-size:clamp(34px,6.4vw,92px);line-height:1.04;font-weight:700}
+.name{font-family:'Space Grotesk',Arial,sans-serif;font-size:clamp(24px,3.4vw,44px);font-weight:700;color:var(--gold);margin-top:clamp(24px,6vh,64px)}
+.src{position:absolute;left:max(6vw,24px);right:max(6vw,24px);bottom:max(4vh,40px);font-size:clamp(11px,1.2vw,15px);color:#8A96AD}
+.slide:not(.dark) .src{color:#5A6475}
+
+/* cover */
+.cover-grid{display:flex;align-items:center;justify-content:space-between;gap:4vw}
+.phone{width:clamp(110px,20vw,260px);flex:none}
+.phone .body{animation:buzz 1.6s infinite}
+.phone .wave{animation:wave 1.6s infinite;transform-origin:center}
+@keyframes buzz{0%,40%,100%{transform:none}5%{transform:translateX(-6px) rotate(-3deg)}10%{transform:translateX(6px) rotate(3deg)}15%{transform:translateX(-6px) rotate(-3deg)}20%{transform:translateX(6px) rotate(3deg)}25%{transform:none}}
+@keyframes wave{0%,30%{opacity:0}8%,20%{opacity:1}}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:clamp(18px,3vw,48px)}
+.num{font-size:clamp(56px,10vw,140px);line-height:1;font-weight:700;color:var(--gold)}
+.slide:not(.dark) .num{color:var(--rust)}
+.label{font-size:clamp(15px,1.8vw,22px);line-height:1.4;margin-top:10px;color:var(--soft)}
+.slide:not(.dark) .label{color:var(--ink)}
+.year{font-size:clamp(80px,16vw,220px);line-height:.9;font-weight:700;color:var(--rust)}
+.split{display:flex;align-items:center;gap:clamp(20px,5vw,80px)}
+
+/* cards */
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2vw,24px)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:clamp(16px,2.6vw,34px)}
+.card .t{font-family:'Space Grotesk',Arial,sans-serif;font-size:clamp(18px,2.2vw,28px);font-weight:700;color:var(--rust);margin-bottom:6px}
+.card p{font-size:clamp(15px,1.8vw,22px);line-height:1.4;color:var(--ink)}
+.rows{display:flex;flex-direction:column;gap:clamp(10px,2vh,20px)}
+.row{display:flex;align-items:center;gap:clamp(14px,3vw,36px);background:var(--card);border:2px solid var(--line);border-radius:20px;padding:clamp(14px,2.4vh,26px) clamp(16px,3vw,36px)}
+.row b{font-family:'Space Grotesk',Arial,sans-serif;font-size:clamp(30px,4vw,52px);color:var(--rust);width:1.2em}
+.row span{font-size:clamp(17px,2.4vw,30px);line-height:1.3}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2vw,24px)}
+.panel{border-radius:20px;padding:clamp(18px,3vw,40px);background:var(--card);border:2px solid var(--line)}
+.panel.good{background:var(--navy);color:var(--paper);border-color:var(--navy)}
+.panel .t{font-family:'Space Grotesk',Arial,sans-serif;font-size:clamp(24px,3vw,40px);font-weight:700;color:var(--rust);margin-bottom:12px}
+.panel.good .t{color:var(--gold)}
+.panel li{font-size:clamp(15px,2vw,24px);line-height:1.4;margin:0 0 10px 1.1em}
+.refs li{font-size:clamp(12px,1.4vw,18px);line-height:1.45;color:var(--ink);margin:0 0 12px 1.3em}
+
+/* phantom test slide */
+.ghost{font-size:clamp(90px,18vw,220px);text-align:center;line-height:1}
+.ghost.go{animation:ghostShake 1.2s 2}
+@keyframes ghostShake{0%,100%{transform:none}10%,30%,50%,70%{transform:translateX(-10px) rotate(-6deg)}20%,40%,60%,80%{transform:translateX(10px) rotate(6deg)}}
+.reveal{opacity:0;transition:opacity .8s}.reveal.on{opacity:1}
+.tapbtn{display:inline-block;margin-top:24px;padding:14px 28px;border-radius:999px;background:var(--navy);color:var(--gold);font-weight:600;font-size:clamp(15px,1.8vw,20px);border:none;cursor:pointer;font-family:inherit}
+.dark .tapbtn{background:var(--gold);color:var(--navy)}
+
+/* whole-screen buzz */
+body.shake #stage{animation:screenBuzz .5s linear}
+@keyframes screenBuzz{0%,100%{transform:none}10%,50%,90%{transform:translate(-8px,2px) rotate(-.6deg)}30%,70%{transform:translate(8px,-2px) rotate(.6deg)}}
+
+/* UI */
+#bar{position:fixed;left:0;top:0;height:4px;background:var(--gold);z-index:20;transition:width .5s}
+#ui{position:fixed;right:max(3vw,14px);bottom:max(2vh,12px);z-index:20;display:flex;gap:8px;align-items:center}
+#ui button{width:44px;height:44px;border-radius:50%;border:none;background:rgba(20,33,61,.85);color:var(--gold);font-size:20px;cursor:pointer}
+#count{font-size:13px;color:#8A96AD;margin-right:6px;font-variant-numeric:tabular-nums}
+#start{position:fixed;inset:0;z-index:50;background:var(--navy);color:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;cursor:pointer;transition:opacity .6s}
+#start.hide{opacity:0;pointer-events:none}
+#start .phone{margin-bottom:24px}
+#start p{color:var(--soft);font-size:clamp(15px,2vw,20px);margin-top:14px}
+#start .go{margin-top:28px;padding:16px 36px;border-radius:999px;background:var(--gold);color:var(--navy);font-weight:700;font-size:18px}
+.hapt{position:fixed;left:-999px;top:-999px;opacity:0}
+
+/* portrait phones */
+@media (max-aspect-ratio:1/1){
+  .cover-grid{flex-direction:column-reverse;align-items:flex-start}
+  .stats{grid-template-columns:1fr;gap:14px}
+  .stats .num{font-size:clamp(48px,14vw,90px)}
+  .cards,.compare{grid-template-columns:1fr}
+  .split{flex-direction:column;align-items:flex-start}
+  .phone{width:30vw}
+  .src{bottom:76px}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+
+<div id="start">
+  <svg class="phone" viewBox="0 0 420 520" aria-hidden="true">
+    <g class="body"><rect x="110" y="40" width="200" height="380" rx="36" fill="none" stroke="#F6F4EE" stroke-width="12"/><rect x="180" y="70" width="60" height="10" rx="5" fill="#F6F4EE"/><circle cx="210" cy="380" r="14" fill="#F6F4EE"/></g>
+    <g class="wave" stroke="#F2B33D" stroke-width="12" fill="none" stroke-linecap="round"><path d="M70 130Q40 230 70 330"/><path d="M350 130Q380 230 350 330"/><path d="M30 90Q-10 230 30 370" opacity=".5"/><path d="M390 90Q430 230 390 370" opacity=".5"/></g>
+  </svg>
+  <h1 style="font-size:clamp(40px,8vw,96px)">Phantom Vibrations</h1>
+  <p>Ibrahim Ali</p>
+  <div class="go">Tap to begin</div>
+  <p style="font-size:14px">Turn vibration on. Best with sound and full screen.</p>
+</div>
+
+<label class="hapt" id="haptLabel"><input type="checkbox" switch id="hapt"></label>
+
+<div id="stage">
+
+<section class="slide dark" data-fx="zoom" data-buzz="300,120,300">
+<div class="inner cover-grid">
+<div>
+<p class="eyebrow r">An overlooked everyday dilemma</p>
+<h1 class="r r1">Phantom<br>Vibrations</h1>
+<p class="lead r r2" style="margin-top:20px">When the brain fabricates a notification that never arrived.</p>
+<p class="name r r3">Ibrahim Ali</p>
+</div>
+<svg class="phone r r2" viewBox="0 0 420 520" aria-label="A buzzing phone">
+<g class="body"><rect x="110" y="40" width="200" height="380" rx="36" fill="none" stroke="#F6F4EE" stroke-width="12"/><rect x="180" y="70" width="60" height="10" rx="5" fill="#F6F4EE"/><circle cx="210" cy="380" r="14" fill="#F6F4EE"/></g>
+<g class="wave" stroke="#F2B33D" stroke-width="12" fill="none" stroke-linecap="round"><path d="M70 130Q40 230 70 330"/><path d="M350 130Q380 230 350 330"/><path d="M30 90Q-10 230 30 370" opacity=".5"/><path d="M390 90Q430 230 390 370" opacity=".5"/></g>
+</svg>
+</div>
+</section>
+
+<section class="slide gold" data-fx="spin" data-buzz="200,100,200">
+<div class="inner">
+<p class="statement r">Did your phone just buzz?</p>
+<p class="lead r r2" style="margin-top:28px">This time it really did. Now imagine feeling that… when nothing happened at all.</p>
+</div>
+</section>
+
+<section class="slide" data-fx="cube">
+<div class="inner">
+<p class="eyebrow r">Defining the phenomenon</p>
+<h2 class="r r1">Phantom Vibration Syndrome</h2>
+<p class="lead r r2">Perceiving a phone vibration in the <b>complete absence</b> of one.</p>
+<div class="cards" style="margin-top:clamp(18px,4vh,40px)">
+<div class="card r r3"><p class="t">Remarkably prevalent</p><p>Widespread among smartphone users, particularly young adults and students.</p></div>
+<div class="card r r4"><p class="t">Not a medical disorder</p><p>A perceptual “false alarm” generated by the brain, not a physical ailment.</p></div>
+</div>
+</div>
+</section>
+
+<section class="slide" data-fx="flip">
+<div class="inner">
+<p class="eyebrow r">Origins of the term</p>
+<h2 class="r r1">A modern affliction, a modern name</h2>
+<div class="split">
+<p class="year r r2" data-count="2003" data-plain="1">2003</p>
+<p class="lead r r3">Robert D. Jones characterised it as a “tactile hallucination”: the sensation of something that does not physically exist.</p>
+</div>
+</div>
+<p class="src">Source: Charulatha et al. (2021), National Journal of Community Medicine</p>
+</section>
+
+<section class="slide dark" data-fx="cube">
+<div class="inner">
+<p class="eyebrow r">A closely related phenomenon</p>
+<h2 class="r r1">Phantom Ringing</h2>
+<p class="lead r r2">Hearing a ringtone that was never actually triggered.</p>
+<div class="split" style="margin-top:clamp(18px,4vh,40px)">
+<p class="num r r3" data-count="75">75%</p>
+<p class="lead r r4">of 300 students perceived vibration or ringing even when the phone was <b>switched off</b> or <b>nowhere near them</b>.</p>
+</div>
+</div>
+<p class="src">Source: Kurukshetra University study of 300 postgraduate students</p>
+</section>
+
+<section class="slide dark" data-fx="flip">
+<div class="inner">
+<p class="eyebrow r">The scale of the issue</p>
+<h2 class="r r1">An overwhelmingly common experience</h2>
+<div class="stats">
+<div class="r r2"><p class="num" data-count="74">74%</p><p class="label">of 300 postgraduate students in India reported both phantom vibrations and ringing</p></div>
+<div class="r r3"><p class="num" data-count="89">89%</p><p class="label">of US undergraduates (258 of 290) experienced them roughly every two weeks</p></div>
+<div class="r r4"><p class="num" data-count="95">95%</p><p class="label">of medical interns in Taiwan, at the peak of internship stress, were affected</p></div>
+</div>
+</div>
+<p class="src">Sources: Kurukshetra University study; Drouin et al. (2012); Lin et al. (2013)</p>
+</section>
+
+<section class="slide gold" data-fx="zoom">
+<div class="inner">
+<p class="eyebrow r">An impromptu poll</p>
+<p class="statement r r1">Raise your hand if your phone deceived you this week.</p>
+<p class="lead r r2" style="margin-top:28px">Result: <b>[__]</b> out of <b>[__]</b> people in this room.</p>
+</div>
+</section>
+
+<section class="slide dark" data-fx="spin" data-phantom="1">
+<div class="inner" style="text-align:center">
+<p class="eyebrow r">A live experiment</p>
+<div class="ghost" id="ghost">📱</div>
+<p class="statement r r1" style="font-size:clamp(30px,5vw,68px);margin-top:16px">Did you feel that?</p>
+<p class="lead reveal" id="ghostReveal" style="margin:20px auto 0">Your phone did <b>absolutely nothing</b>. Your eyes saw it shake, and your brain did the rest.</p>
+</div>
+</section>
+
+<section class="slide" data-fx="cube">
+<div class="inner">
+<p class="eyebrow r">Underlying causes</p>
+<h2 class="r r1">Why does it occur?</h2>
+<div class="cards">
+<div class="card r r2"><p class="t">1. Constant anticipation</p><p>Expecting a message, the brain misinterprets trivial sensations as a buzz.</p></div>
+<div class="card r r3"><p class="t">2. Physical stimuli</p><p>Fabric friction or a minor muscle twitch in the very same spot.</p></div>
+<div class="card r r4"><p class="t">3. Psychological stress</p><p>During demanding periods, such as exams, it intensifies noticeably.</p></div>
+<div class="card r r5"><p class="t">4. Conditioned habit</p><p>A phone perpetually on vibrate trains the body to expect the buzz.</p></div>
+</div>
+</div>
+</section>
+
+<section class="slide" data-fx="flip">
+<div class="inner">
+<p class="eyebrow r">The broader implications</p>
+<h2 class="r r1">A symptom of excessive phone dependence</h2>
+<div class="stats" style="--n:2">
+<div class="r r2"><p class="num" data-count="60">60%</p><p class="label">of 473 medical students in India experienced phantom vibrations or ringing</p></div>
+<div class="r r3"><p class="num" data-count="53">53%</p><p class="label">of the same students exhibited poor sleep patterns</p></div>
+</div>
+</div>
+<p class="src">Source: Sivakumar et al. (2024), Bioinformation</p>
+</section>
+
+<section class="slide" data-fx="cube">
+<div class="inner">
+<p class="eyebrow r">My personal experience</p>
+<h2 class="r r1">How it undermined my productivity</h2>
+<div class="rows">
+<div class="row r r2"><b>1</b><span>My study sessions were repeatedly interrupted.</span></div>
+<div class="row r r3"><b>2</b><span>I compulsively checked my phone, to no avail.</span></div>
+<div class="row r r4"><b>3</b><span>My concentration deteriorated and anxiety crept in.</span></div>
+</div>
+</div>
+</section>
+
+<section class="slide" data-fx="flip">
+<div class="inner">
+<p class="eyebrow r">A tangible transformation</p>
+<h2 class="r r1">Before and after</h2>
+<div class="compare">
+<div class="panel r r2"><p class="t">Before</p><ul><li>Phone constantly in my pocket, on vibrate</li><li>Incessant checking while studying</li><li>Fragmented focus and persistent unease</li></ul></div>
+<div class="panel good r r3"><p class="t">After</p><ul><li>Phone in my bag, vibration disabled</li><li>Deliberate checks, once an hour</li><li>Composure and sustained concentration</li></ul></div>
+</div>
+</div>
+</section>
+
+<section class="slide" data-fx="cube">
+<div class="inner">
+<p class="eyebrow r">Practical countermeasures</p>
+<h2 class="r r1">How I overcame it</h2>
+<div class="cards">
+<div class="card r r2"><p class="t">Relocate the device</p><p>In my bag or on the desk rather than in my pocket.</p></div>
+<div class="card r r3"><p class="t">Disable vibration</p><p>Audible alerts or silent mode instead.</p></div>
+<div class="card r r4"><p class="t">Designated phone-free time</p><p>One uninterrupted hour of study, followed by a single check.</p></div>
+<div class="card r r5"><p class="t">Mindful awareness</p><p>When a buzz strikes: “It’s merely a false alarm.”</p></div>
+</div>
+</div>
+</section>
+
+<section class="slide gold" data-fx="spin">
+<div class="inner">
+<p class="eyebrow r">The key takeaway</p>
+<p class="statement r r1">My phone wasn’t calling me. My brain was.</p>
+<p class="lead r r2" style="margin-top:28px">Modest habits can profoundly reshape our wellbeing. I govern my phone; it no longer governs me.</p>
+</div>
+</section>
+
+<section class="slide" data-fx="flip">
+<div class="inner">
+<p class="eyebrow r">Sources</p>
+<h2 class="r r1">References</h2>
+<ol class="refs r r2">
+<li>Charulatha, R. J., Umadevi, R., &amp; Krishnaprasanth, B. (2021). Distribution of phantom vibration syndrome and its association on psychological morbidity among medical students, South India. <i>National Journal of Community Medicine.</i></li>
+<li>Drouin, M., et al. (2012). Phantom vibrations among undergraduates: Prevalence and associated psychological characteristics. <i>Computers in Human Behavior, 28</i>(4), 1490–1496.</li>
+<li>Lin, Y.-H., Lin, S.-H., Li, P., Huang, W.-L., &amp; Chen, C.-Y. (2013). Prevalent hallucinations during medical internships: Phantom vibration and ringing syndromes. <i>PLoS ONE, 8</i>(6), e65152.</li>
+<li>Sivakumar, V., Lakshmanan, S., Chand, L., Rajajagadeesan, A., &amp; Mani, V. (2024). Phantom vibration and ringing syndromes among Indian medical students. <i>Bioinformation, 20.</i></li>
+<li>Studies on phantom vibration and ringing syndrome among postgraduate students, Kurukshetra University. <i>CORE</i>, core.ac.uk/works/26140721.</li>
+</ol>
+</div>
+</section>
+
+<section class="slide dark" data-fx="zoom" data-buzz="80,60,80,60,250">
+<div class="inner">
+<h1 class="r">Thank you for your attention</h1>
+<p class="lead r r1" style="margin-top:20px">I welcome any questions or reflections.</p>
+<p class="name r r2">Ibrahim Ali</p>
+</div>
+</section>
+
+</div>
+
+<div id="ui"><span id="count"></span><button id="prev" aria-label="Previous slide">‹</button><button id="next" aria-label="Next slide">›</button></div>
+
+<script>
+(function(){
+  var slides=[].slice.call(document.querySelectorAll('.slide'));
+  var i=0, busy=false, started=false;
+  var bar=document.getElementById('bar'), count=document.getElementById('count');
+  var hapt=document.getElementById('haptLabel');
+
+  function buzz(pattern){
+    document.body.classList.remove('shake'); void document.body.offsetWidth; document.body.classList.add('shake');
+    try{
+      if(navigator.vibrate){ navigator.vibrate(pattern); }
+      else if(hapt){ // iOS Safari: a switch toggle gives a short haptic tap
+        var n=Math.min(Math.ceil(pattern.length/2),3);
+        for(var k=0;k<n;k++){ setTimeout(function(){ try{hapt.click();}catch(e){} }, k*180); }
+      }
+    }catch(e){}
+  }
+
+  function countUp(slide){
+    slide.querySelectorAll('[data-count]').forEach(function(el){
+      var end=+el.dataset.count, plain=el.dataset.plain, start=plain?Math.max(0,end-60):0, t0=null;
+      function step(ts){ if(!t0)t0=ts; var p=Math.min((ts-t0)/1300,1), e=1-Math.pow(1-p,3);
+        el.textContent=Math.round(start+(end-start)*e)+(plain?'':'%'); if(p<1)requestAnimationFrame(step); }
+      el.textContent=(plain?start:0)+(plain?'':'%');
+      setTimeout(function(){requestAnimationFrame(step)},500);
+    });
+  }
+
+  function phantom(slide){
+    var g=document.getElementById('ghost'), rv=document.getElementById('ghostReveal');
+    g.classList.remove('go'); rv.classList.remove('on');
+    setTimeout(function(){ g.classList.add('go'); },900);
+    setTimeout(function(){ rv.classList.add('on'); },4000);
+  }
+
+  function enter(slide){
+    if(slide.dataset.buzz) setTimeout(function(){ buzz(slide.dataset.buzz.split(',').map(Number)); },350);
+    if(slide.dataset.phantom) phantom(slide);
+    countUp(slide);
+  }
+
+  function show(n, dir){
+    if(busy||n<0||n>=slides.length||n===i) return;
+    busy=true;
+    var cur=slides[i], nxt=slides[n], fx=(dir>0?nxt:cur).dataset.fx||'cube';
+    slides.forEach(function(s){ s.className=s.className.replace(/\b(in|out)-\w+|\bback\b/g,'').trim(); });
+    cur.classList.add('out-'+fx); nxt.classList.add('in-'+fx);
+    if(dir<0){ cur.classList.add('back'); nxt.classList.add('back'); }
+    cur.classList.remove('active'); nxt.classList.add('active');
+    i=n; ui(); enter(nxt);
+    setTimeout(function(){ cur.className=cur.className.replace(/\b(in|out)-\w+|\bback\b/g,'').trim(); busy=false; },900);
+  }
+  function ui(){ bar.style.width=((i+1)/slides.length*100)+'%'; count.textContent=(i+1)+' / '+slides.length; history.replaceState(null,'','#'+(i+1)); }
+  function next(){ show(i+1,1); } function prev(){ show(i-1,-1); }
+
+  var h=parseInt(location.hash.slice(1),10); if(h>=1&&h<=slides.length) i=h-1;
+  slides[i].classList.add('active'); ui();
+
+  document.getElementById('start').addEventListener('click',function(){
+    if(started) return; started=true;
+    this.classList.add('hide');
+    var de=document.documentElement;
+    try{ (de.requestFullscreen||de.webkitRequestFullscreen||function(){}).call(de); }catch(e){}
+    enter(slides[i]);
+  });
+  document.getElementById('next').addEventListener('click',function(e){e.stopPropagation();next();});
+  document.getElementById('prev').addEventListener('click',function(e){e.stopPropagation();prev();});
+  document.addEventListener('keydown',function(e){
+    if(!started) return;
+    if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].indexOf(e.key)>-1){e.preventDefault();next();}
+    if(['ArrowLeft','ArrowUp','PageUp','Backspace'].indexOf(e.key)>-1){e.preventDefault();prev();}
+  });
+  var sx=null, sy=null;
+  document.getElementById('stage').addEventListener('touchstart',function(e){sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});
+  document.getElementById('stage').addEventListener('touchend',function(e){
+    if(sx===null) return; var dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy;
+    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){ dx<0?next():prev(); }
+    else if(Math.abs(dx)<10&&Math.abs(dy)<10){ e.changedTouches[0].clientX>innerWidth*0.35?next():prev(); }
+    sx=null;
+  });
+  document.getElementById('stage').addEventListener('click',function(e){
+    if(!started||('ontouchstart' in window)) return;
+    e.clientX>innerWidth*0.35?next():prev();
+  });
+})();
+</script>
+</body>
+</html>
