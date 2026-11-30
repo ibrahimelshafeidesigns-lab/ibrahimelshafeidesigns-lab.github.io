@@ -931,10 +931,10 @@ function home() {
       </div></div>`;
 
   if (now === "price") h += `<div class="card main"><h2>السعر النهائي</h2>
-      <div class="big">${bigMoney(C.quote.total)}</div>
       ${(C.payments || []).map(p => `<div class="row"><span>${p.label} ${p.pct}%</span><span>${money(p.amount)}</span></div>`).join("")}
       <div class="row"><span>التسليم</span><span>${C.quote.days || "45 يوم من المقدم"}</span></div>
       ${(said("terms_objection") || localStorage.getItem("obj:" + jid())) ? `<p class="t sent">ملاحظتك عندنا، هنرد عليك.</p>` : ""}
+      <div class="big" style="margin-top:34px">${bigMoney(C.quote.total)}</div>
       <div class="tick"><label><input type="checkbox" id="tickTerms"><i></i></label><a class="btn line" href="#terms">الشروط والأحكام</a></div>
       <button class="btn yes" id="okPrice" disabled>أوافق على السعر</button></div>`;
 
