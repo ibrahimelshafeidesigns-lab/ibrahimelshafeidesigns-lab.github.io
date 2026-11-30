@@ -273,6 +273,20 @@ body.terms #terms, body:not(.terms) #home { animation: fade .5s ease both; }
 .card.wait .busy i:nth-child(2) { animation-delay: .2s; } .card.wait .busy i:nth-child(3) { animation-delay: .4s; }
 @keyframes busy { 0%, 100% { opacity: .2; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
 @media (prefers-reduced-motion: reduce) { .card.wait svg path { stroke-dashoffset: 0; } }
+/* Stage 5, manufacturing: the shop's steps as a line of ticks, the one we're on glows copper. */
+.mk { list-style: none; padding: 0; margin: 28px 0 0; text-align: start; }
+.mk li { display: grid; grid-template-columns: 36px 1fr auto; align-items: center; gap: 14px; padding: 11px 0; position: relative; }
+.mk li:not(:last-child)::after { content: ""; position: absolute; inset-inline-start: 17.5px; top: 47px; height: calc(100% - 36px); width: 1px; background: var(--line); }
+.mk li.ok:not(:last-child)::after { background: var(--ink); }
+.mk .ic { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; color: var(--mute); background: var(--paper); }
+.mk .ic svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.mk li.ok .ic { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.mk li.now .ic { border-color: var(--copper); color: var(--copper); animation: glow 2.2s ease-in-out infinite; }
+@keyframes glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(168,113,74,.0); } 50% { box-shadow: 0 0 0 6px rgba(168,113,74,.16); } }
+.mk b { display: block; font-weight: 400; font-size: 15px; } .mk small { display: block; color: var(--mute); font-size: 12px; margin-top: 2px; }
+.mk li.todo b { color: var(--mute); }
+.mk time { font-size: 12px; color: var(--mute); white-space: nowrap; } .mk li.now time { color: var(--copper); }
+.mkpics { margin-top: 30px; } .mkpics .label { margin-bottom: 10px; }
 .demo { text-align: center; font: 300 11px var(--sans); color: var(--mute); margin: 12px 0 22px; }
 .demo button { font: inherit; color: var(--copper); background: none; border: 0; padding: 0 6px; cursor: pointer; text-decoration: underline; }
 </style>
@@ -316,6 +330,15 @@ const esc = s => String(s || "").replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": 
 // Where the client sends the deposit (Ibrahim 2026-11-30: "the client should see the deposit with our number to transfer to").
 // One line per way to pay: {how, to, name}. A client's own "pay_to" in his data replaces these.
 const PAY_TO = [{ how: "إنستاباي (على الحساب البنكي)", to: "01554453918" }];
+// Stage 5: what the client sees of the workshop (the SOPs' order: buying, cutting shop, preparing pieces, assembly, packing).
+// The shop ticks them with client_link.py make <token> <n>; workshop photos with --pic.
+const MAKE_STEPS = [
+  ["الخامات", "الألواح والإكسسوار", "M4 6h16v3H4z M4 11h16v3H4z M4 16h16v3H4z"],
+  ["التقطيع", "تقطيع الألواح بالمقاس", "M4 4h16v16H4z M4 20 20 4"],
+  ["تجهيز القطع", "الشريط والتخريم", "M6 4h12v16H6z M6 4v16 M10 8h.01 M10 12h.01 M10 16h.01"],
+  ["التجميع", "تجميع الوحدات وتركيب الضلف", "M5 4h14v16H5z M12 4v16 M10 11v2 M14 11v2"],
+  ["التغليف", "جاهز للتركيب", "M4 8l8-4 8 4v8l-8 4-8-4z M4 8l8 4 8-4 M12 12v8"],
+];
 const STAGES = ["الطلب", "المعاينة", "التصميم", "عرض السعر", "المقدم", "التصنيع", "التركيب", "التسليم"];
 const q = s => document.querySelector(s);
 const money = n => Number(n).toLocaleString("en-US") + " ج.م";
@@ -412,6 +435,10 @@ function demoView() {
   if (!demoFlag("designed")) delete c.design;
   if (!demoFlag("quoted")) { delete c.quote; delete c.payments; }
   if (demoFlag("paid") && c.payments) c.payments[0].paid = true;
+  // the workshop ticks a step every few seconds, dated a few days apart
+  if (demoFlag("paid")) { const n = +(demoFlag("make") || 0), d0 = Date.now() - 20 * 864e5;
+    if (c.payments) c.payments[0].paid_on = new Date(d0).toISOString().slice(0, 10);
+    c.make = { steps: Array.from({ length: n }, (_, i) => new Date(d0 + (i + 1) * 4 * 864e5).toISOString().slice(0, 10)) }; }
   if (demoFlag("edit")) c.edit = JSON.parse(demoFlag("edit"));
   if (demoFlag("redesigned") && c.design) c.design.text = "النسخة الجديدة، بعد تعديلك.";
   // The demo kitchen in 3D is the shop's own "ZZ Demo" kitchen (no client's job), next to this page.
@@ -421,6 +448,8 @@ function demoView() {
 // After a few seconds on a waiting screen the shop's next part arrives, as it would on the client's phone.
 function demoNext(now) {
   clearTimeout(demoTimer);
+  if (now === "make") { const n = +(demoFlag("make") || 0); if (n >= MAKE_STEPS.length) return;
+    demoTimer = setTimeout(() => { localStorage.setItem("demo:make", n + 1); C = demoView(); home(); }, 4000); return; }
   const next = { wait_rough: "priced", visit: "visited", wait_design: "designed", wait_edit: "redesigned", wait_price: "quoted", deposit: "paid" }[now];
   if (!next) return;
   demoTimer = setTimeout(() => { if (next === "redesigned") localStorage.removeItem("demo:edit"); localStorage.setItem("demo:" + next, "1"); C = demoView(); home(); window.scrollTo(0, 0); }, now === "deposit" ? 7000 : 5000);
@@ -446,7 +475,6 @@ const WAIT = {
   wait_design: ["بنشتغل على تصميمك", "أول ما يجهز هيظهرلك هنا، وهتوصلك رسالة."],
   wait_edit: ["بنعدّل التصميم", "النسخة الجديدة هتظهرلك هنا، وهتوصلك رسالة أول ما تجهز."],
   wait_price: ["بنجهزلك السعر النهائي", "هيظهرلك هنا، وهتوصلك رسالة أول ما يجهز."],
-  make: ["بدأنا التصنيع", "المقدم وصل، شكرًا لثقتك. هتتابع معانا كل مرحلة في الشغل أول بأول هنا."],
 };
 
 // 60/20/20: deposit rounded down to a clean thousand, the rest split in clean 500s, total exact (his rule, same as Rough-Quote-Pdf.py).
@@ -569,6 +597,22 @@ function home() {
       : `<p class="hint">بيانات التحويل هتوصلك على واتساب.</p>`}</div>`;
   }
 
+  // Stage 5, manufacturing (Ibrahim 2026-11-30 «build the manufacturing stage»): where his kitchen is in our workshop,
+  // the expected install date, and photos from the workshop as they come.
+  if (now === "make") {
+    const mk = C.make || {}, ds = mk.steps || [], n = ds.length, all = n >= MAKE_STEPS.length, mp = mk.pictures || [];
+    const day = d => { const x = new Date(d); return isNaN(x) ? esc(d) : x.toLocaleDateString("ar-EG", { day: "numeric", month: "long" }); };
+    const paid = C.payments && C.payments[0] && C.payments[0].paid_on, days = parseInt(String((C.quote && C.quote.days) || "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))) || 45;
+    const by = mk.install || (paid ? day(new Date(new Date(paid).getTime() + days * 864e5)) : "");
+    h += `<div class="card main"><h2>${all ? "مطبخك جاهز" : "مطبخك في مصنعنا"}</h2>
+      <p class="t">${all ? "خلص في المصنع ومتغلّف. هنكلمك نحدد ميعاد التركيب." : n ? "ماشيين في الشغل، وكل مرحلة بتخلص بتظهرلك هنا." : "المقدم وصل، شكرًا لثقتك. بدأنا نجهز الخامات."}</p>
+      ${by && !all ? `<div class="row"><span>التركيب المتوقع</span><span>${by}</span></div>` : ""}
+      <ul class="mk">${MAKE_STEPS.map((x, i) => `<li class="${i < n ? "ok" : i === n ? "now" : "todo"}"><span class="ic"><svg viewBox="0 0 24 24"><path d="${i < n ? "M6 12.5l4 4 8-9" : x[2]}"/></svg></span>
+        <div><b>${x[0]}</b><small>${x[1]}</small></div><time>${i < n ? day(ds[i]) : i === n ? "دلوقتي" : ""}</time></li>`).join("")}</ul>
+      ${mp.length ? `<div class="mkpics"><p class="label">من مصنعنا</p><div class="gal" id="gal">${mp.map(p => `<img src="${pic(p)}" loading="lazy" alt="">`).join("")}</div>
+      ${mp.length > 1 ? `<div class="gdots">${mp.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : ""}</div>` : ""}</div>`;
+  }
+
   // Finished steps: one line each, no buttons.
   const done = [];
   // every step behind him, in the journey's order (Ibrahim 2026-11-30: not only the design; the visit and the rest are work done too)
@@ -593,7 +637,7 @@ function home() {
 let watchTimer = null;
 function watch(now) {
   clearTimeout(watchTimer);
-  if (!WAIT[now] && now !== "visit" && now !== "deposit" || now === "make") return;
+  if (!WAIT[now] && now !== "visit" && now !== "deposit" && now !== "make") return;
   watchTimer = setTimeout(async () => {
     try { const r = await fetch(API + "data", { cache: "no-cache" }); if (r.ok) { C = await r.json(); if (!document.body.classList.contains("terms")) home(); else watch(now); return; } } catch (e) {}
     watch(now);
