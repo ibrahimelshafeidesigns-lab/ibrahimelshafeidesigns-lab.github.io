@@ -512,7 +512,7 @@ function countUp(root) {
 }
 // Live on the shop app at /c/<token>/ (data, answers, terms from the app); on the laptop test ?c=<id> reads clients/<id>.json.
 // GitHub page (the link clients get): .../al-shafei/c/?t=<token>; data and answers go to the shop app.
-const SKETCH = new URLSearchParams(location.search).get("look") === "sketch";   // read before the address is tidied
+const SKETCH = new URLSearchParams(location.search).get("look") !== "normal";   // the drawing look is what clients see; ?look=normal = the plain one. Read before the address is tidied
 const T = new URLSearchParams(location.search).get("t") || "";
 const GH = /^[a-z0-9]{24,48}$/.test(T);
 const LIVE = GH || /^\/c\/[a-z0-9]{24,48}\/$/.test(location.pathname);
@@ -1822,12 +1822,6 @@ async function dress3d(THREE, scene, root, K, ren) {
     if (s) boxUV(o, s[1]);
   });
 
-  // the drawing look paints the cabinets the dusty blue of his picture (Ibrahim 2026-12-01 «match this look more»)
-  if (SKETCH) K.units.forEach(u => u.meshes.forEach(m => [].concat(m.material).forEach(x => {
-    if (/marble|granite|quartz|stone|worktop|counter|steel|stainless|inox|sink|chrome|glass|burner|hob|appliance|handle|hardware|accessory|ceramic|porcelain|wall/i.test(x.name || "")) return;
-    x.color.set(/blockboard|melamine|carcass/i.test(x.name || "") ? 0x344852 : 0x405a6a); x.map = null; x.roughness = .8; x.clearcoat = 0; x.needsUpdate = true; })));
-  if (SKETCH) done.forEach(([x]) => { if (/marble|granite|quartz|stone|worktop|counter/i.test(x.name || "")) { x.map = null; x.color.set(0xe6dccb); x.needsUpdate = true; } });
-
   // no decorations on the worktop (the plugin's books, plant and coffee machine look fake here; Ibrahim 2026-11-30)
   let wt = -Infinity; root.traverse(o => { if (o.isMesh && /marble|granite|quartz|stone|worktop|counter/i.test([].concat(o.material).map(m => m.name).join(" "))) wt = Math.max(wt, new THREE.Box3().setFromObject(o).max.y); });
   const inUnit = new Set(); K.units.forEach(u => u.meshes.forEach(m => inUnit.add(m)));
@@ -1943,7 +1937,7 @@ async function dress3d(THREE, scene, root, K, ren) {
       import("three/addons/postprocessing/GTAOPass.js"), import("three/addons/postprocessing/OutputPass.js")]);
     composer = { EffectComposer, RenderPass, GTAOPass, OutputPass };
   } catch (x) { console.warn("no AO", x); }
-  // test look (?look=sketch only): the room drawn by hand, pencil and watercolour (Ibrahim 2026-12-01)
+  // the room drawn by hand, pencil and watercolour, in the design's real colours (Ibrahim 2026-12-01)
   let sketch = null;
   if (composer && SKETCH) try {
     const { ShaderPass } = await import("three/addons/postprocessing/ShaderPass.js");
@@ -2069,7 +2063,11 @@ function liven(THREE, shell, K, o) {
   if (hobC && !over(hobC)) {
     const w = (cooker && cooker.wall) || K.walls.find(w => w.k !== "island" && Math.abs(hobC[w.k[0]] - wallAt[w.k]) < .8);
     if (w && w.k !== "island") { const ax = w.k[0], n = w.f.clone().negate(), p = hobC.clone(); p[ax] = wallAt[w.k]; p.y = wt + .68;
-      const g = group(p, n), paint = M(0x4c6574, .85), timber = M(0xa98055, .85);
+      // the hood is painted like the kitchen's own fronts (the colours stay the design's)
+      const seen = new Map(); [...K.units.filter(u => u.row === "علوية"), ...K.units].some(u => { u.meshes.forEach(m => [].concat(m.material).forEach(x => {
+        if (!/marble|granite|quartz|stone|worktop|counter|steel|stainless|inox|sink|chrome|glass|burner|hob|appliance|handle|hardware|accessory|ceramic|porcelain|wall|blockboard|melamine|carcass/i.test(x.name || "")) seen.set(x, (seen.get(x) || 0) + 1); })); return u.row !== "علوية" && seen.size; });
+      const front = [...seen].sort((a, b) => b[1] - a[1])[0];
+      const g = group(p, n), paint = M(front ? front[0].color.getHex() : 0xd8d0c0, .85), timber = M(0xa98055, .85);
       box(g, .86, .11, .5, timber, 0, .045, .25); box(g, .8, .012, .44, M(0x4a4640, .8), 0, -.014, .25);
       const hh = Math.max(.1, cy - p.y - .1), geo = new THREE.BoxGeometry(.82, hh, .46), at = geo.attributes.position;
       for (let i = 0; i < at.count; i++) if (at.getY(i) > 0) { at.setX(i, at.getX(i) * .52); at.setZ(i, at.getZ(i) > 0 ? .02 : at.getZ(i)); }
