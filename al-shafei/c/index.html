@@ -98,6 +98,19 @@ p.t { font-size: 15px; line-height: 1.9; margin: 6px auto; color: #5c5650; max-w
 ul.miss { list-style: none; margin: 18px 0 0; padding: 0; }
 ul.miss li { font-size: 16px; padding: 14px 0; border-top: 1px solid var(--line); }
 ul.miss li:last-child { border-bottom: 1px solid var(--line); }
+.mi { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.mi.mpic { display: block; }
+.mi .thumbs { margin-top: 10px; }
+.mi.mpic label { display: flex; width: 100%; align-items: center; justify-content: space-between; cursor: pointer; }
+.mi .add { font: 400 13px var(--sans); color: var(--copper); border: 1px solid var(--copper); border-radius: 16px; padding: 6px 14px; }
+.mi .thumbs { display: flex; gap: 6px; width: 100%; overflow-x: auto; }
+.mi .thumbs:empty { display: none; }
+.mi .thumbs img { width: 56px; height: 56px; object-fit: cover; border-radius: 2px; flex: none; }
+.numin { display: flex; align-items: baseline; gap: 6px; }
+.numin input, .mi .txt { width: 90px; padding: 6px 2px; border: 0; border-bottom: 1px solid var(--line); background: none; font: 400 18px var(--latin); color: var(--ink); text-align: center; outline: none; }
+.mi .txt { width: 50%; font: 300 15px var(--sans); }
+.numin input:focus, .mi .txt:focus { border-color: var(--ink); }
+.numin small { font-size: 12px; color: var(--mute); }
 
 /* finished steps */
 .done-list { margin-top: 64px; }
@@ -251,6 +264,27 @@ const API = GH ? "https://edith.tail4ca497.ts.net/c/" + T + "/" : "";
 const pic = p => !p || /^(https?:|data:|\/)/.test(p) ? p : API + p;   // pictures live on the shop app
 let C = null;
 
+// What we still need from the client, answered right on the line (Ibrahim 2026-11-30: "shot the place should open client
+// gallery, ارتفاع السقف should just open numbers keyboard"): a photo line opens the phone's pictures, a size line a number pad.
+const missKind = m => /صور|فيديو/.test(m) ? "pic" : /ارتفاع|مقاس|طول|عرض|عمق|متر|سم/.test(m) ? "num" : "text";
+function missRow(m, i) {
+  const k = missKind(m);
+  if (k === "pic") return `<li class="mi mpic"><label><span>${m}</span><b class="add">+ اختار صور</b>
+    <input type="file" accept="image/*" multiple hidden data-i="${i}"></label><div class="thumbs" id="th${i}"></div></li>`;
+  if (k === "num") return `<li class="mi"><span>${m}</span><span class="numin"><input type="number" inputmode="decimal" min="0" placeholder="٠" data-i="${i}"><small>سم</small></span></li>`;
+  return `<li class="mi"><span>${m}</span><input type="text" class="txt" data-i="${i}"></li>`;
+}
+// A phone photo is 3-8 MB: sent as a 1600 px JPEG (about 300 KB), one by one.
+function shrink(file) {
+  return new Promise((ok, no) => {
+    const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { const s = Math.min(1, 1600 / Math.max(im.width, im.height)), cv = document.createElement("canvas");
+      cv.width = Math.round(im.width * s); cv.height = Math.round(im.height * s); cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(u); cv.toBlob(b => b ? ok(b) : no(), "image/jpeg", .85); };
+    im.onerror = () => { URL.revokeObjectURL(u); no(); }; im.src = u;
+  });
+}
+
 function stamp(d) { return d.toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" }) + " · " + d.toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" }); }
 function said(key) { return C.accepted && C.accepted[key]; }
 function accepted(key) { return (C.accepted && C.accepted[key]) || localStorage.getItem("acc:" + id + ":" + key); }
@@ -258,7 +292,7 @@ function accepted(key) { return (C.accepted && C.accepted[key]) || localStorage.
 // The page shows ONE thing: the step the client is on now. Finished steps shrink to one line each.
 // wait_* = the client has done his part and the shop is working: a drawing animates and says we'll be in touch.
 function step() {
-  if (C.missing && C.missing.length) return accepted("rough_anyway") ? "wait_rough" : "missing";
+  if (C.missing && C.missing.length) return accepted("rough_anyway") || accepted("sent") ? "wait_rough" : "missing";
   if (C.rough && !accepted("rough")) return "rough";
   if (!C.rough && !C.visit_slots && !C.design) return "wait_rough";
   if (C.visit_slots && !accepted("visit") && !C.design) return "book";
@@ -364,10 +398,10 @@ function home() {
 
   if (now === "missing") h += `<div class="card main"><h2>طلبك وصلنا</h2>
       <p class="t">ناقصنا عشان نسعّر:</p>
-      <ul class="miss">${C.missing.map(m => `<li>${m}</li>`).join("")}</ul>
+      <ul class="miss">${C.missing.map((m, i) => missRow(m, i)).join("")}</ul>
       ${accepted("rough_anyway")
         ? `<p class="hint sent">✓ تمام، هنبعتلك سعر مبدئي هنا.</p>`
-        : `<a class="btn yes" href="https://wa.me/${SHOP_WA}">ابعتهم</a>
+        : `<button class="btn yes" id="sendMiss" disabled>ابعتهم</button>
       <button class="btn line quiet" id="roughAnyway">مش متاحين دلوقتي؟ ابعتولي سعر مبدئي</button>`}</div>`;
 
   if (now === "rough") h += `<div class="card main"><h2>السعر المبدئي</h2>
@@ -467,7 +501,34 @@ function wire() {
   // Photo/height not available: price from what we have; Ibrahim gets the request, the rough quote comes on this link.
   if (q("#roughAnyway")) q("#roughAnyway").onclick = async () => { q("#roughAnyway").disabled = true; if (!(await record("rough_anyway", {}))) { q("#roughAnyway").disabled = false; return; } home(); };
   // Demo: "send them" (photo + height on WhatsApp) counts as sent, so the walk-through goes on.
-  if (DEMO && q(".card.main .miss")) q(".card.main .btn.yes").onclick = e => { e.preventDefault(); localStorage.setItem("acc:demo:rough_anyway", "1"); home(); };
+  if (q("#sendMiss")) {
+    const files = {}, btn = q("#sendMiss");
+    const filled = () => Object.values(files).some(a => a.length) || [...document.querySelectorAll(".miss input:not([type=file])")].some(x => x.value.trim());
+    const ready = () => btn.disabled = !filled();
+    document.querySelectorAll(".miss input[type=file]").forEach(inp => inp.onchange = () => {
+      const i = inp.dataset.i; files[i] = (files[i] || []).concat([...inp.files]).slice(0, 10); inp.value = "";
+      q("#th" + i).innerHTML = files[i].map(f => `<img src="${URL.createObjectURL(f)}" alt="">`).join("");
+      inp.closest("label").querySelector(".add").textContent = `✓ ${files[i].length} صور · زوّد`;
+      ready();
+    });
+    document.querySelectorAll(".miss input:not([type=file])").forEach(x => x.oninput = ready);
+    btn.onclick = async () => {
+      btn.disabled = true;
+      const all = [].concat(...Object.values(files)); let n = 0;
+      for (const f of all) {
+        btn.textContent = `بنبعت الصور ${n + 1} من ${all.length}…`;
+        let ok = DEMO || !LIVE;
+        if (!ok) try { const r = await fetch(API + "up", { method: "POST", headers: { "Content-Type": "image/jpeg" }, body: await shrink(f) }); ok = r.ok && (await r.json()).ok; } catch (e) {}
+        if (!ok) { alert("الإنترنت فصل، جرّب تاني."); btn.disabled = false; btn.textContent = "ابعتهم"; return; }
+        n++;
+      }
+      const text = [...document.querySelectorAll(".miss input:not([type=file])")].filter(x => x.value.trim())
+        .map(x => C.missing[+x.dataset.i] + ": " + x.value.trim() + (x.type === "number" ? " سم" : "")).join(" · ");
+      btn.textContent = "…";
+      if (!(await record("sent", { text: text + (n ? (text ? " · " : "") + n + " صور" : "") }))) { btn.disabled = false; btn.textContent = "ابعتهم"; return; }
+      home(); window.scrollTo(0, 0);
+    };
+  }
   document.querySelectorAll(".pay .copy").forEach(b => b.onclick = async () => {
     try { await navigator.clipboard.writeText(b.dataset.v); } catch (e) { const t = document.createElement("textarea"); t.value = b.dataset.v; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
     b.textContent = "✓ اتنسخ"; setTimeout(() => b.textContent = "انسخ", 2000);
