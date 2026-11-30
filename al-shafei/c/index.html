@@ -318,9 +318,9 @@ const DRAW = `<svg viewBox="0 0 210 130" aria-hidden="true">
   <path pathLength="1" class="floor" style="--d:7" d="M0 126 H210"/>
 </svg>`;
 const WAIT = {
-  wait_rough: ["بنجهزلك السعر المبدئي", "هيظهرلك هنا على نفس اللينك، وهنكلمك أول ما يجهز."],
+  wait_rough: ["بنجهزلك السعر المبدئي", "هيظهرلك هنا، وهنكلمك أول ما يجهز."],
   wait_design: ["بنشتغل على تصميمك", "أول ما يجهز هيظهرلك هنا، وهنكلمك."],
-  wait_price: ["بنجهزلك السعر النهائي", "هيظهرلك هنا على نفس اللينك، وهنكلمك أول ما يجهز."],
+  wait_price: ["بنجهزلك السعر النهائي", "هيظهرلك هنا، وهنكلمك أول ما يجهز."],
   make: ["بدأنا التصنيع", "المقدم وصل، شكرًا لثقتك. هتتابع معانا كل مرحلة في الشغل أول بأول هنا."],
 };
 
@@ -366,7 +366,7 @@ function home() {
       <p class="t">ناقصنا عشان نسعّر:</p>
       <ul class="miss">${C.missing.map(m => `<li>${m}</li>`).join("")}</ul>
       ${accepted("rough_anyway")
-        ? `<p class="hint sent">✓ تمام، هنبعتلك سعر مبدئي هنا على نفس اللينك.</p>`
+        ? `<p class="hint sent">✓ تمام، هنبعتلك سعر مبدئي هنا.</p>`
         : `<a class="btn yes" href="https://wa.me/${SHOP_WA}">ابعتهم</a>
       <button class="btn line quiet" id="roughAnyway">مش متاحين دلوقتي؟ ابعتولي سعر مبدئي</button>`}</div>`;
 
