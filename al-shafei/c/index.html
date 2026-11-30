@@ -517,7 +517,7 @@ const DR_MAT = [["لون سادة", "img/dr_matsolid.webp"], ["خشب", "img/dr_
 // plan of each shape with its sides numbered (the size boxes under it use the same numbers)
 const SHAPES = [["حيطة واحدة", "M6 8h28", 1], ["حرف L", "M6 8h28M6 8v26", 2], ["حرف U", "M6 34V8h28v26", 3], ["لسه مش عارف", "", 0]];
 const NUMS = [[20, 5], [3, 22], [37, 22]];
-const planSvg = (sh, big) => `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="${sh[1]}" stroke-width="${big ? 2.5 : 3}"/>${big ? NUMS.slice(0, sh[2]).map((n, i) => `<text x="${n[0]}" y="${n[1]}" text-anchor="middle">${i + 1}</text>`).join("") : ""}</svg>`;
+const planSvg = (sh, big) => `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="${sh[1]}" stroke-width="${big ? 2.5 : 3}"/>${big && sh[2] > 1 ? NUMS.slice(0, sh[2]).map((n, i) => `<text x="${n[0]}" y="${n[1]}" text-anchor="middle">${i + 1}</text>`).join("") : ""}</svg>`;
 const STYLE_NAMES = ["مودرن", "نيو كلاسيك", "كلاسيك", "مينيمال"];
 const SIMPLE = [["look", "الشكل اللي يعجبك", "lookname"], ["w", "العرض لو معاك", "num"], ["color", "اللون", "color", COLORS_F]];
 const BRIEF = {
@@ -528,7 +528,7 @@ const BRIEF = {
     ["shape", "شكل الدريسنج", "shape"],
     ["pref", "تحب يكون فيه أكتر إيه؟", "one", ["تعليق أكتر", "رفوف أكتر", "أدراج أكتر", "متوزّع"]],
     ["spec", "أماكن مخصوصة", "many", ["فساتين طويلة", "شنط", "إكسسوارات وساعات", "تسريحة ومراية"]],
-    ["h", "ارتفاع السقف", "num"], ["pic", "صور للمكان", "photo"]],
+    ["pic", "صور للمكان", "photo"]],
   wardrobe: [["look", "الضلف", "look", WR_LOOK], ["open", "الضلف بتفتح إزاي؟", "one", ["مفصلي", "سحاب"]], ["mat", "لون الهيكل", "look", DR_MAT],
     ["pref", "تحب يكون فيه أكتر إيه؟", "one", ["تعليق أكتر", "رفوف أكتر", "أدراج أكتر", "متوزّع"]],
     ["w", "عرض الحيطة", "num"], ["h", "ارتفاع السقف", "num"], ["pic", "صور للمكان", "photo"]],
@@ -542,6 +542,19 @@ function briefOf(project) {
   return BRIEF[m && m[0]] || SIMPLE;
 }
 const pickHtml = (f, list) => `<div class="pk${list[0][2] ? " ranked" : ""}" style="--n:${list.length}" data-id="${f[0]}" data-t="${f[2] === "color" ? "many" : "one"}">${list.map(x => `<button type="button" data-o="${x[0]}"><img src="${x[1].startsWith("img/") ? x[1] : PIN + x[1]}" alt="" loading="lazy" referrerpolicy="no-referrer"><span>${x[0]}</span></button>`).join("")}</div>${list[0][2] ? `<div class="scale"><span>أوفر</span><i></i><span>أغلى</span></div>` : ""}`;
+// No ceiling height written: a small window says we work on 260 cm (Ibrahim 2026-11-30); OK = 260, else he writes it.
+function askCeil() {
+  return new Promise(done => {
+    const m = document.createElement("div"); m.id = "ask";
+    m.innerHTML = `<div class="box"><h3>ارتفاع السقف</h3><p>هنشتغل على ارتفاع سقف <b>260 سم</b>.</p>
+      <button class="btn yes" id="askOk">تمام، كمّل</button><button class="btn line quiet" id="askNo">هكتب الارتفاع</button></div>`;
+    document.body.appendChild(m); requestAnimationFrame(() => m.classList.add("on"));
+    const close = v => { m.classList.remove("on"); setTimeout(() => m.remove(), 250); done(v); };
+    m.querySelector("#askOk").onclick = () => close(true);
+    m.querySelector("#askNo").onclick = () => close(false);
+    m.onclick = e => { if (e.target === m) close(false); };
+  });
+}
 function briefHtml(fields) {
   return `<div class="sbar"><i id="sProg"></i></div><ul class="miss brief steps">${fields.map(f => {
     const t = f[2];
@@ -553,6 +566,7 @@ function briefHtml(fields) {
       <label class="mi mpic"><b class="add">+ صورة لحاجة عاجباك</b><input type="file" accept="image/*" multiple hidden data-f="${f[0]}"></label><div class="thumbs" id="bt_${f[0]}"></div></li>`;
     if (t === "shape") return `<li class="bq"><p class="q">${f[1]}</p><div class="chips shp" data-id="${f[0]}" data-t="one">${SHAPES.map(x => `<button type="button" class="chip" data-o="${x[0]}">${x[1] ? planSvg(x) : ""}${x[0]}</button>`).join("")}</div>
       <div class="sides" id="sides"></div>
+      <div class="sides"><div><div class="mi"><span>ارتفاع السقف</span><label class="numin"><input type="number" inputmode="decimal" min="0" placeholder="اكتب" data-id="h"><small>سم</small></label></div></div></div>
       <label class="mi mpic"><span>رسمة بإيدك؟</span><b class="add">+ صوّرها</b><input type="file" accept="image/*" multiple hidden data-f="plan"></label><div class="thumbs" id="bt_plan"></div></li>`;
     if (t === "one" || t === "many") return `<li class="bq"><p class="q">${f[1]}</p><div class="chips" data-id="${f[0]}" data-t="${t}">${f[3].map(o => `<button type="button" class="chip">${o}</button>`).join("")}</div></li>`;
     if (t === "num") return `<li class="mi"><span>${f[1]}</span><label class="numin"><input type="number" inputmode="decimal" min="0" placeholder="اكتب" data-id="${f[0]}"><small>سم</small></label></li>`;
@@ -914,7 +928,14 @@ function wire() {
       const card = q(".brief").closest(".card"); if (card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: "start" });
     };
     const go = d => { at = Math.max(0, Math.min(steps.length - 1, at + d)); show(); };
-    q("#bNext").onclick = () => go(1); q("#bBack").onclick = () => go(-1);
+    q("#bNext").onclick = async () => {
+      const h = steps[at].querySelector('input[data-id="h"]');
+      if (h && !h.value.trim()) {
+        if (!(await askCeil())) { const box = h.closest(".numin"); box.classList.add("need"); h.focus(); h.oninput = () => box.classList.remove("need"); return; }
+        h.value = "260";
+      }
+      go(1);
+    }; q("#bBack").onclick = () => go(-1);
     show();
     const ready = () => { gate(); btn.disabled = !(Object.values(A).some(v => v && v.length) || Object.values(files).some(a => a.length) || [...document.querySelectorAll(".brief input[type=number]")].some(x => x.value.trim())); };
     document.querySelectorAll(".brief [data-t]").forEach(g => g.querySelectorAll("button").forEach(b => b.onclick = () => {
@@ -948,7 +969,8 @@ function wire() {
         if (f[2] === "shape") {
           const sides = [...document.querySelectorAll(".brief input[data-side]")].filter(x => x.value.trim());
           const sh = A.shape && A.shape.length ? f[1] + ": " + A.shape[0] : "";
-          return [sh].concat(sides.map(x => (sides.length > 1 || x.closest(".sides").querySelectorAll("input").length > 1 ? "الضلع " + x.dataset.side : "طول الحيطة") + ": " + x.value.trim() + " سم")).filter(Boolean).join(" · ");
+          const hh = document.querySelector('.brief input[data-id="h"]');
+          return [sh].concat(sides.map(x => (sides.length > 1 || x.closest(".sides").querySelectorAll("input").length > 1 ? "الضلع " + x.dataset.side : "طول الحيطة") + ": " + x.value.trim() + " سم"), hh && hh.value.trim() ? "ارتفاع السقف: " + hh.value.trim() + " سم" : "").filter(Boolean).join(" · ");
         }
         if (f[2] === "num") { const x = document.querySelector(`.brief input[data-id="${f[0]}"]`); return x && x.value.trim() ? f[1] + ": " + x.value.trim() + " سم" : ""; }
         return A[f[0]] && A[f[0]].length ? f[1] + ": " + A[f[0]].join("، ") : "";
@@ -969,16 +991,7 @@ function wire() {
     const usual = () => ceil && !ceil.value.trim() && Object.values(files).some(a => a.length);
     const ready = () => { btn.disabled = !filled(); if (ceil) ceil.closest(".numin").classList.toggle("need", false); };
     // Asked first in a small window (Ibrahim 2026-11-30): OK goes on with 260; "I'll write it" closes it and lights the height box.
-    const ask260 = () => new Promise(done => {
-      const m = document.createElement("div"); m.id = "ask";
-      m.innerHTML = `<div class="box"><h3>ارتفاع السقف</h3><p>هنشتغل على ارتفاع سقف <b>260 سم</b>.</p>
-        <button class="btn yes" id="askOk">تمام، كمّل</button><button class="btn line quiet" id="askNo">هكتب الارتفاع</button></div>`;
-      document.body.appendChild(m); requestAnimationFrame(() => m.classList.add("on"));
-      const close = v => { m.classList.remove("on"); setTimeout(() => m.remove(), 250); done(v); };
-      m.querySelector("#askOk").onclick = () => close(true);
-      m.querySelector("#askNo").onclick = () => close(false);
-      m.onclick = e => { if (e.target === m) close(false); };
-    });
+    const ask260 = askCeil;
     document.querySelectorAll(".miss input[type=file]").forEach(inp => inp.onchange = () => {
       const i = inp.dataset.i; files[i] = (files[i] || []).concat([...inp.files]).slice(0, 10); inp.value = "";
       q("#th" + i).innerHTML = files[i].map(f => `<img src="${URL.createObjectURL(f)}" alt="">`).join("");
@@ -1364,7 +1377,7 @@ function openWalls() {
   const ch = walls.map(() => ({}));   // changes per wall: bay index -> kind
   const v = document.createElement("div"); v.id = "wallsView";
   v.innerHTML = `<div class="wtop"><button id="wClose" aria-label="اقفل">✕</button><b>غيّر التقسيم من جوه</b><span></span></div>
-    <div class="wtabs">${walls.map((w, i) => `<button data-i="${i}">${esc(w.name || "الحيطة " + (i + 1))}</button>`).join("")}</div>
+    <div class="wtabs"${walls.length < 2 ? " hidden" : ""}>${walls.map((w, i) => `<button data-i="${i}">${esc(w.name || "الحيطة " + (i + 1))}</button>`).join("")}</div>
     <div class="wpaint" id="wPaint"></div><p class="hint" id="wHint">دوس على أي قسم وغيّر اللي جواه</p>
     <div class="wsheet" id="wSheet" hidden><div class="wopts">${Object.entries(BAY).map(([k, n]) => `<button data-k="${k}">${bayTile(k)}<span>${n}</span></button>`).join("")}</div></div>
     <button class="btn yes" id="wSend" disabled>ابعت تعديلاتك</button>`;
@@ -1388,7 +1401,7 @@ function openWalls() {
   q("#wClose").onclick = close;
   q("#wSend").onclick = () => {
     walls.forEach((w, i) => Object.entries(ch[i]).forEach(([b, k]) => {
-      const t = `${w.name || "الحيطة " + (i + 1)} · قسم ${+b + 1} · ${w.bays[b].w} سم ← ${BAY[k]}`;
+      const t = `${walls.length > 1 ? (w.name || "الحيطة " + (i + 1)) + " · " : ""}قسم ${+b + 1} · ${w.bays[b].w} سم ← ${BAY[k]}`;
       if (!V3D.picks.includes(t)) V3D.picks.push(t);
     }));
     close();
