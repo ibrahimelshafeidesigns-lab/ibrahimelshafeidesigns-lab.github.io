@@ -10,6 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@300;400;500&family=IBM+Plex+Sans+Arabic:wght@300;400;500&family=Jost:wght@300;400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
 <style>
 :root { --paper:#f7f5f1; --ink:#1f1d1b; --mute:#9a938a; --line:#e4ded5; --copper:#a8714a; --ok:#6e7f5f;
         --serif:"Cormorant Garamond", "Amiri", serif; --ar-serif:"Amiri", serif; --sans:"IBM Plex Sans Arabic", "Jost", "Segoe UI", sans-serif; --latin:"Jost", sans-serif; }
@@ -112,6 +113,31 @@ ul.miss li:last-child { border-bottom: 1px solid var(--line); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .chip { height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 18px; background: none; font: 400 14px var(--sans); color: var(--ink); cursor: pointer; }
 .chip.on { border-color: var(--copper); background: var(--copper); color: #fff; }
+/* 3D: stand inside the kitchen */
+.btn.walk { margin-top: 34px; padding: 18px 16px; background: none; border: 1px solid var(--copper); color: var(--ink); display: flex; flex-direction: column; gap: 8px; }
+.btn.walk b { font: 400 16px var(--sans); color: var(--copper); } .btn.walk span { font-size: 12px; color: var(--mute); line-height: 1.5; }
+.btn.walk + .btn.yes { margin-top: 12px; }
+.where:empty { display: none; }
+.where { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; justify-content: center; }
+.where span { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 6px 0 14px; border-radius: 17px; background: rgba(168,113,74,.12); color: var(--copper); font-size: 13px; }
+.where button { width: 24px; height: 24px; border: 0; border-radius: 50%; background: none; color: var(--copper); font-size: 13px; cursor: pointer; }
+#v3d { position: fixed; inset: 0; z-index: 3000; background: #e9e5df; display: none; touch-action: none; user-select: none; -webkit-user-select: none; }
+#v3d.on { display: block; }
+#v3d canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#v3d .x { position: absolute; top: calc(14px + env(safe-area-inset-top)); left: 14px; z-index: 2; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(247,245,241,.92); font-size: 16px; color: var(--ink); cursor: pointer; box-shadow: 0 1px 6px rgba(0,0,0,.15); }
+#v3d .tip { position: absolute; top: calc(22px + env(safe-area-inset-top)); right: 16px; left: 66px; margin: 0; text-align: right; font-size: 12px; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.55); transition: opacity .6s; pointer-events: none; }
+#v3d .load { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; font-size: 13px; color: var(--mute); background: var(--paper); }
+#v3d .load i { width: 140px; height: 2px; background: var(--line); position: relative; overflow: hidden; }
+#v3d .load i::after { content: ""; position: absolute; inset: 0; width: var(--p, 0%); background: var(--copper); transition: width .2s; }
+#v3d .bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 12px 12px calc(14px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgba(31,29,27,.35)); }
+#v3d .walls { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+#v3d .walls::-webkit-scrollbar { display: none; }
+#v3d .walls button { flex: none; height: 38px; padding: 0 16px; border-radius: 19px; border: 0; background: rgba(247,245,241,.92); font: 400 14px var(--sans); color: var(--ink); cursor: pointer; }
+#v3d .walls button.on { background: var(--ink); color: var(--paper); }
+#v3d .unit { margin-top: 10px; background: var(--paper); border-radius: 4px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; box-shadow: 0 2px 14px rgba(0,0,0,.18); }
+#v3d .unit div { flex: 1; text-align: right; } #v3d .unit b { display: block; font: 400 17px var(--sans); }
+#v3d .unit small { display: block; margin-top: 4px; font-size: 12px; color: var(--mute); }
+#v3d .unit .btn { width: auto; margin: 0; padding: 14px 18px; flex: none; }
 .wait .yours { margin-top: 14px; font-size: 14px; color: var(--muted, #8a837b); }
 .numin input { width: 52px; padding: 0; border: 0; background: none; font: 400 14px var(--sans); color: var(--copper); text-align: center; outline: none; -moz-appearance: textfield; }
 .numin input::placeholder { color: var(--copper); opacity: .5; }
@@ -361,6 +387,8 @@ function demoView() {
   if (demoFlag("paid") && c.payments) c.payments[0].paid = true;
   if (demoFlag("edit")) c.edit = JSON.parse(demoFlag("edit"));
   if (demoFlag("redesigned") && c.design) c.design.text = "النسخة الجديدة، بعد تعديلك.";
+  // The demo kitchen in 3D is the shop's own "ZZ Demo" kitchen (no client's job), next to this page.
+  if (c.design) c.design.model = new URL(localStorage.getItem("demo:model") || "demo_kitchen.glb", location.href).href;
   return c;
 }
 // After a few seconds on a waiting screen the shop's next part arrives, as it would on the client's phone.
@@ -481,9 +509,11 @@ function home() {
       ${ps.length > 1 ? `<div class="gdots">${ps.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : ""}` : ""}
       <p class="t">${C.design.text || ""}</p>
       ${C.design.link && !ps.length ? `<a class="btn line" href="${C.design.link}" style="margin-top:34px">افتح التصميم</a>` : ""}
+      ${C.design.model ? `<button class="btn walk" id="walk3d"><b>ادخل مطبخك</b><span>شوفه 3D كأنك واقف فيه، واختار أي وحدة تعدّلها</span></button>` : ""}
       <button class="btn yes" id="okDesign">أوافق على التصميم</button>
       <button class="btn line" id="editBtn">عندي تعديل</button>
       <div id="editBox" hidden>
+        <div class="where" id="editWhere"></div>
         <p class="t">التعديل في إيه؟</p>
         <div class="chips" id="editKinds">${EDIT_KINDS.map((k, i) => `<button class="chip" data-i="${i}">${k[0]}</button>`).join("")}</div>
         <textarea id="editText" rows="3" placeholder="اكتب التعديل اللي عايزه"></textarea>
@@ -604,6 +634,8 @@ function wire() {
   if (q("#editBtn")) {
     let pics = []; const kinds = new Set();
     const btn = q("#editSend"), ready = () => btn.disabled = !(q("#editText").value.trim() || pics.length);
+    if (q("#walk3d")) q("#walk3d").onclick = () => open3d();
+    drawPicks();
     document.querySelectorAll("#editKinds .chip").forEach(c => c.onclick = () => {
       const i = +c.dataset.i, on = !kinds.has(i);
       on ? kinds.add(i) : kinds.delete(i); c.classList.toggle("on", on);
@@ -627,11 +659,12 @@ function wire() {
         n++;
       }
       const kind = [...kinds].sort((a, b) => a - b).map(i => EDIT_KINDS[i][0]).join("، ");
-      const text = (kind ? "[" + kind + "] " : "") + q("#editText").value.trim();
+      const where = V3D.picks.map(p => "[" + p + "]").join(" ");
+      const text = (where ? where + " " : "") + (kind ? "[" + kind + "] " : "") + q("#editText").value.trim();
       btn.textContent = "…";
       const when = await record("design_edit", { text: text + (n ? (text ? " · " : "") + n + " صور" : "") });
       if (!when) { btn.disabled = false; btn.textContent = "ابعت التعديل"; return; }
-      C.edit = { text, when };
+      C.edit = { text, when }; V3D.picks = [];
       if (DEMO) localStorage.setItem("demo:edit", JSON.stringify(C.edit));
       home(); window.scrollTo(0, 0);
     };
@@ -720,6 +753,267 @@ function wire() {
 
 // Saves on the shop app (it then sends the client his WhatsApp confirmation). No WhatsApp from the client's side.
 // With no shop app address (laptop test) it only keeps the answer on this phone.
+// ---- 3D: the client stands inside his kitchen (Ibrahim 2026-11-30) ---------------------------------------------------
+// The design's .glb (client_link.py model) opens full screen with the eye at 160 cm in the middle of the room. Drag looks
+// around, pinch (or the mouse wheel) zooms. The kitchen is read from the model itself: big pieces are units, small ones
+// (doors, handles, fillers) belong to the unit they sit on, and each unit goes to the wall right behind it. Chips at the
+// bottom turn to a wall; a tap picks a unit (copper) and «عدّل الوحدة دي» puts it at the top of the edit box.
+const V3D = { picks: [] };
+const APPL = [[/sink|حوض/i, "الحوض"], [/hob|cooker|stove|gas|بوتاجاز/i, "البوتاجاز"], [/fridge|refrig|تلاج/i, "التلاجة"],
+  [/dish ?wash|أطباق/i, "غسالة الأطباق"], [/wash|linge|غسال/i, "الغسالة"], [/oven|فرن/i, "الفرن"], [/hood|شفاط/i, "الشفاط"],
+  [/micro|ميكرو/i, "الميكروويف"], [/window|شباك/i, "الشباك"]];
+const applOf = s => (APPL.find(a => a[0].test(s || "")) || [])[1];
+const WALL_BY = ["الحوض", "البوتاجاز", "التلاجة", "الغسالة", "الفرن", "الشباك"];
+
+function drawPicks() {
+  const w = q("#editWhere"); if (!w) return;
+  w.innerHTML = V3D.picks.map((p, i) => `<span>${esc(p)}<button data-i="${i}" aria-label="شيل">✕</button></span>`).join("");
+  w.querySelectorAll("button").forEach(b => b.onclick = () => { V3D.picks.splice(+b.dataset.i, 1); drawPicks(); });
+  const k = q("#walk3d"); if (k && !q("#editBox").hidden) k.innerHTML = V3D.picks.length
+    ? "<b>اختار وحدة تانية</b><span>ارجع للمطبخ 3D وزوّد وحدة على نفس التعديل</span>"
+    : "<b>ادخل مطبخك</b><span>شوفه 3D كأنك واقف فيه، واختار أي وحدة تعدّلها</span>";
+}
+
+async function open3d() {
+  const src = pic(C.design.model);
+  let v = q("#v3d");
+  if (v && V3D.src !== src) { if (V3D.stop) V3D.stop(); v.remove(); v = null; V3D.go = null; }
+  if (!v) {
+    v = document.createElement("div"); v.id = "v3d";
+    v.innerHTML = `<canvas></canvas><button class="x" aria-label="اقفل">✕</button>
+      <p class="tip">اسحب عشان تبص حواليك · دوس على أي وحدة</p>
+      <div class="load"><i></i><span>بنجهز مطبخك…</span></div>
+      <div class="bar"><div class="walls"></div>
+        <div class="unit" hidden><div><b></b><small></small></div><button class="btn go">عدّل الوحدة دي</button></div></div>`;
+    document.body.appendChild(v);
+    v.querySelector(".x").onclick = close3d;
+  }
+  v.classList.add("on"); document.documentElement.style.overflow = "hidden";
+  if (V3D.go) { V3D.go(); return; }
+  V3D.src = src;
+  try { await build3d(v, src); }
+  catch (e) { console.error(e); v.querySelector(".load span").textContent = "مقدرناش نفتح الـ3D دلوقتي، جرّب تاني بعد شوية."; V3D.src = null; }
+}
+function close3d() { const v = q("#v3d"); if (v) v.classList.remove("on"); document.documentElement.style.overflow = ""; if (V3D.stop) V3D.stop(); }
+
+// Units and walls out of the model (metres, y up).
+function read3d(THREE, root) {
+  while (root.children.length === 1 && root.children[0].children.length > 1) root = root.children[0];
+  const all = root.children.map(o => { const b = new THREE.Box3().setFromObject(o); return { o, b, s: b.getSize(new THREE.Vector3()), c: b.getCenter(new THREE.Vector3()), name: o.name || "" }; }).filter(x => !x.b.isEmpty());
+  // the room itself (walls, floor, ceiling, or the plugin's "Kitchen room"): very long, or full height and wide or thin
+  const isWall = x => Math.max(x.s.x, x.s.z) > 4 || (x.s.y > 2.3 && (Math.min(x.s.x, x.s.z) < .3 || Math.min(x.s.x, x.s.z) > 1.5));
+  const vol = s => s.x * s.y * s.z;
+  const floor = Math.min(...all.map(x => x.b.min.y));
+  // a unit: at least 25 cm wide and deep, 30 cm high, and not deeper than 1.3 m both ways (worktops of a whole L are not units)
+  const cand = all.filter(x => !isWall(x) && x.s.x >= .25 && x.s.z >= .25 && x.s.y >= .3 && Math.min(x.s.x, x.s.z) <= 1.3).sort((a, b) => vol(b.s) - vol(a.s));
+  const units = [];
+  for (const x of cand) {        // a box mostly inside a bigger unit, or set into its top (sink, hob), is part of it
+    const host = units.find(u => {
+      const i = u.b.clone().intersect(x.b); if (!i.isEmpty() && vol(i.getSize(new THREE.Vector3())) > .6 * vol(x.s)) return true;
+      return x.c.x > u.b.min.x && x.c.x < u.b.max.x && x.c.z > u.b.min.z && x.c.z < u.b.max.z && x.b.min.y > u.b.min.y && x.b.min.y < u.b.max.y + .05 && x.s.y <= .6;
+    });
+    if (host) host.parts.push(x); else units.push({ ...x, parts: [x] });
+  }
+  for (const x of all) {         // doors, handles, fillers: to the unit they touch
+    if (isWall(x) || cand.includes(x)) continue;
+    let best = null, bd = .04;
+    for (const u of units) { const d = u.b.distanceToPoint(x.c); if (d < bd) { bd = d; best = u; } }
+    if (best) best.parts.push(x);
+  }
+  const owner = new Map(); units.forEach(u => u.parts.forEach(p => owner.set(p.o, u)));
+  const unitOf = m => { while (m && m.parent && m.parent !== root) m = m.parent; return owner.get(m); };
+  units.forEach(u => { u.meshes = []; u.parts.forEach(p => p.o.traverse(m => m.isMesh && u.meshes.push(m))); });
+
+  // Which wall is right behind each unit: the closest wall face in the four directions (rays against the walls only).
+  const wallObjs = [], ray = new THREE.Raycaster();   // faces only: SketchUp edges come as lines, and rays catch lines a metre away
+  all.filter(isWall).forEach(x => x.o.traverse(m => m.isMesh && wallObjs.push(m)));
+  const SIDES = { "x-": new THREE.Vector3(-1, 0, 0), "x+": new THREE.Vector3(1, 0, 0), "z-": new THREE.Vector3(0, 0, -1), "z+": new THREE.Vector3(0, 0, 1) };
+  const half = (u, d) => Math.abs(d.x) * u.s.x / 2 + Math.abs(d.z) * u.s.z / 2;
+  const hit = (from, d, far) => { ray.set(from, d); ray.far = far; const h = ray.intersectObjects(wallObjs, false)[0]; return h ? h.distance : Infinity; };
+  const U = new THREE.Box3(); units.forEach(u => U.union(u.b));
+  for (const u of units) {
+    let side = null, best = .35;
+    u.gaps = {};
+    for (const k in SIDES) { const g = hit(u.c, SIDES[k], half(u, SIDES[k]) + .5) - half(u, SIDES[k]); u.gaps[k] = Math.round(g * 100); if (g < best) { best = g; side = k; } }
+    if (!side) {                 // no walls in the model: the nearest side of the kitchen; far from all = island
+      best = .5;
+      for (const k in SIDES) { const g = k === "x-" ? u.b.min.x - U.min.x : k === "x+" ? U.max.x - u.b.max.x : k === "z-" ? u.b.min.z - U.min.z : U.max.z - u.b.max.z;
+        if (g < best) { best = g; side = k; } }
+    }
+    u.side = side || "island";
+  }
+
+  // Where he stands: the middle of the room at 160 cm; with no walls around, 2.2 m in front of the units.
+  const c = U.getCenter(new THREE.Vector3()), eye = new THREE.Vector3(c.x, floor + 1.6, c.z);
+  const has = k => units.some(u => u.side === k);
+  for (const a of ["x", "z"]) {
+    const lo = hit(eye, SIDES[a + "-"], 8), hi = hit(eye, SIDES[a + "+"], 8);
+    if (lo < 8 && hi < 8 && lo + hi < 7) eye[a] += (hi - lo) / 2;
+    else if (has(a + "+") && !has(a + "-")) eye[a] = U.max[a] - 2.2;
+    else if (has(a + "-") && !has(a + "+")) eye[a] = U.min[a] + 2.2;
+  }
+
+  // Walls: the units on each, numbered left to right as he faces it, by row (bottom, top, tall).
+  const walls = [];
+  const names = all.filter(x => /window|شباك/i.test(x.name));
+  for (const k of ["x+", "z-", "x-", "z+", "island"]) {
+    const us = units.filter(u => u.side === k); if (!us.length) continue;
+    const box = new THREE.Box3(); us.forEach(u => box.union(u.b));
+    const wc = box.getCenter(new THREE.Vector3());
+    const f = k === "island" ? new THREE.Vector3(wc.x - eye.x, 0, wc.z - eye.z) : SIDES[k].clone();
+    if (f.lengthSq() < 1e-4) f.set(0, 0, -1); f.normalize();
+    const r = new THREE.Vector3(-f.z, 0, f.x);
+    // what names the wall: first the units themselves (oven, washer…), then any small piece or the window on it
+    const strong = [], weak = us.map(u => u.parts.map(p => p.name).join(" ")).join(" ") + " " +
+      (k === "island" ? "" : names.filter(x => Math.abs((x.c.x - wc.x) * f.x + (x.c.z - wc.z) * f.z) < .6).map(x => x.name).join(" "));
+    const w = { k, f, r, wc, box, units: us, strong, weak, name: k === "island" ? "الجزيرة" : "" };
+    const n = {};
+    us.sort((a, b) => a.c.dot(r) - b.c.dot(r)).forEach(u => {
+      const up = u.b.min.y - floor, tall = u.s.y >= 1.5;
+      const row = tall ? "دولاب طويل" : up > .6 ? "علوية" : "سفلية";
+      let ap = applOf(u.name) || applOf(u.parts.filter(p => p.s.y >= .3).map(p => p.name).join(" ")) || applOf(u.parts.map(p => p.name).join(" "));
+      if (ap === "الشباك") ap = null;
+      if (ap) strong.push(ap); else n[row] = (n[row] || 0) + 1;
+      u.wall = w; u.label = (ap || row + " " + n[row]) + " · " + Math.round((Math.abs(r.x) * u.s.x + Math.abs(r.z) * u.s.z) * 100) + " سم";
+    });
+    walls.push(w);
+  }
+  for (const by of WALL_BY) {
+    const free = walls.filter(w => !w.name);
+    const w = free.find(w => w.strong.includes(by)) || free.find(w => APPL.some(a => a[1] === by && a[0].test(w.weak)));
+    if (w) w.name = "حيطة " + by;
+  }
+  let i = 0; walls.forEach(w => { if (!w.name) w.name = "الحيطة " + (++i); });
+  walls.sort((a, b) => (WALL_BY.indexOf(a.name.slice(5)) + 1 || 99) - (WALL_BY.indexOf(b.name.slice(5)) + 1 || 99));
+  return { units, walls, eye, floor, unitOf, hit };
+}
+
+async function build3d(v, src) {
+  const [THREE, { GLTFLoader }] = await Promise.all([import("three"), import("three/addons/loaders/GLTFLoader.js")]);
+  const bar = v.querySelector(".load i");
+  const gltf = await new Promise((ok, no) => new GLTFLoader().load(src, ok, e => { if (e.total) bar.style.setProperty("--p", Math.round(e.loaded / e.total * 100) + "%"); }, no));
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0xe9e5df);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xd9d2c7, 2.2));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.2); sun.position.set(3, 6, 2); scene.add(sun);
+  scene.add(gltf.scene); gltf.scene.updateMatrixWorld(true);
+  // SketchUp shows both sides of every face; so do we (and the wall rays need the inside faces).
+  gltf.scene.traverse(m => m.isMesh && [].concat(m.material).forEach(x => x.side = THREE.DoubleSide));
+  const K = read3d(THREE, gltf.scene);
+  if (!K.units.length) throw new Error("no units in the model");
+
+  const canvas = v.querySelector("canvas"), card = v.querySelector(".unit");
+  const ren = new THREE.WebGLRenderer({ canvas, antialias: true });
+  ren.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const cam = new THREE.PerspectiveCamera(70, 1, .05, 60); cam.position.copy(K.eye); cam.rotation.order = "YXZ";
+  let yaw = 0, pitch = -.12, fov = 70, anim = null, dirty = true, raf = 0, sel = null, W = 0, H = 0;
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const frame = t => {
+    raf = requestAnimationFrame(frame);
+    if (canvas.clientWidth !== W || canvas.clientHeight !== H) { W = canvas.clientWidth; H = canvas.clientHeight; ren.setSize(W, H, false); cam.aspect = W / H; dirty = true; }
+    if (anim) { const k = Math.min(1, (t - (anim.t0 = anim.t0 || t)) / 650), e = 1 - Math.pow(1 - k, 3);
+      yaw = anim.y0 + (anim.y1 - anim.y0) * e; pitch = anim.p0 + (anim.p1 - anim.p0) * e; fov = anim.f0 + (anim.f1 - anim.f0) * e;
+      cam.position.lerpVectors(anim.e0, anim.e1, e);
+      if (k === 1) anim = null; dirty = true; }
+    if (!dirty) return; dirty = false;
+    cam.rotation.set(pitch, yaw, 0); cam.fov = fov; cam.updateProjectionMatrix(); ren.render(scene, cam);
+  };
+  V3D.stop = () => cancelAnimationFrame(raf);
+  V3D.go = () => { cancelAnimationFrame(raf); dirty = true; raf = requestAnimationFrame(frame); };
+
+  // Face a wall: turn (the short way), aim at its units, and widen the view so the whole wall fits when it can.
+  const chips = v.querySelector(".walls");
+  chips.innerHTML = K.walls.map((w, i) => `<button data-i="${i}">${w.name}</button>`).join("");
+  const face = (w, now) => {
+    let y1 = Math.atan2(-w.f.x, -w.f.z); while (y1 - yaw > Math.PI) y1 -= 2 * Math.PI; while (y1 - yaw < -Math.PI) y1 += 2 * Math.PI;
+    // he steps sideways to stand in front of the middle of that wall (same distance from it as the room's middle)
+    const e1 = K.eye.clone(); if (w.k !== "island") e1.addScaledVector(w.r, (w.wc.x - e1.x) * w.r.x + (w.wc.z - e1.z) * w.r.z);
+    let d = Math.max(.6, Math.abs((w.wc.x - e1.x) * w.f.x + (w.wc.z - e1.z) * w.f.z));
+    const span = Math.abs(w.r.x) * (w.box.max.x - w.box.min.x) + Math.abs(w.r.z) * (w.box.max.z - w.box.min.z);
+    // on a narrow phone he steps back (never through the wall behind him) until the whole wall fits
+    const need = (span / 2 + .25) / (Math.tan(44 * Math.PI / 180) * (cam.aspect || 1));
+    if (need > d) { const back = new THREE.Vector3(-w.f.x, 0, -w.f.z).normalize(), room = K.hit(e1, back, 20) - .3;
+      const step = Math.max(0, Math.min(need - d, room)); e1.addScaledVector(back, step); d += step; }
+    const hf = 2 * Math.atan((span / 2 + .25) / d), vf = 2 * Math.atan(Math.tan(hf / 2) / (cam.aspect || 1)) * 180 / Math.PI;
+    const p1 = clamp(Math.atan2(w.wc.y - e1.y, d), -.4, .1), f1 = clamp(vf, 55, 88);
+    if (now) { yaw = y1; pitch = p1; fov = f1; cam.position.copy(e1); dirty = true; }
+    else anim = { y0: yaw, y1, p0: pitch, p1, f0: fov, f1, e0: cam.position.clone(), e1 };
+    chips.querySelectorAll("button").forEach(b => b.classList.toggle("on", K.walls[+b.dataset.i] === w));
+  };
+  chips.querySelectorAll("button").forEach(b => b.onclick = () => { face(K.walls[+b.dataset.i]); });
+
+  // Pick a unit: copper on it, its card at the bottom.
+  const copper = new THREE.Color(0xa8714a);
+  const light = (u, on) => u.meshes.forEach(m => {
+    if (on) { m.userData.m0 = m.material;
+      const mk = x => { const c = x.clone(); if (c.emissive) { c.emissive.copy(copper); c.emissiveIntensity = .7; } else c.color.lerp(copper, .65); return c; };
+      m.material = Array.isArray(m.material) ? m.material.map(mk) : mk(m.material); }
+    else if (m.userData.m0) { [].concat(m.material).forEach(x => x.dispose()); m.material = m.userData.m0; delete m.userData.m0; }
+  });
+  const choose = u => {
+    if (sel) light(sel, false); sel = u; dirty = true;
+    if (!u) { card.hidden = true; return; }
+    light(u, true);
+    card.querySelector("b").textContent = u.label; card.querySelector("small").textContent = u.wall.name;
+    card.hidden = false;
+    // the card covers the bottom: tilt the view so the picked unit sits a little above the middle
+    const p = u.c.clone().project(cam);
+    if (p.y < -.2 || p.y > .7) {
+      const hd = Math.hypot(u.c.x - cam.position.x, u.c.z - cam.position.z);
+      const p1 = clamp(Math.atan2(u.c.y - cam.position.y, hd) - fov * Math.PI / 180 * .12, -1.2, 1.2);
+      anim = { y0: yaw, y1: yaw, p0: pitch, p1, f0: fov, f1: fov, e0: cam.position.clone(), e1: cam.position.clone() };
+    }
+    chips.querySelectorAll("button").forEach(b => b.classList.toggle("on", K.walls[+b.dataset.i] === u.wall));
+  };
+  card.querySelector(".btn").onclick = () => {
+    if (!sel) return;
+    const t = sel.wall.name + " · " + sel.label;
+    if (!V3D.picks.includes(t)) V3D.picks.push(t);
+    choose(null); close3d();
+    if (q("#editBtn") && !q("#editBtn").hidden) q("#editBtn").click();
+    drawPicks(); if (q("#editBox")) q("#editBox").scrollIntoView({ block: "start", behavior: "smooth" });
+  };
+  const caster = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  const tap = e => {
+    const r = canvas.getBoundingClientRect();
+    ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+    caster.setFromCamera(ndc, cam);
+    const h = caster.intersectObject(gltf.scene, true).find(x => x.object.isMesh);
+    const u = h && K.unitOf(h.object);
+    choose(u && u !== sel ? u : null);
+  };
+
+  // Look around: one finger turns, two fingers zoom; a short tap picks.
+  const pts = new Map(); let down = null, pinch0 = 0, fov0 = fov;
+  const tip = v.querySelector(".tip");
+  canvas.onpointerdown = e => {
+    canvas.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); anim = null;
+    if (pts.size === 1) down = { t: performance.now(), moved: 0 };
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); fov0 = fov; down = null; }
+  };
+  canvas.onpointermove = e => {
+    const p = pts.get(e.pointerId); if (!p) return;
+    const dx = e.clientX - p[0], dy = e.clientY - p[1]; pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; fov = clamp(fov0 * pinch0 / Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1])), 30, 90); dirty = true; return; }
+    const s = fov / 70 * .0055;
+    yaw += dx * s; pitch = clamp(pitch + dy * s, -1.2, 1.2); dirty = true;
+    if (down) down.moved += Math.abs(dx) + Math.abs(dy);
+    if (down && down.moved > 20) tip.style.opacity = 0;
+  };
+  const up = e => {
+    if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId);
+    if (down && pts.size === 0 && down.moved < 8 && performance.now() - down.t < 500) tap(e);
+    if (pts.size === 0) down = null;
+  };
+  canvas.onpointerup = up; canvas.onpointercancel = up;
+  canvas.onwheel = e => { e.preventDefault(); anim = null; fov = clamp(fov * (1 + e.deltaY * .001), 30, 90); dirty = true; };
+
+  v.querySelector(".load").hidden = true;
+  cam.aspect = (canvas.clientWidth || 1) / (canvas.clientHeight || 1);
+  face(K.walls[0], true);
+  V3D.go();
+  window.__k3d = K;   // for testing
+}
+
 async function record(what, extra) {
   const when = stamp(new Date());
   const url = LIVE ? API + "answer" : C.accept_url;
