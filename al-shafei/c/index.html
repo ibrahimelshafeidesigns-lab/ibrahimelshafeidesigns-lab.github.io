@@ -40,6 +40,8 @@ h1 { font: 400 30px/1.35 var(--ar-serif); margin: 54px 0 2px; text-align: center
 .card { margin: 0; }
 .card.main { margin-top: 48px; text-align: center; }
 .card h2 { font: 400 13px/1 var(--latin); font-family: var(--sans); font-weight: 400; letter-spacing: .08em; color: var(--copper); margin: 0 0 18px; }
+.ptotal { display: flex; align-items: baseline; justify-content: center; gap: 14px; margin-top: 34px; border-top: 1px solid var(--line); padding-top: 20px; }
+.ptotal > span { font-size: 18px; color: var(--ink); } .ptotal .big { margin: 0; font-size: 44px; }
 .big { font: 300 52px/1.05 var(--serif); letter-spacing: .01em; margin: 6px 0 10px; direction: ltr; unicode-bidi: isolate; }
 .when { font: 400 22px/1.5 var(--ar-serif); margin: 6px 0 16px; color: var(--ink); }
 /* folded hands at the end of the line: grey, small, a little apart */
@@ -935,7 +937,7 @@ function home() {
       ${(C.payments || []).map(p => `<div class="row"><span>${p.label} ${p.pct}%</span><span>${money(p.amount)}</span></div>`).join("")}
       <div class="row"><span>التسليم</span><span>${C.quote.days || "45 يوم من المقدم"}</span></div>
       ${(said("terms_objection") || localStorage.getItem("obj:" + jid())) ? `<p class="t sent">ملاحظتك عندنا، هنرد عليك.</p>` : ""}
-      <div class="big" style="margin-top:34px">${bigMoney(C.quote.total)}</div>
+      <div class="ptotal"><span>الإجمالي</span><div class="big">${bigMoney(C.quote.total)}</div></div>
       <div class="tick"><label class="box"><input type="checkbox" id="tickTerms"><i></i></label><span><label for="tickTerms">أوافق على</label> <a href="#terms">الشروط والأحكام</a></span></div>
       <button class="btn yes" id="okPrice" disabled>أوافق على السعر</button></div>`;
 
