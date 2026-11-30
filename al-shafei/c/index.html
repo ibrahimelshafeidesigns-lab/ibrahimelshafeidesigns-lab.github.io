@@ -154,6 +154,9 @@ ul.miss li:last-child { border-bottom: 1px solid var(--line); }
 #v3d .extras { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px; direction: rtl; }
 #v3d .extras button { height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid var(--line); background: #fff; font: 400 13px var(--sans); color: var(--ink); cursor: pointer; }
 #v3d .extras button.on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+#v3d .extras small { margin-inline-start: 6px; font-size: 11px; color: var(--copper); }
+#v3d .extras button.on small { color: #e7c3a6; }
+#v3d .fronts small { direction: rtl; white-space: nowrap; }
 #v3d .shop .put { display: block; width: calc(100% - 32px); margin: 16px 16px 0; background: var(--ink); color: var(--paper); }
 #v3d .shop .put:disabled { opacity: .35; }
 #v3d .bar.shopping .walls { display: none; }
@@ -791,7 +794,7 @@ const WALL_BY = ["الحوض", "البوتاجاز", "التلاجة", "الغس
 // ---- The unit "store" (Ibrahim 2026-11-30: «each cabinet can change its type like a shopping store, the IKEA approach»).
 // As in IKEA's planner: the box stays, he picks how its face looks (doors, drawers, lift-up, glass, open, pull-out) from
 // drawn pictures sized like his unit, then what goes inside, sees it on the unit in the 3D, and it goes into a basket of
-// changes («تعديلاتك») that he sends in one go with the design edit. No prices here: only how it moves the price.
+// changes («تعديلاتك») that he sends in one go with the design edit. Each choice shows its price difference (PRICE below).
 // A face is rows top to bottom: [height share, how many side by side, kind].
 const FRONTS = {
   d1: ["ضلفة واحدة", w => [[1, 1, "door"]]],
@@ -809,14 +812,50 @@ const FRONTS = {
   tdr: ["ضلف وتحتها أدراج", w => [[.55, w >= 60 ? 2 : 1, "door"], [.15, 1, "drawer"], [.15, 1, "drawer"], [.15, 1, "drawer"]]],
   tov: ["فرن وميكروويف", w => [[.3, 1, "lift"], [.17, 1, "micro"], [.3, 1, "oven"], [.23, 1, "drawer"]]],
 };
-// how the face moves the price against plain doors (drawers need runners, pull-outs and lift-ups their own fittings)
-const costOf = rows => rows.reduce((s, [, n, k]) => s + (k === "drawer" ? 1 : k === "pull" ? 2 : k === "lift" || k === "glass" ? n : 0), 0);
-const costWord = (c, c0) => c <= c0 ? "نفس السعر تقريبًا" : c - c0 <= 2 ? "أغلى شوية" : "أغلى";
-const EXTRAS = {
-  "سفلية": ["سلة قمامة سحاب", "درج جوه الضلفة", "مقسّم معالق للدرج", "رف زيادة"],
-  "علوية": ["مصفاة أطباق", "إضاءة تحت الوحدة", "رف زيادة", "رف زجاج"],
-  "دولاب طويل": ["رفوف سحاب", "إضاءة جوه", "رف زيادة"],
+// Real prices (Ibrahim 2026-11-30 «add real prices to each option»): the client price of each choice = the shop's cost from the
+// plugin price list (hardware_library.json, 2026-11) × 2, the plugin's quote rule, rounded to 50. A choice is priced against the
+// same unit with plain doors. A client's own "prices" in his JSON (same keys) overrides any line. Tables by width: {mm: EGP}.
+const PRICE = {
+  door: 150,            // 2 hinges + a handle
+  drawer: 1900,         // undermount runner pair + the drawer box + a handle
+  lift: 1200,           // lift-up arms in place of hinges
+  glass_m2: 2500,       // aluminium frame + glass, per m² of door, above a plain door
+  open: 350,            // the doors go; a shelf and a finished inside come in
+  pull: { 150: 5600, 200: 6400, 300: 7600 },                                   // bottle pull-out (كيلر)
+  pantry: { 300: 24000, 400: 27000, 450: 28000, 500: 30000, 600: 32000 },      // larder pull-out
+  bin: { 300: 3600, 400: 4200, 450: 4400, 500: 4800, 600: 5200 },
+  inner_drawer: 1800,
+  cutlery: { 300: 900, 400: 1100, 450: 1200, 500: 1300, 600: 1500, 800: 1900, 900: 2200 },
+  shelf: 350,
+  drainer: { 600: 4400, 800: 5200, 900: 5800 },
+  led: 1000,
+  glass_shelf: 800,
+  pull_shelves: { 300: 4600, 400: 5000, 450: 5000, 500: 5400, 600: 6000, 800: 6800, 900: 7200 },
 };
+const priceOf = (k, wcm) => {    // one line of the table for a unit this wide (the biggest size that fits, else the smallest)
+  const v = C && C.prices && C.prices[k] != null ? C.prices[k] : PRICE[k];
+  if (typeof v !== "object") return +v || 0;
+  const ks = Object.keys(v).map(Number).sort((a, b) => a - b), fit = ks.filter(x => x <= wcm * 10);
+  return v[fit.length ? fit[fit.length - 1] : ks[0]];
+};
+const r50 = n => Math.round(n / 50) * 50;
+function faceCost(rows, u, hcm) {
+  return rows.reduce((s, [h, n, k]) => s + (
+    k === "door" ? n * priceOf("door") : k === "drawer" ? n * priceOf("drawer") : k === "lift" ? n * priceOf("lift") :
+    k === "glass" ? n * priceOf("door") + priceOf("glass_m2") * (u.cm / 100) * (h * hcm / 100) :
+    k === "pull" ? priceOf(u.row === "دولاب طويل" ? "pantry" : "pull", u.cm) : k === "open" ? priceOf("open") / rows.length : 0), 0);
+}
+const plainRows = u => u.row === "دولاب طويل" ? FRONTS.t2[1](u.cm) : [[1, u.cm >= 60 ? 2 : 1, "door"]];
+const frontDelta = (key, u, hcm) => key ? r50(faceCost(FRONTS[key][1](u.cm), u, hcm) - faceCost(plainRows(u), u, hcm)) : 0;
+const priceWord = d => Math.abs(d) < 200 ? "نفس السعر" : d > 0 ? "+ " + money(d) : "أوفر " + money(-d);
+const EXTRAS = {
+  "سفلية": [["سلة قمامة سحاب", "bin"], ["درج جوه الضلفة", "inner_drawer"], ["مقسّم معالق للدرج", "cutlery"], ["رف زيادة", "shelf"]],
+  "علوية": [["مصفاة أطباق", "drainer"], ["إضاءة تحت الوحدة", "led"], ["رف زيادة", "shelf"], ["رف زجاج", "glass_shelf"]],
+  "دولاب طويل": [["رفوف سحاب", "pull_shelves"], ["إضاءة جوه", "led"], ["رف زيادة", "shelf"]],
+};
+const extraPrice = (u, name) => { const x = (EXTRAS[u.row] || []).find(e => e[0] === name); return x ? r50(priceOf(x[1], u.cm)) : 0; };
+const unitH = u => Math.max(30, Math.round((u.b.max.y - u.b.min.y) * 100) - (u.row === "سفلية" ? 14 : 0));
+const choiceDelta = (u, key, extras) => frontDelta(key, u, unitH(u)) + extras.reduce((s, x) => s + extraPrice(u, x), 0);
 const NO_STORE = ["الغسالة", "التلاجة", "غسالة الأطباق", "الشفاط"];   // a machine: only a written change
 function frontsFor(u) {          // the faces that fit this unit (width in cm, row, and what sits in it)
   const w = u.cm, ap = u.ap;
@@ -857,7 +896,8 @@ function drawFront(cv, rows, row, W, H) {
   return cv;
 }
 const frontPic = (rows, row, wcm, hcm) => { const H = 150, W = Math.round(Math.max(50, Math.min(190, H * wcm / hcm))); return drawFront(document.createElement("canvas"), rows, row, W, H).toDataURL(); };
-const changeText = (u, key, extras) => u.wall.name + " · " + u.label + " ← " + [key ? FRONTS[key][0] : "", ...extras].filter(Boolean).join(" + ");
+const changeText = (u, key, extras) => { const d = choiceDelta(u, key, extras);
+  return u.wall.name + " · " + u.label + " ← " + [key ? FRONTS[key][0] : "", ...extras].filter(Boolean).join(" + ") + (Math.abs(d) >= 200 ? " (" + priceWord(d) + ")" : ""); };
 
 function drawPicks() {
   const w = q("#editWhere"); if (!w) return;
@@ -1089,7 +1129,9 @@ async function build3d(v, src) {
     mesh.position.copy(c); mesh.lookAt(c.clone().sub(f));
     scene.add(mesh); marks.set(k, mesh);
   };
-  const drawCart = () => { const n = V3D.picks.length; cart.hidden = !n; cart.textContent = "ابعت تعديلاتك · " + n; if (n) tip.style.opacity = 0; };
+  const drawCart = () => {
+    const n = V3D.picks.length, sum = Object.entries(V3D.choice).reduce((s, [k, c]) => { const u = U3.get(k); return s + (u ? choiceDelta(u, c.key, c.extras) : 0); }, 0);
+    cart.hidden = !n; cart.textContent = "ابعت تعديلاتك · " + n + (Math.abs(sum) >= 200 ? " · " + priceWord(sum) : ""); if (n) tip.style.opacity = 0; };
   cart.onclick = toEdit;
   V3D.drop = t => { const k = t.split(" ← ")[0], u = U3.get(k); delete V3D.choice[k]; if (u) layFront(u, null); drawCart(); };
   V3D.clear = () => { [...marks.keys()].forEach(k => { const u = U3.get(k); if (u) layFront(u, null); }); V3D.choice = {}; drawCart(); };
@@ -1105,21 +1147,23 @@ async function build3d(v, src) {
   const openShop = u => {
     const k = keyOf(u), was = V3D.choice[k] || { key: null, extras: [] }, keys = frontsFor(u);
     let key = was.key; const extras = new Set(was.extras);
-    const hcm = Math.max(30, Math.round((u.b.max.y - u.b.min.y) * 100) - (u.row === "سفلية" ? 14 : 0));
+    const hcm = unitH(u);
     shopU = u; card.hidden = true; shop.hidden = false;
     shop.innerHTML = `<h4><span>${esc(u.label)}</span><button class="back" aria-label="رجوع">✕</button></h4>
       ${keys.length ? `<h5>شكل الوش</h5><div class="fronts"><button data-k=""><span class="keep">✓</span>زي ما هو<small>اللي في التصميم</small></button>${keys.map(x => {
         const rows = FRONTS[x][1](u.cm);
-        return `<button data-k="${x}"><img src="${frontPic(rows, u.row, u.cm, hcm)}" alt="">${FRONTS[x][0]}<small>${costWord(costOf(rows), 0)}</small></button>`; }).join("")}</div>` : ""}
-      ${EXTRAS[u.row] ? `<h5>من جوه</h5><div class="extras">${EXTRAS[u.row].map(x => `<button>${x}</button>`).join("")}</div>` : ""}
-      <button class="btn put">حطها في تعديلاتي</button><p class="hint">لو السعر هيتغيّر بنقولك مع التصميم الجديد، قبل ما نبدأ</p>`;
+        return `<button data-k="${x}"><img src="${frontPic(rows, u.row, u.cm, hcm)}" alt="">${FRONTS[x][0]}<small>${priceWord(frontDelta(x, u, hcm))}</small></button>`; }).join("")}</div>` : ""}
+      ${EXTRAS[u.row] ? `<h5>من جوه</h5><div class="extras">${EXTRAS[u.row].map(([x]) => `<button data-x="${x}">${x}<small>+ ${money(extraPrice(u, x))}</small></button>`).join("")}</div>` : ""}
+      <button class="btn put">حطها في تعديلاتي</button><p class="hint">أسعار تقريبية: الفرق عن وحدة بضلف عادية. السعر النهائي بيتأكد مع التصميم الجديد قبل ما نبدأ</p>`;
     const paint = () => {
       shop.querySelectorAll(".fronts button").forEach(b => b.classList.toggle("on", (b.dataset.k || null) === key));
-      shop.querySelectorAll(".extras button").forEach(b => b.classList.toggle("on", extras.has(b.textContent)));
-      shop.querySelector(".put").disabled = !key && !extras.size && !was.key && !was.extras.length;
+      shop.querySelectorAll(".extras button").forEach(b => b.classList.toggle("on", extras.has(b.dataset.x)));
+      const put = shop.querySelector(".put"), d = choiceDelta(u, key, [...extras]);
+      put.disabled = !key && !extras.size && !was.key && !was.extras.length;
+      put.textContent = "حطها في تعديلاتي" + (key || extras.size ? " · " + priceWord(d) : "");
     };
     shop.querySelectorAll(".fronts button").forEach(b => b.onclick = () => { key = b.dataset.k || null; layFront(u, key); paint(); });
-    shop.querySelectorAll(".extras button").forEach(b => b.onclick = () => { extras.has(b.textContent) ? extras.delete(b.textContent) : extras.add(b.textContent); paint(); });
+    shop.querySelectorAll(".extras button").forEach(b => b.onclick = () => { const x = b.dataset.x; extras.has(x) ? extras.delete(x) : extras.add(x); paint(); });
     shop.querySelector(".back").onclick = () => { closeShop(); face(u.wall); choose(u); };
     shop.querySelector(".put").onclick = () => {
       const i = V3D.picks.findIndex(p => p.split(" ← ")[0] === k); if (i >= 0) V3D.picks.splice(i, 1);
