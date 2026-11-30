@@ -75,6 +75,9 @@ p.t { font-size: 15px; line-height: 1.9; margin: 6px auto; color: #5c5650; max-w
 .slots.times .slot { padding: 14px 6px; animation: rise .5s cubic-bezier(.2,.7,.2,1) both; }
 .slot.on { border-color: var(--ink); background: var(--ink); color: var(--paper); } .slot.on span { color: #cfc8bf; }
 #addr, #askText, #obj select, #obj textarea { width: 100%; margin-top: 10px; padding: 14px 2px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; font: 300 15px/1.6 var(--sans); color: var(--ink); resize: none; outline: none; }
+.place { margin-top: 30px; padding: 16px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.place .t { margin: 6px 0 0; }
+.placeBtns { display: flex; gap: 22px; justify-content: center; margin-top: 10px; }
 #addr:focus, #askText:focus, #obj textarea:focus { border-color: var(--ink); }
 .mapbox { position: relative; height: 280px; margin-top: 26px; border: 1px solid var(--line); border-radius: 2px; overflow: hidden; }
 #map { position: absolute; inset: 0; background: #ece8e1; }
@@ -111,6 +114,29 @@ ul.miss li:last-child { border-bottom: 1px solid var(--line); }
 .mi .thumbs img { width: 56px; height: 56px; object-fit: cover; border-radius: 2px; flex: none; }
 #editBox textarea, .match textarea { width: 100%; margin-top: 18px; padding: 14px 2px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; font: 300 15px/1.6 var(--sans); color: var(--ink); resize: none; outline: none; }
 #editBox .mi { margin-top: 14px; }
+#wallsView { position: fixed; inset: 0; z-index: 3000; background: var(--paper, #f7f5f1); display: flex; flex-direction: column; padding: 14px 16px 18px; box-sizing: border-box; }
+#wallsView .wtop { display: flex; align-items: center; justify-content: space-between; font: 400 16px var(--sans); color: var(--ink); }
+#wallsView .wtop button { width: 40px; height: 40px; border: 0; background: none; font-size: 20px; color: var(--ink); cursor: pointer; }
+#wallsView .wtop span { width: 40px; }
+#wallsView .wtabs { display: flex; gap: 8px; justify-content: center; margin-top: 10px; }
+#wallsView .wtabs button { height: 34px; padding: 0 14px; border: 1px solid var(--line); border-radius: 17px; background: none; font: 400 14px var(--sans); color: var(--ink); cursor: pointer; }
+#wallsView .wtabs button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+#wallsView .wpaint { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; margin-top: 12px; }
+#wallsView .wpaint svg { width: 100%; height: 100%; max-height: 52vh; }
+#wallsView svg * { fill: none; stroke: var(--ink); stroke-width: 1.2; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+#wallsView svg .cl { stroke: var(--mute, #999); }
+#wallsView svg .hit { stroke: none; fill: transparent; cursor: pointer; }
+#wallsView svg .bay.sel .hit { fill: rgba(176,122,79,.14); }
+#wallsView svg .bay.new path, #wallsView svg .bay.new rect:not(.hit) { stroke: var(--copper); }
+#wallsView svg text { fill: var(--mute, #888); stroke: none; font: 400 11px var(--sans); }
+#wallsView .hint { text-align: center; margin: 8px 0 0; }
+#wallsView .wopts { display: flex; gap: 8px; overflow-x: auto; margin-top: 10px; scrollbar-width: none; }
+#wallsView .wopts button { flex: 0 0 64px; border: 0; background: none; padding: 0; font: 400 12px var(--sans); color: var(--ink); cursor: pointer; }
+#wallsView .wopts svg { width: 64px; height: 120px; display: block; background: #fff; outline: 2px solid var(--line); outline-offset: -2px; border-radius: 2px; }
+#wallsView .wopts button.on svg { outline-color: var(--copper); }
+#wallsView .wopts button.on span { color: var(--copper); }
+#wallsView .wopts span { display: block; margin-top: 4px; }
+#wallsView #wSend { margin-top: 12px; }
 #editBox > .t { margin-top: 26px; }
 .brief .bq { display: block; }
 .brief .q { margin: 0 0 4px; font-size: 15px; color: var(--ink); }
@@ -252,6 +278,14 @@ body.terms #terms { display: block; }
 .label { text-align: right; font: 400 12px var(--sans); letter-spacing: .08em; color: var(--copper); margin: 36px 0 10px; }
 .label.total { text-align: center; margin-top: 48px; }
 .label + .row { margin-top: 0 !important; }
+.tick { display: flex; align-items: center; gap: 12px; margin-top: 34px; }
+.tick .btn { flex: 1; margin: 0; }
+.tick label { position: relative; width: 30px; height: 30px; flex: 0 0 30px; cursor: pointer; }
+.tick input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.tick i { position: absolute; inset: 0; border: 1.5px solid var(--copper); border-radius: 6px; }
+.tick input:checked + i { background: var(--copper); }
+.tick input:checked + i:after { content: "✓"; position: absolute; inset: 0; color: #fff; font: 600 17px/27px sans-serif; text-align: center; }
+.tick + .btn { margin-top: 14px; }
 .terms2 { margin-top: 26px; text-align: right; }
 .terms2 p { font-size: 13px; line-height: 1.8; color: var(--mute); margin: 0 0 6px; }
 .terms2 b { font-weight: 400; color: var(--ink); margin-left: 10px; }
@@ -305,7 +339,7 @@ body.terms #terms, body:not(.terms) #home { animation: fade .5s ease both; }
 .match .types button.on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 .match #moreSend { margin-top: 18px; }
 .linkish { display: block; margin: 16px auto 0; border: 0; background: none; font: inherit; font-size: 14px; color: var(--mute, #888); text-decoration: underline; cursor: pointer; }
-.permit { margin-top: 26px; } .permit .hint { margin-bottom: 10px; }
+.permit { margin-top: 26px; } .permit .hint { margin-bottom: 10px; } .permit .linkish { display: inline-block; margin-top: 10px; cursor: pointer; }
 .demo { text-align: center; font: 300 11px var(--sans); color: var(--mute); margin: 12px 0 22px; }
 .demo button { font: inherit; color: var(--copper); background: none; border: 0; padding: 0 6px; cursor: pointer; text-decoration: underline; }
 </style>
@@ -397,6 +431,16 @@ function viewOf(R, k) {
 }
 function setRoot(R) { ROOT = R; const ws = works(R), k = ws.findIndex(w => !paidW(w)); J = k < 0 ? ws.length - 1 : k; C = viewOf(R, J); }
 const jid = (j = J) => j ? id + "~" + j : id;   // this phone's own record of his taps, per work
+// The place of his last visit (another work on this link), so a new visit doesn't ask for the address again.
+function savedPlace() {
+  const ws = works(ROOT);
+  for (let i = ws.length - 1; i >= 0; i--) {
+    if (i === J) continue;
+    const b = JSON.parse(localStorage.getItem("visit:" + jid(i)) || "null") || ws[i].visit;
+    if (b && (b.address || b.map)) return b;
+  }
+  return DEMO && J ? { address: "التجمع الخامس، الحي الأول، عمارة 12، الدور 3، شقة 6", map: "https://maps.google.com/?q=30.008100,31.428300" } : null;
+}
 // What he can add after a deposit.
 // Add more work = the same unit cards with a drawn outline as the client's first brief form (Ibrahim 2026-11-30: no pictures,
 // "cards with an icon of that cabinet ... like the first link"); icons copied from workers\brief.html ICON.
@@ -682,9 +726,13 @@ function home() {
         <textarea id="askText" rows="2" placeholder="إمتى يناسبك؟ مثلاً: الجمعة بعد العصر"></textarea>
         <button class="btn go" id="askSend" disabled>ابعت</button>
       </div>`}
+      ${(() => { const sp = savedPlace(); return sp ? `<div class="place" id="place"><p class="label">مكان المعاينة</p>
+        <p class="t">${esc(sp.address || "المكان اللي على الخريطة")}</p>
+        <div class="placeBtns">${sp.map ? `<a class="linkish" href="${sp.map}" target="_blank" rel="noopener">شوفه على الخريطة</a>` : ""}<button class="linkish" id="newPlace">مكان تاني؟</button></div></div>` : ""; })()}
+      <div id="placeNew"${savedPlace() ? " hidden" : ""}>
       <div class="mapbox"><div id="map"></div><div class="pin wait" id="pin"></div><button id="me" aria-label="موقعي"><i></i></button><button id="layer">خريطة</button></div>
       <p class="hint" id="locMsg">حرّك الخريطة لحد ما الدبوس يبقى على المكان</p>
-      <textarea id="addr" rows="2" placeholder="العنوان بالتفصيل (الدور، الشقة)"></textarea>
+      <textarea id="addr" rows="2" placeholder="العنوان بالتفصيل (الدور، الشقة)"></textarea></div>
       <button class="btn yes" id="okVisit" disabled>تأكيد الحجز</button></div>`;
   }
 
@@ -701,8 +749,9 @@ function home() {
       ${ps.length > 1 ? `<div class="gdots">${ps.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : ""}` : ""}
       <p class="t">${C.design.text || ""}</p>
       ${C.design.link && !ps.length ? `<a class="btn line" href="${C.design.link}" style="margin-top:34px">افتح التصميم</a>` : ""}
+      ${C.design.walls ? `<button class="btn walk" id="walls"><b>عندي تعديل</b><span>افتح حيطان الدريسنج وغيّر التقسيم من جوه</span></button>` : ""}
       ${C.design.model ? `<button class="btn walk" id="walk3d"><b>عندي تعديل</b><span>ادخل مطبخك 3D واختار الوحدة اللي عايز تغيّرها</span></button>` : ""}
-      <button class="btn line" id="editBtn"${C.design.model ? " hidden" : ""}>عندي تعديل</button>
+      <button class="btn line" id="editBtn"${C.design.model || C.design.walls ? " hidden" : ""}>عندي تعديل</button>
       <button class="btn yes" id="okDesign">أوافق على التصميم</button>
       <div id="editBox" hidden>
         <div class="where" id="editWhere"></div>
@@ -719,7 +768,8 @@ function home() {
       ${(C.payments || []).map(p => `<div class="row"><span>${p.label} ${p.pct}%</span><span>${money(p.amount)}</span></div>`).join("")}
       <div class="row"><span>التسليم</span><span>${C.quote.days || "45 يوم من المقدم"}</span></div>
       ${(said("terms_objection") || localStorage.getItem("obj:" + jid())) ? `<p class="t sent">ملاحظتك عندنا، هنرد عليك.</p>` : ""}
-      <a class="btn yes" href="#terms">أوافق على السعر</a></div>`;
+      <div class="tick"><label><input type="checkbox" id="tickTerms"><i></i></label><a class="btn line" href="#terms">الشروط والأحكام</a></div>
+      <button class="btn yes" id="okPrice" disabled>أوافق على السعر</button></div>`;
 
   // Stage 4, the deposit: the amount only. No tap (Ibrahim 2026-11-30): transfer details and the payment screenshot go on
   // WhatsApp; the step ends when the shop sets payments[0].paid = true (client_link.py paid).
@@ -743,9 +793,12 @@ function home() {
       ${ws.length > 1
         ? `<div class="works">${ws.map(w => `<div class="row"><span>${esc(w.project || "")}<small>المقدم ${money(w.payments[0].amount)} ✓</small></span><span><small>التركيب</small>${installDay(w)}</span></div>`).join("")}</div>`
         : `<div class="row"><span>معاد التركيب</span><span>${installDay(C)}</span></div>`}
-      <div class="permit">${accepted0("permit") ? `<p class="hint">✓ وصلنا ورق تصريح الدخول</p>` : ""}
-        <label class="btn line" id="permitBtn"><span>${accepted0("permit") ? "ابعت ورق تاني" : "الكمبوند طالب تصريح دخول؟ ارفع الورق"}</span>
-        <input type="file" accept="image/*,application/pdf" multiple hidden id="permitFiles"></label></div>
+      <div class="permit">${accepted0("permit")
+        // already sent once for this link: shown as done, never asked again (Ibrahim 2026-11-30); a quiet link if the papers change
+        ? `<div class="row"><span>✓ تصريح دخول الكمبوند</span><span><small>عندنا</small> ${esc(String(accepted0("permit")).split("·")[0].trim())}</span></div>
+        <label class="linkish" id="permitBtn"><span>الورق اتغيّر؟</span><input type="file" accept="image/*,application/pdf" multiple hidden id="permitFiles"></label>`
+        : `<label class="btn line" id="permitBtn"><span>الكمبوند طالب تصريح دخول؟ ارفع الورق</span>
+        <input type="file" accept="image/*,application/pdf" multiple hidden id="permitFiles"></label>`}</div>
       </div>`;
     const have = ws.map(w => (w.project || "").split("·")[0].trim());
     const first = have[0] || "مطبخك", mine = /^مطبخ/.test(first) ? "مطبخك" : first;
@@ -951,6 +1004,12 @@ function wire() {
       home(); window.scrollTo(0, 0);
     };
   }
+  if (q("#okPrice")) {
+    q("#tickTerms").onchange = () => q("#okPrice").disabled = !q("#tickTerms").checked;
+    q("#okPrice").onclick = async () => { const b = q("#okPrice"); b.disabled = true; b.textContent = "…";
+      if (!(await record("terms", { total: C.quote && C.quote.total }))) { b.disabled = false; b.textContent = "أوافق على السعر"; return; }
+      home(); window.scrollTo(0, 0); };
+  }
   if (q("#okDesign")) q("#okDesign").onclick = async () => { q("#okDesign").disabled = true; await record("design", {}); home(); };
   // A change to the design (Ibrahim 2026-11-30): he writes it (photos if he likes) here; Ibrahim gets it as a phone alert and
   // the page waits on «بنعدّل التصميم» until the new version is put (client_link.py put with "design" clears "edit").
@@ -958,6 +1017,7 @@ function wire() {
     let pics = []; const kinds = new Set();
     const btn = q("#editSend"), ready = () => btn.disabled = !(q("#editText").value.trim() || pics.length);
     if (q("#walk3d")) q("#walk3d").onclick = () => open3d();
+    if (q("#walls")) q("#walls").onclick = () => openWalls();
     drawPicks();
     document.querySelectorAll("#editKinds .chip").forEach(c => c.onclick = () => {
       const i = +c.dataset.i, on = !kinds.has(i);
@@ -967,7 +1027,8 @@ function wire() {
     });
     q("#editBtn").onclick = () => { q("#editBox").hidden = false; q("#editBtn").hidden = true; q("#okDesign").hidden = true; q("#editText").focus(); };
     // changed his mind: back to the approve button (Ibrahim 2026-11-30)
-    q("#editBack").onclick = () => { q("#editBox").hidden = true; q("#editBtn").hidden = !!C.design.model;
+    q("#editBack").onclick = () => { q("#editBox").hidden = true; q("#editBtn").hidden = !!(C.design.model || C.design.walls);
+      if (q("#walls")) q("#walls").innerHTML = "<b>عندي تعديل</b><span>افتح حيطان الدريسنج وغيّر التقسيم من جوه</span>";
       if (q("#walk3d")) q("#walk3d").innerHTML = "<b>عندي تعديل</b><span>ادخل مطبخك 3D واختار الوحدة اللي عايز تغيّرها</span>"; q("#okDesign").hidden = false; q("#okDesign").scrollIntoView({ block: "center", behavior: "smooth" }); };
     q("#editText").oninput = ready;
     q("#editPics").onchange = () => {
@@ -1006,7 +1067,8 @@ function wire() {
   if (q("#okVisit")) {
     // Day first, then one of the hour ranges he set for that day.
     let pick = null, hour = null, where = "";
-    const ready = () => q("#okVisit").disabled = !(pick !== null && hour && (q("#addr").value.trim() || where));
+    const saved = q("#place") ? savedPlace() : null; let useSaved = !!saved;
+    const ready = () => q("#okVisit").disabled = !(pick !== null && hour && (useSaved || q("#addr").value.trim() || where));
     document.querySelectorAll("#days .slot").forEach(b => b.onclick = () => {
       document.querySelectorAll("#days .slot").forEach(x => x.classList.remove("on"));
       b.classList.add("on"); pick = +b.dataset.i;
@@ -1032,6 +1094,8 @@ function wire() {
       };
     }
     // Map picker: opens on the client's own location; the pin stays in the middle, he moves the map under it.
+    // With a saved place it opens only when he asks for another place.
+    const initMap = () => {
     const start = C.map_center || [30.0300, 31.4700];   // fallback: New Cairo
     const map = L.map("map", { zoomControl: false, attributionControl: true }).setView(start, 13);
     // Satellite by default (streets in Egypt are thin on the plain map; the client finds his own building on the photo);
@@ -1066,9 +1130,12 @@ function wire() {
     };
     findMe(false);
     q("#me").onclick = () => findMe(true);
+    };
+    if (saved) q("#newPlace").onclick = () => { useSaved = false; q("#place").hidden = true; q("#placeNew").hidden = false; initMap(); ready(); };
+    else initMap();
     q("#okVisit").onclick = async () => {
       const slot = C.visit_slots[pick];
-      const b = { day: slot.day, time: hour, address: q("#addr").value.trim(), map: where };
+      const b = useSaved ? { day: slot.day, time: hour, address: saved.address || "", map: saved.map || "" } : { day: slot.day, time: hour, address: q("#addr").value.trim(), map: where };
       q("#okVisit").disabled = true; q("#okVisit").textContent = "…";
       if (!(await record("visit", b))) { q("#okVisit").disabled = false; q("#okVisit").textContent = "تأكيد الحجز"; return; }
       localStorage.setItem("visit:" + jid(), JSON.stringify(b));
@@ -1199,6 +1266,74 @@ function drawFront(cv, rows, row, W, H) {
 const frontPic = (rows, row, wcm, hcm) => { const H = 150, W = Math.round(Math.max(50, Math.min(190, H * wcm / hcm))); return drawFront(document.createElement("canvas"), rows, row, W, H).toDataURL(); };
 const changeText = (u, key, extras) => { const d = choiceDelta(u, key, extras);
   return u.wall.name + " · " + u.label + " ← " + [key ? FRONTS[key][0] : "", ...extras].filter(Boolean).join(" + ") + (Math.abs(d) >= 200 ? " (" + priceWord(d) + ")" : ""); };
+
+// ---- Dressing walls (Ibrahim 2026-11-30 «عندي تعديل on a dressing opens the front view of each wall to change the inside») ----
+// design.walls = [{ name, h, bays: [{ w, k }] }] in cm, k = one of BAY. He taps a section, picks what goes inside; each change
+// is drawn on the wall and goes to the same edit box as «[الحيطة 1 · قسم 2 · 60 سم ← أدراج ورفوف]».
+const BAY = { hangL: "تعليق طويل", hang2: "تعليق دورين", hangS: "تعليق وأدراج", shelves: "رفوف", drawers: "أدراج ورفوف" };
+const TOP = 40, PLINTH = 8;   // top cupboard band and plinth, cm
+function bayInside(k, x, w, y0, y1) {
+  const L = (a, b, c, d) => `<path d="M${a} ${b}L${c} ${d}"/>`, R = (a, b, c, d) => `<rect x="${a}" y="${b}" width="${c}" height="${d}"/>`;
+  const clothes = (yr, len) => { let o = L(x + 3, yr, x + w - 3, yr); for (let cx = x + 7; cx < x + w - 5; cx += 7) o += `<path class="cl" d="M${cx} ${yr}v${len}"/>`; return o; };
+  const drawers = (n, y) => { let o = ""; for (let i = 0; i < n; i++) o += R(x + 2, y - (i + 1) * 22, w - 4, 20) + L(x + w / 2 - 6, y - i * 22 - 11, x + w / 2 + 6, y - i * 22 - 11); return o; };
+  const shelves = (a, b) => { let o = ""; for (let y = a + 34; y < b - 4; y += 34) o += L(x, y, x + w, y); return o; };
+  if (k === "hangL") return clothes(y0 + 6, Math.min(140, y1 - y0 - 20));
+  if (k === "hang2") { const m = (y0 + y1) / 2; return clothes(y0 + 6, m - y0 - 16) + L(x, m, x + w, m) + clothes(m + 6, y1 - m - 16); }
+  if (k === "hangS") return clothes(y0 + 6, 90) + drawers(3, y1);
+  if (k === "drawers") return drawers(4, y1) + shelves(y0, y1 - 88);
+  return shelves(y0, y1);
+}
+function wallSvg(wall, sel, changed) {
+  const W = wall.bays.reduce((a, b) => a + b.w, 0), H = wall.h || 260; let x = 0, o = "";
+  wall.bays.forEach((b, i) => {
+    const k = changed[i] || b.k;
+    o += `<g class="bay${i === sel ? " sel" : ""}${changed[i] ? " new" : ""}" data-i="${i}"><rect class="hit" x="${x}" y="${TOP}" width="${b.w}" height="${H - TOP - PLINTH}"/>${bayInside(k, x, b.w, TOP, H - PLINTH)}
+      <text x="${x + b.w / 2}" y="${H + 16}" text-anchor="middle">${b.w}</text></g>`;
+    if (i) o += `<path d="M${x} 0V${H - PLINTH}"/>`;
+    x += b.w;
+  });
+  return `<svg viewBox="-4 -4 ${W + 8} ${H + 28}" preserveAspectRatio="xMidYMid meet"><rect x="0" y="0" width="${W}" height="${H}"/><path d="M0 ${TOP}H${W}M0 ${H - PLINTH}H${W}"/>${o}</svg>`;
+}
+const bayTile = k => `<svg viewBox="-2 -2 64 204"><rect x="0" y="0" width="60" height="200"/>${bayInside(k, 0, 60, 4, 196)}</svg>`;
+function openWalls() {
+  const walls = C.design.walls; let wi = 0, sel = null;
+  const ch = walls.map(() => ({}));   // changes per wall: bay index -> kind
+  const v = document.createElement("div"); v.id = "wallsView";
+  v.innerHTML = `<div class="wtop"><button id="wClose" aria-label="اقفل">✕</button><b>غيّر التقسيم من جوه</b><span></span></div>
+    <div class="wtabs">${walls.map((w, i) => `<button data-i="${i}">${esc(w.name || "الحيطة " + (i + 1))}</button>`).join("")}</div>
+    <div class="wpaint" id="wPaint"></div><p class="hint" id="wHint">دوس على أي قسم وغيّر اللي جواه</p>
+    <div class="wsheet" id="wSheet" hidden><div class="wopts">${Object.entries(BAY).map(([k, n]) => `<button data-k="${k}">${bayTile(k)}<span>${n}</span></button>`).join("")}</div></div>
+    <button class="btn yes" id="wSend" disabled>ابعت تعديلاتك</button>`;
+  document.body.appendChild(v); document.body.style.overflow = "hidden";
+  const count = () => ch.reduce((a, c) => a + Object.keys(c).length, 0);
+  const paint = () => {
+    v.querySelectorAll(".wtabs button").forEach(b => b.classList.toggle("on", +b.dataset.i === wi));
+    q("#wPaint").innerHTML = wallSvg(walls[wi], sel, ch[wi]);
+    q("#wPaint").querySelectorAll(".bay").forEach(g => g.onclick = () => { sel = +g.dataset.i; paint(); });
+    q("#wSheet").hidden = sel === null;
+    if (sel !== null) { const b = walls[wi].bays[sel], cur = ch[wi][sel] || b.k;
+      q("#wHint").textContent = `قسم ${sel + 1} · ${b.w} سم · دلوقتي: ${BAY[cur]}`;
+      v.querySelectorAll(".wopts button").forEach(o => o.classList.toggle("on", o.dataset.k === cur)); }
+    else q("#wHint").textContent = "دوس على أي قسم وغيّر اللي جواه";
+    const n = count(); q("#wSend").disabled = !n; q("#wSend").textContent = n ? `ابعت تعديلاتك (${n})` : "ابعت تعديلاتك";
+  };
+  v.querySelectorAll(".wtabs button").forEach(b => b.onclick = () => { wi = +b.dataset.i; sel = null; paint(); });
+  v.querySelectorAll(".wopts button").forEach(o => o.onclick = () => {
+    const b = walls[wi].bays[sel]; if (o.dataset.k === b.k) delete ch[wi][sel]; else ch[wi][sel] = o.dataset.k; paint(); });
+  const close = () => { v.remove(); document.body.style.overflow = ""; };
+  q("#wClose").onclick = close;
+  q("#wSend").onclick = () => {
+    walls.forEach((w, i) => Object.entries(ch[i]).forEach(([b, k]) => {
+      const t = `${w.name || "الحيطة " + (i + 1)} · قسم ${+b + 1} · ${w.bays[b].w} سم ← ${BAY[k]}`;
+      if (!V3D.picks.includes(t)) V3D.picks.push(t);
+    }));
+    close();
+    if (q("#editBox").hidden) q("#editBtn").click();
+    q("#walls").innerHTML = "<b>غيّر قسم تاني</b><span>ارجع للحيطان وزوّد على نفس التعديل</span>";
+    drawPicks(); q("#editBox").scrollIntoView({ block: "start", behavior: "smooth" });
+  };
+  paint();
+}
 
 function drawPicks() {
   const w = q("#editWhere"); if (!w) return;
@@ -1962,38 +2097,19 @@ function agreeBox() {
   if (ok) { q("#agree").innerHTML = `<div class="done">✓ وافقت على الشروط · ${ok}</div>`; return; }
   const asked = (said("terms_objection") || localStorage.getItem("obj:" + jid()));
   const clauses = [...q("#termsBody").querySelectorAll("section h2")].map(h => h.textContent.trim().replace(/^(\d+)/, "$1 · "));
-  q("#agree").innerHTML = `<p class="lock" id="lock">اقرأ لآخر الشروط ↓</p>
-    ${asked ? `<p class="t sent">✓ ملاحظتك وصلتنا</p>` : ""}
-    <button class="btn yes" id="yes" disabled>أوافق على السعر والشروط</button>
+  q("#agree").innerHTML = `${asked ? `<p class="t sent">✓ ملاحظتك وصلتنا</p>` : ""}
+    <button class="btn yes" id="yes">تمام، ارجع</button>
     <button class="btn line" id="objBtn">عندي ملاحظة</button>
     <div id="obj" hidden>
       <select id="objWhich"><option value="">اختار البند</option>${clauses.map(c => `<option>${c}</option>`).join("")}<option>حاجة تانية</option></select>
       <textarea id="objText" rows="4" placeholder="اكتب ملاحظتك هنا"></textarea>
       <button class="btn go" id="objSend" disabled>ابعت الملاحظة</button>
     </div>`;
-  q("#yes").onclick = accept;
+  q("#yes").onclick = () => { location.hash = ""; };
   q("#objBtn").onclick = () => { q("#obj").hidden = false; q("#objBtn").hidden = true; q("#objText").focus(); };
   const ready = () => q("#objSend").disabled = !(q("#objWhich").value && q("#objText").value.trim());
   q("#objWhich").onchange = ready; q("#objText").oninput = ready;
   q("#objSend").onclick = sendObjection;
-  // The box opens only after the last clause has been on screen (he scrolled through every clause).
-  const last = [...q("#termsBody").querySelectorAll("section")].pop();
-  const check = () => {
-    const r = last.getBoundingClientRect();
-    if (r.bottom > innerHeight || r.bottom < 0) return;
-    removeEventListener("scroll", check);
-    q("#yes").disabled = false;
-    q("#lock").textContent = "✓ قرأت كل البنود";
-  };
-  addEventListener("scroll", check, { passive: true });
-  check();
-}
-
-// Approving here = approving the final price AND the terms (he can only press it after reading every clause).
-async function accept() {
-  const btn = q("#yes"); btn.disabled = true; btn.textContent = "جاري الحفظ…";
-  if (!(await record("terms", { total: C.quote && C.quote.total }))) { agreeBox(); return; }
-  home(); location.hash = "";
 }
 
 async function sendObjection() {

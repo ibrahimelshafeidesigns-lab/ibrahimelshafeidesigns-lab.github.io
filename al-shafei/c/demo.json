@@ -292,6 +292,10 @@
    ],
    "design": {
     "text": "الدريسنج بالأدراج والإضاءة.",
+    "walls": [
+     {"name": "الحيطة 1", "h": 260, "bays": [{"w": 60, "k": "hangL"}, {"w": 90, "k": "hang2"}, {"w": 60, "k": "drawers"}, {"w": 90, "k": "shelves"}]},
+     {"name": "الحيطة 2", "h": 260, "bays": [{"w": 100, "k": "hang2"}, {"w": 50, "k": "shelves"}, {"w": 100, "k": "hangS"}]}
+    ],
     "pictures": [
      "https://ibrahimelshafeidesigns-lab.github.io/al-shafei/img/mokattam-dressing-room-14/p14-01.jpg",
      "https://ibrahimelshafeidesigns-lab.github.io/al-shafei/img/mokattam-dressing-room-14/p14-02.jpg",
