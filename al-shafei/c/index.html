@@ -1804,13 +1804,19 @@ async function dress3d(THREE, scene, root, K, ren) {
   ];
   const done = new Map();
   root.traverse(o => {
-    if (o.isLineSegments || o.isLine) { const lm = o.material; lm.color.set(0x2f2b27); lm.transparent = true; lm.opacity = SKETCH ? .4 : .13; lm.depthWrite = false; return; }
+    if (o.isLineSegments || o.isLine) { const lm = o.material; lm.color.set(0x2f2b27); lm.transparent = true; lm.opacity = SKETCH ? .3 : .13; lm.depthWrite = false; return; }
     if (!o.isMesh) return;
     const swap = m => { if (!m || !m.isMeshStandardMaterial) return m; if (!done.has(m)) { const L = LOOK.find(l => l[0].test(m.name || "")); const n = L[1](m); n.side = THREE.DoubleSide; done.set(m, [n, L[2]]); } return done.get(m)[0]; };
     o.material = Array.isArray(o.material) ? o.material.map(swap) : swap(o.material);
     const s = [].concat(o.material).map(m => [...done.values()].find(d => d[0] === m)).find(d => d && d[1]);
     if (s) boxUV(o, s[1]);
   });
+
+  // the drawing look paints the cabinets the dusty blue of his picture (Ibrahim 2026-12-01 «match this look more»)
+  if (SKETCH) K.units.forEach(u => u.meshes.forEach(m => [].concat(m.material).forEach(x => {
+    if (/marble|granite|quartz|stone|worktop|counter|steel|stainless|inox|sink|chrome|glass|burner|hob|appliance|handle|hardware|accessory|ceramic|porcelain|wall/i.test(x.name || "")) return;
+    x.color.set(/blockboard|melamine|carcass/i.test(x.name || "") ? 0x344852 : 0x405a6a); x.map = null; x.roughness = .8; x.clearcoat = 0; x.needsUpdate = true; })));
+  if (SKETCH) done.forEach(([x]) => { if (/marble|granite|quartz|stone|worktop|counter/i.test(x.name || "")) { x.map = null; x.color.set(0xe6dccb); x.needsUpdate = true; } });
 
   // no decorations on the worktop (the plugin's books, plant and coffee machine look fake here; Ibrahim 2026-11-30)
   let wt = -Infinity; root.traverse(o => { if (o.isMesh && /marble|granite|quartz|stone|worktop|counter/i.test([].concat(o.material).map(m => m.name).join(" "))) wt = Math.max(wt, new THREE.Box3().setFromObject(o).max.y); });
@@ -1958,35 +1964,34 @@ function woodFloor(THREE, canvasTex, rnd, w, d) {
     for (let i = 0; i < 8; i++) {
       const start = rnd() * n; let y = 0;
       while (y < n) { const len = Math.min(n - y, n * (.35 + rnd() * .4)), v = rnd() * 34 - 17;
-        for (const yy of [y + start, y + start - n]) { g.fillStyle = `rgb(${150 + v | 0},${104 + v * .8 | 0},${64 + v * .6 | 0})`; g.fillRect(i * pw, yy, pw, len);
-          g.fillStyle = "rgba(60,35,18,.55)"; g.fillRect(i * pw, yy, pw, 3);
-          for (let k = 0; k < 6; k++) { g.strokeStyle = `rgba(80,48,24,${.08 + rnd() * .14})`; g.lineWidth = 1 + rnd() * 2; const x = i * pw + 8 + rnd() * (pw - 16);
+        for (const yy of [y + start, y + start - n]) { g.fillStyle = `rgb(${190 + v * .5 | 0},${163 + v * .45 | 0},${128 + v * .4 | 0})`; g.fillRect(i * pw, yy, pw, len);
+          g.fillStyle = "rgba(110,82,55,.3)"; g.fillRect(i * pw, yy, pw, 2);
+          for (let k = 0; k < 6; k++) { g.strokeStyle = `rgba(120,88,56,${.05 + rnd() * .09})`; g.lineWidth = 1 + rnd() * 2; const x = i * pw + 8 + rnd() * (pw - 16);
             g.beginPath(); g.moveTo(x, yy + 6); g.bezierCurveTo(x + rnd() * 12 - 6, yy + len * .33, x + rnd() * 12 - 6, yy + len * .66, x + rnd() * 8 - 4, yy + len - 6); g.stroke(); } }
         y += len; }
-      g.fillStyle = "rgba(55,32,16,.7)"; g.fillRect(i * pw, 0, 3, n); }
+      g.fillStyle = "rgba(105,78,52,.35)"; g.fillRect(i * pw, 0, 2, n); }
   });
   t.repeat.set(w / 1.45, d / 1.45); return t;
 }
 // a tall window with thin dark frames, a garden outside, a timber sill and a linen blind
 function niceWindow(THREE, canvasTex, into, at, n, w, h) {
   const g = new THREE.Group(); into.add(g); g.position.copy(at); g.lookAt(at.clone().add(n));
-  const view = canvasTex(512, (c, s) => { const sky = c.createLinearGradient(0, 0, 0, s); sky.addColorStop(0, "#8fc0e8"); sky.addColorStop(.65, "#dcebf3"); sky.addColorStop(1, "#f1ead8"); c.fillStyle = sky; c.fillRect(0, 0, s, s);
+  const view = canvasTex(512, (c, s) => { const sky = c.createLinearGradient(0, 0, 0, s); sky.addColorStop(0, "#c3d3d6"); sky.addColorStop(.6, "#eee6d2"); sky.addColorStop(1, "#e3cfa8"); c.fillStyle = sky; c.fillRect(0, 0, s, s);
     let q = 3; const r = () => (q = (q * 16807) % 2147483647) / 2147483647;
-    for (const [base, col, big] of [[.72, "125,160,125", 60], [.84, "88,132,82", 52], [.97, "62,104,58", 44]])
+    for (const [base, col, big] of [[.72, "168,176,148", 60], [.84, "134,150,118", 52], [.97, "112,128,100", 44]])
       for (let i = 0; i < 70; i++) { c.fillStyle = `rgba(${col},${.45 + r() * .4})`; c.beginPath(); c.arc(r() * s, s * base + r() * s * .22 - 40, 14 + r() * big, 0, 7); c.fill(); } });
   const mat = (color, rough) => new THREE.MeshStandardMaterial({ color, roughness: rough });
   const add = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.receiveShadow = true; g.add(o); return o; };
   const box = (a, b, c, m, x, y, z) => add(new THREE.BoxGeometry(a, b, c), m, x, y, z);
   const glass = add(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: view, toneMapped: false }), 0, 0, .006);
-  const fr = mat(0x34302b, .45);
+  const fr = mat(0x4c6574, .7);
   for (const y of [-h / 2, h / 2]) box(w + .09, .045, .05, fr, 0, y, .025);
   for (const x of [-w / 2, w / 2]) box(.045, h, .05, fr, x, 0, .025);
   const cols = w > 1.15 ? 3 : 2;
-  for (let i = 1; i < cols; i++) box(.025, h, .035, fr, -w / 2 + i * w / cols, 0, .022);
-  box(w, .025, .035, fr, 0, h * .18, .022);
-  box(w + .18, .04, .17, mat(0x9a6c42, .7), 0, -h / 2 - .04, .085);
-  const linen = mat(0xe4d6bd, .95);
-  for (let i = 0; i < 3; i++) box(w + .06, .07, .02 + i * .008, linen, 0, h / 2 + .01 - i * .065, .062 + i * .004);
+  for (let i = 1; i < cols * 2; i++) box(i % 2 ? .014 : .035, h, .035, fr, -w / 2 + i * w / (cols * 2), 0, .022);
+  for (const [y, t] of [[h * .27, .035], [h * .02, .014], [-h * .24, .014]]) box(w, t, .035, fr, 0, y, .022);
+  box(w + .18, .04, .17, mat(0xb08a60, .8), 0, -h / 2 - .04, .085);
+  box(w + .16, .075, .07, fr, 0, h / 2 + .055, .035);
   return [glass];
 }
 function liven(THREE, shell, K, o) {
@@ -2001,15 +2006,15 @@ function liven(THREE, shell, K, o) {
   const group = (p, face) => { const g = new THREE.Group(); room.add(g); g.position.copy(p); if (face) g.lookAt(p.clone().add(face)); return g; };
   const leafGeo = new THREE.SphereGeometry(1, 8, 6), dummy = new THREE.Object3D();
   const leaves = (g, x, y, z, spread, count, size) => {   // one drawing per green, not per leaf: phones stay quick
-    for (const col of [0x4f7a45, 0x6b945a, 0x3f6a3b]) { const n = Math.ceil(count / 3), q = new THREE.InstancedMesh(leafGeo, M(col, .8), n); q.castShadow = q.receiveShadow = true;
+    for (const col of [0x6f8062, 0x879776, 0x5c6e52]) { const n = Math.ceil(count / 3), q = new THREE.InstancedMesh(leafGeo, M(col, .8), n); q.castShadow = q.receiveShadow = true;
       for (let i = 0; i < n; i++) { const a = rnd() * 6.3, r = Math.sqrt(rnd()) * spread; dummy.position.set(x + Math.cos(a) * r, y + (rnd() - .35) * spread * 1.3, z + Math.sin(a) * r);
         dummy.rotation.set(rnd() - .5, rnd() * 6.3, rnd() - .5); dummy.scale.set(size, size * .22, size * .55); dummy.updateMatrix(); q.setMatrixAt(i, dummy.matrix); }
       g.add(q); } };
-  const plant = (g, x, y, z, k) => { cyl(g, .055 * k, .042 * k, .1 * k, M(0xb86b45, .85), x, y + .05 * k, z); leaves(g, x, y + .17 * k, z, .075 * k, 30, .036 * k); };
+  const plant = (g, x, y, z, k) => { cyl(g, .055 * k, .042 * k, .1 * k, M(0xb08262, .9), x, y + .05 * k, z); leaves(g, x, y + .17 * k, z, .075 * k, 30, .036 * k); };
 
   // a stepped ceiling: a lower border all round with a warm hidden light on its inner edge
   const drop = Math.max(.08, Math.min(.16, y1 - K.U.max.y - .03)), bw = Math.min(.42, (x1 - x0) / 6, (z1 - z0) / 6), cy = y1 - drop;
-  const white = M(0xf4f1ea, .95), glow = new THREE.MeshBasicMaterial({ color: 0xffcc82, toneMapped: false });
+  const white = M(0xf1eadc, .95), glow = new THREE.MeshBasicMaterial({ color: 0xe9cfa6, toneMapped: false });
   const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
   for (const [w, d, x, z] of [[x1 - x0, bw, cx, z0 + bw / 2], [x1 - x0, bw, cx, z1 - bw / 2], [bw, z1 - z0 - 2 * bw, x0 + bw / 2, cz], [bw, z1 - z0 - 2 * bw, x1 - bw / 2, cz]]) box(room, w, drop, d, white, x, cy + drop / 2, z).castShadow = false;
   for (const [w, d, x, z] of [[x1 - x0 - 2 * bw, .02, cx, z0 + bw + .011], [x1 - x0 - 2 * bw, .02, cx, z1 - bw - .011], [.02, z1 - z0 - 2 * bw, x0 + bw + .011, cz], [.02, z1 - z0 - 2 * bw, x1 - bw - .011, cz]]) box(room, w, .024, d, glow, x, y1 - .018, z).castShadow = false;
@@ -2054,15 +2059,16 @@ function liven(THREE, shell, K, o) {
   if (hobC && !over(hobC)) {
     const w = (cooker && cooker.wall) || K.walls.find(w => w.k !== "island" && Math.abs(hobC[w.k[0]] - wallAt[w.k]) < .8);
     if (w && w.k !== "island") { const ax = w.k[0], n = w.f.clone().negate(), p = hobC.clone(); p[ax] = wallAt[w.k]; p.y = wt + .68;
-      const g = group(p, n), steel = M(0xc3c7ca, .35, .55);
-      box(g, .76, .055, .48, steel, 0, .028, .245); box(g, .7, .012, .42, M(0x35373a, .5, .6), 0, -.004, .245);
-      box(g, .5, .07, .34, steel, 0, .09, .175); box(g, .36, .06, .28, steel, 0, .155, .145);
-      const hh = cy - p.y - .185; if (hh > .05) box(g, .27, hh, .24, steel, 0, .185 + hh / 2, .125); }
+      const g = group(p, n), paint = M(0x4c6574, .85), timber = M(0xa98055, .85);
+      box(g, .86, .11, .5, timber, 0, .045, .25); box(g, .8, .012, .44, M(0x4a4640, .8), 0, -.014, .25);
+      const hh = Math.max(.1, cy - p.y - .1), geo = new THREE.BoxGeometry(.82, hh, .46), at = geo.attributes.position;
+      for (let i = 0; i < at.count; i++) if (at.getY(i) > 0) { at.setX(i, at.getX(i) * .52); at.setZ(i, at.getZ(i) > 0 ? .02 : at.getZ(i)); }
+      geo.computeVertexNormals(); add(g, geo, paint, 0, .1 + hh / 2, .23); }
   }
-  if (hobC) { const pot = group(hobC.clone().setY(wt + .012)), teal = M(0x2f5d62, .35, .3);
+  if (hobC) { const pot = group(hobC.clone().setY(wt + .012)), teal = M(0x56707a, .6, .1);
     cyl(pot, .1, .09, .11, teal, -.14, .055, 0); cyl(pot, .106, .106, .012, teal, -.14, .117, 0); ball(pot, .018, M(0x9a6c42), -.14, .135, 0); }
   // things on the worktop, against the wall, on the units that carry neither hob nor sink
-  const wood = M(0x9a6c42, .7), steel = M(0xa9acb0, .28, .85), black = M(0x23211f, .35, .2), cream = M(0xe9dcc3, .5), red = M(0xa63f2e, .3, .2);
+  const wood = M(0xa98055, .85), steel = M(0xb5b1a8, .5, .5), black = M(0x55514a, .6, .2), cream = M(0xe6dcc6, .7), red = M(0xd8ccb2, .6);
   const SETS = {
     coffee: g => { box(g, .2, .3, .22, black, -.2, .15, -.02); box(g, .2, .05, .12, steel, -.2, .31, 0); box(g, .17, .015, .11, steel, -.2, .012, .13); cyl(g, .032, .027, .07, cream, -.2, .055, .13);
       cyl(g, .075, .095, .18, red, .08, .09, 0); cyl(g, .045, .075, .03, red, .08, .195, 0); ball(g, .018, black, .08, .225, 0); cyl(g, .01, .018, .11, red, .18, .14, 0).rotation.z = -.9;
@@ -2070,8 +2076,8 @@ function liven(THREE, shell, K, o) {
     board: g => { box(g, .26, .42, .022, wood, -.17, .21, -.07).rotation.x = -.13; box(g, .2, .31, .022, M(0xc39262, .7), -.02, .155, -.035).rotation.x = -.13;
       cyl(g, .065, .055, .15, M(0xdbcbb0, .8), .22, .075, 0); for (let i = 0; i < 7; i++) { const u = cyl(g, .007, .007, .26, i % 2 ? wood : steel, .22 + (rnd() - .5) * .07, .22, (rnd() - .5) * .06); u.rotation.set((rnd() - .5) * .4, 0, (rnd() - .5) * .6); } },
     jars: g => { [[-.2, .2, .062], [-.06, .15, .056], [.06, .11, .05]].forEach(([x, h, r]) => { cyl(g, r, r, h, M(0xcdb98f, .2), x, h / 2, 0); cyl(g, r * .92, r * .92, .025, wood, x, h + .012, 0); }); plant(g, .24, 0, .02, 1.5); },
-    fruit: g => { cyl(g, .15, .085, .07, wood, -.05, .035, .03); [[-.06, 0, 0xd9772b], [.05, .03, 0xc43b2e], [.01, -.06, 0xe0b52f], [-.02, .06, 0x7d9c3c], [.07, -.04, 0xd9772b]].forEach(([x, z, c], i) => ball(g, .042, M(c, .55), x - .05, .085 + (i === 2 ? .04 : 0), .03 + z));
-      box(g, .17, .035, .23, M(0x3d5a72, .7), .24, .018, .02); box(g, .16, .03, .21, M(0xc9a24a, .7), .24, .052, .02); } };
+    fruit: g => { cyl(g, .15, .085, .07, wood, -.05, .035, .03); [[-.06, 0, 0xc4955f], [.05, .03, 0xb0705a], [.01, -.06, 0xcdb273], [-.02, .06, 0x93996c], [.07, -.04, 0xc4955f]].forEach(([x, z, c], i) => ball(g, .042, M(c, .55), x - .05, .085 + (i === 2 ? .04 : 0), .03 + z));
+      box(g, .17, .035, .23, M(0x5d737f, .85), .24, .018, .02); box(g, .16, .03, .21, M(0xc4ac7c, .85), .24, .052, .02); } };
   const plain = K.units.filter(u => u.row === "سفلية" && u.wall && u.wall.k !== "island" && u !== cooker && !/حوض|بوتاجاز|مسطح|فرن/.test(u.ap || "") && u.b.max.y > wt - .12
     && !(hobC && Math.hypot(hobC.x - u.c.x, hobC.z - u.c.z) < .35));
   const queue = ["coffee", "board", "jars", "fruit"]; let qi = 0, li = 0;
@@ -2086,10 +2092,44 @@ function liven(THREE, shell, K, o) {
   corners.slice(0, 2).forEach(({ p }) => { const g = group(p); cyl(g, .2, .15, .36, M(0xcbb292, .9), 0, .18, 0); cyl(g, .018, .028, .8, M(0x6a4a30, .9), 0, .72, 0); leaves(g, 0, 1.12, 0, .26, 110, .085); });
   const main = K.walls.find(w => w.k !== "island");
   if (main) { const f = main.f, n = f.clone().negate(), front = main.wc.clone().addScaledVector(n, depthOf(main.units[0], f) / 2 + .55).setY(y0 + .006), g = group(front, n);
-    box(g, 1.7, .008, .62, M(0x9e5a43, 1), 0, 0, 0); box(g, 1.56, .009, .5, M(0xd8c6a4, 1), 0, .001, 0); box(g, 1.44, .01, .38, M(0x41606b, 1), 0, .002, 0); }
+    box(g, 1.7, .008, .62, M(0xbfae90, 1), 0, 0, 0); box(g, 1.58, .009, .5, M(0xddd1b8, 1), 0, .001, 0); }
+  // cream tiles behind the worktop
+  const brick = canvasTex(512, (c, n) => { c.fillStyle = "#c9bda4"; c.fillRect(0, 0, n, n); const bh = n / 8, bwd = n / 4;
+    for (let r = 0; r < 8; r++) for (let i = -1; i < 4; i++) { const v = rnd() * 16 - 8; c.fillStyle = `rgb(${232 + v | 0},${222 + v | 0},${200 + v | 0})`; c.fillRect(i * bwd + (r % 2) * bwd / 2 + 1.5, r * bh + 1.5, bwd - 3, bh - 3); } });
+  for (const w of K.walls) {
+    if (w.k === "island") continue;
+    const base = w.units.filter(u => u.row === "سفلية"); if (!base.length) continue;
+    const s = p => p.x * w.r.x + p.z * w.r.z, v = base.flatMap(u => [s(u.b.min), s(u.b.max)]), a = Math.min(...v), b = Math.max(...v), h = .55, ax = w.k[0];
+    const t = brick.clone(); t.needsUpdate = true; t.repeat.set((b - a) / .8, h / .52);
+    const at = w.r.clone().multiplyScalar((a + b) / 2), n = w.f.clone().negate(); at[ax] = wallAt[w.k]; at.y = wt + h / 2;
+    add(group(at.addScaledVector(n, .002), n), new THREE.PlaneGeometry(b - a, h), new THREE.MeshStandardMaterial({ map: t, roughness: .85, envMapIntensity: .2 }), 0, 0, 0).castShadow = false;
+  }
+  // timber shelves with white pots on bare stretches beside the hood
+  if (hobC) for (const w of K.walls) {
+    const ax = w.k[0]; if (w.k === "island" || Math.abs(hobC[ax] - wallAt[w.k]) > .8) continue;
+    const s = p => p.x * w.r.x + p.z * w.r.z, rs = [s({ x: x0, z: z0 }), s({ x: x1, z: z1 })];
+    for (const side of [-1, 1]) {
+      const from = s(hobC) + side * .5, edge = side < 0 ? Math.min(...rs) : Math.max(...rs), len = Math.min(.8, Math.abs(edge - from) - .08);
+      if (len < .35) continue;
+      const mid = from + side * len / 2, at = w.r.clone().multiplyScalar(mid), n = w.f.clone().negate(); at[ax] = wallAt[w.k]; at.y = wt + .72;
+      if (over(at.clone().addScaledVector(n, .15)) || over(at.clone().addScaledVector(w.r, len / 2 - .05).addScaledVector(n, .15)) || over(at.clone().addScaledVector(w.r, .05 - len / 2).addScaledVector(n, .15))) continue;
+      const g = group(at, n);
+      for (const y of [0, .38]) { box(g, len, .04, .22, M(0xa98055, .85), 0, y, .11);
+        for (let i = 0, m = Math.floor(len / .17); i < m; i++) { const x = -len / 2 + (i + .5) * len / m, h = .09 + rnd() * .1; if ((i + (y > 0 ? 1 : 0)) % 3 === 2) plant(g, x, y + .02, .11, .85); else cyl(g, .05, .042, h, M(0xece5d4, .7), x, y + .02 + h / 2, .11); } }
+    }
+  }
+  // two woven lamps hanging in front of the main run
+  if (main) { const n = main.f.clone().negate(), weave = canvasTex(256, (c, m) => { c.fillStyle = "#c39a66"; c.fillRect(0, 0, m, m); c.strokeStyle = "rgba(105,72,40,.55)"; c.lineWidth = 3;
+      for (let i = 0; i <= m; i += 16) { c.beginPath(); c.moveTo(i, 0); c.lineTo(i, m); c.moveTo(0, i); c.lineTo(m, i); c.stroke(); } });
+    weave.repeat.set(3, 1.5);
+    const rattan = new THREE.MeshStandardMaterial({ map: weave, roughness: .9, side: THREE.DoubleSide, emissive: 0x3a2610, emissiveIntensity: .35 });
+    const at = main.wc.clone().addScaledVector(n, depthOf(main.units[0], main.f) / 2 + .35);
+    for (const d of [-.42, .42]) { const low = Math.min(cy - .34, y0 + 2.36), g = group(at.clone().addScaledVector(main.r, d).setY(low));
+      add(g, new THREE.LatheGeometry([[.11, 0], [.165, .05], [.185, .13], [.165, .23], [.1, .29], [.03, .31]].map(([x, y]) => new THREE.Vector2(x * .66, y * .66)), 28), rattan, 0, 0, 0).castShadow = false;
+      cyl(g, .003, .003, cy - low - .2, M(0x6a5e4e, .8), 0, .2 + (cy - low - .2) / 2, 0); } }
   const bare = ["x-", "x+", "z-", "z+"].find(k => k !== o.win && !K.units.some(u => u.side === k));
   if (bare) { const n = new THREE.Vector3(bare === "x-" ? 1 : bare === "x+" ? -1 : 0, 0, bare === "z-" ? 1 : bare === "z+" ? -1 : 0), p = new THREE.Vector3(bare[0] === "x" ? wallAt[bare] : cx, y0 + 1.55, bare[0] === "z" ? wallAt[bare] : cz), g = group(p.addScaledVector(n, .006), n);
-    [[-.34, 0x6b8f71], [.34, 0xc47a52]].forEach(([x, c]) => { box(g, .5, .68, .025, wood, x, 0, .012); box(g, .44, .62, .01, cream, x, 0, .026); ball(g, .12, M(c, .9), x, .07, .03, 1, 1, .05); box(g, .3, .08, .008, M(0x41606b, .9), x, -.15, .033); }); }
+    [[-.34, 0x93a088], [.34, 0xbf9578]].forEach(([x, c]) => { box(g, .5, .68, .025, wood, x, 0, .012); box(g, .44, .62, .01, cream, x, 0, .026); ball(g, .12, M(c, .9), x, .07, .03, 1, 1, .05); box(g, .3, .08, .008, M(0x6d8089, .9), x, -.15, .033); }); }
 }
 
 // Pencil and watercolour over the finished picture. The pencil lines come from where surfaces turn or step (a second,
@@ -2130,18 +2170,18 @@ function sketchLook(THREE, ShaderPass, scene, ren) {
         c = mix(c, min(c, m), .45);                                // the model's own thin edges stay as unbroken strokes
         c = pow(c, vec3(.55));                                       // light, never burnt out
         float l = lum(c);
-        c = clamp(mix(vec3(l), c, 1.2), 0., 1.);
+        c = clamp(mix(vec3(l), c, 1.02), 0., 1.);
         float q = l * 7., step_ = (floor(q) + smoothstep(.2, .8, fract(q))) / 7.;
         c *= mix(1., step_ / max(l, .02), .35);                     // gentle washes
-        vec3 paper = vec3(.978, .969, .950);
-        float dens = 1. + (fbm(px / 170.) - .5) * .18;              // barely uneven water
+        vec3 paper = vec3(.972, .942, .878);
+        float dens = 1. + (fbm(px / 120.) - .5) * .34;              // gently uneven water
         vec3 pig = pow(clamp(c, 0., 1.), vec3(dens));
         pig = min(pig, vec3(.945));
         pig = mix(pig, vec3(.945), smoothstep(.8, 1., l) * .45);     // soft highlights
         vec3 col = paper * pig;
         // one fine, steady pencil line
         float ink = max(line(vUv, .75 * k), line(vUv, .3 * k));   // two reaches, unwobbled: thin door gaps stay whole
-        col = mix(col, vec3(.27, .24, .22), ink * .66);
+        col = mix(col, vec3(.30, .23, .17), ink * .5);
         col *= 1. + (noise(px / 2.2) - .5) * .018;                  // a hint of paper
         // the paint thins to white at the very edge
         vec2 q2 = abs(vUv - .5) * 2.; float edge = max(pow(q2.x, 6.), pow(q2.y, 6.)) + (fbm(px / 90.) - .5) * .25;
