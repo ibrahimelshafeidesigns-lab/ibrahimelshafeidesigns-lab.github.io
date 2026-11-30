@@ -381,6 +381,9 @@ body.terms #terms, body:not(.terms) #home { animation: fade .5s ease both; }
 .snav { display: flex; gap: 10px; margin-top: 18px; }
 .snav .btn { flex: 1; margin: 0; }
 .snav #bBack { flex: 0 0 34%; }
+.brief.steps .own { display: flex; justify-content: center; margin: 18px auto 0; }
+.brief.steps .own .add { font-size: 16px; padding: 12px 22px; }
+.brief.steps .thumbs { justify-content: center; }
 </style>
 </head>
 <body>
@@ -542,7 +545,10 @@ const pickHtml = (f, list) => `<div class="pk${list[0][2] ? " ranked" : ""}" sty
 function briefHtml(fields) {
   return `<div class="sbar"><i id="sProg"></i></div><ul class="miss brief steps">${fields.map(f => {
     const t = f[2];
-    if (t === "look" || t === "color") return `<li class="bq"><p class="q">${f[1]}</p>${pickHtml(f, f[3])}</li>`;
+    // a look screen also takes his own picture (Ibrahim 2026-11-30); a picture counts as his answer
+    if (t === "look") return `<li class="bq"><p class="q">${f[1]}</p>${pickHtml(f, f[3])}
+      <label class="mi mpic own"><b class="add">+ عندك صورة عاجباك؟ ارفعها</b><input type="file" accept="image/*" multiple hidden data-f="own_${f[0]}"></label><div class="thumbs" id="bt_own_${f[0]}"></div></li>`;
+    if (t === "color") return `<li class="bq"><p class="q">${f[1]}</p>${pickHtml(f, f[3])}</li>`;
     if (t === "lookname") return `<li class="bq"><p class="q">${f[1]}</p><div class="chips" data-id="${f[0]}" data-t="one">${STYLE_NAMES.map(o => `<button type="button" class="chip">${o}</button>`).join("")}</div>
       <label class="mi mpic"><b class="add">+ صورة لحاجة عاجباك</b><input type="file" accept="image/*" multiple hidden data-f="${f[0]}"></label><div class="thumbs" id="bt_${f[0]}"></div></li>`;
     if (t === "shape") return `<li class="bq"><p class="q">${f[1]}</p><div class="chips shp" data-id="${f[0]}" data-t="one">${SHAPES.map(x => `<button type="button" class="chip" data-o="${x[0]}">${x[1] ? planSvg(x) : ""}${x[0]}</button>`).join("")}</div>
@@ -898,18 +904,20 @@ function wire() {
     const fields = briefOf(C.project), A = {}, files = {}, btn = q("#sendBrief");
     // one question per screen: Next / Back; a single-choice tap answers and moves on (as in the kitchen brief)
     const steps = [...q(".brief").children]; let at = 0;
+    const answered = li => !li.querySelector("[data-t]") || !!li.querySelector("[data-t] button.on") || [...li.querySelectorAll("input[type=file]")].some(x => (files[x.dataset.f] || []).length);
+    const gate = () => { q("#bNext").disabled = !answered(steps[at]); };
     const show = () => {
       steps.forEach((li, i) => li.hidden = i !== at);
       const last = at === steps.length - 1;
       q("#bBack").hidden = !at; q("#bNext").hidden = last; btn.hidden = !last;
-      q("#sProg").style.width = ((at + 1) / steps.length * 100) + "%";
+      q("#sProg").style.width = ((at + 1) / steps.length * 100) + "%"; gate();
       const card = q(".brief").closest(".card"); if (card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: "start" });
     };
     const go = d => { at = Math.max(0, Math.min(steps.length - 1, at + d)); show(); };
     q("#bNext").onclick = () => go(1); q("#bBack").onclick = () => go(-1);
     let auto = null;
     show();
-    const ready = () => { btn.disabled = !(Object.values(A).some(v => v && v.length) || Object.values(files).some(a => a.length) || [...document.querySelectorAll(".brief input[type=number]")].some(x => x.value.trim())); };
+    const ready = () => { gate(); btn.disabled = !(Object.values(A).some(v => v && v.length) || Object.values(files).some(a => a.length) || [...document.querySelectorAll(".brief input[type=number]")].some(x => x.value.trim())); };
     document.querySelectorAll(".brief [data-t]").forEach(g => g.querySelectorAll("button").forEach(b => b.onclick = () => {
       const id = g.dataset.id, o = b.dataset.o || b.textContent;
       if (g.dataset.t === "many") { b.classList.toggle("on"); A[id] = [...g.querySelectorAll("button.on")].map(x => x.dataset.o || x.textContent); }
