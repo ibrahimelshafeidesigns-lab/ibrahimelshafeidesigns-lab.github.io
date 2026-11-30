@@ -465,8 +465,8 @@ const COLORS_F = [["أبيض", "ea/e6/74/eae674c85ead0c767e8bb13c272150e9.jpg"],
   ["خشب غامق", "f4/d6/fe/f4d6fe149412797410cb76c13b8217ab.jpg"], ["أخضر", "77/56/0a/77560ae293655d17005586bd8dc3d4d1.jpg"], ["أزرق كحلي", "8e/82/c8/8e82c8afd3ee11146c5ef2ed69d21097.jpg"]];
 // dressing: real Pinterest photos in one warm modern look (Ibrahim 2026-11-30). Doors: open, glass, solid (wood or plain), glass + solid.
 // Frame (the boxes, not the doors): a solid colour or wood.
-const DR_LOOK = [["مفتوح", "89/7a/45/897a4510c76c02a7f10dff0e7e8a0fcf.jpg"], ["ضلف زجاج", "cc/a5/60/cca5606c9d3484a64c15e58d1684d8ca.jpg"],
-  ["ضلف خشب", "45/0d/8c/450d8c6a7ac8a1a0eb39ad1dc75f9487.jpg"], ["خشب وزجاج", "ec/56/2e/ec562e750aaf44932dc4e599ce93cce9.jpg"]];
+const DR_LOOK = [["مفتوح", "img/dr_open.webp"], ["ضلف زجاج", "img/dr_glass.webp"],
+  ["ضلف خشب", "img/dr_wood.webp"], ["خشب وزجاج", "img/dr_woodglass.webp"]];
 const DR_MAT = [["لون سادة", "c7/9d/d2/c79dd22a1c8dbeb3160333f2c81d0482.jpg"], ["خشب", "9f/f4/32/9ff432d4d4d5f79a8747dc24048f939c.jpg"]];
 // plan of each shape with its sides numbered (the size boxes under it use the same numbers)
 const SHAPES = [["حيطة واحدة", "M6 8h28", 1], ["حرف L", "M6 8h28M6 8v26", 2], ["حرف U", "M6 34V8h28v26", 3], ["لسه مش عارف", "", 0]];
@@ -494,7 +494,7 @@ function briefOf(project) {
   const m = MORE.find(x => (project || "").startsWith(x[1]) || x[1].startsWith(project || "-"));
   return BRIEF[m && m[0]] || SIMPLE;
 }
-const pickHtml = (f, list) => `<div class="pk" data-id="${f[0]}" data-t="${f[2] === "color" ? "many" : "one"}">${list.map(x => `<button type="button" data-o="${x[0]}"><img src="${PIN + x[1]}" alt="" loading="lazy" referrerpolicy="no-referrer"><span>${x[0]}</span></button>`).join("")}</div>`;
+const pickHtml = (f, list) => `<div class="pk" data-id="${f[0]}" data-t="${f[2] === "color" ? "many" : "one"}">${list.map(x => `<button type="button" data-o="${x[0]}"><img src="${x[1].startsWith("img/") ? x[1] : PIN + x[1]}" alt="" loading="lazy" referrerpolicy="no-referrer"><span>${x[0]}</span></button>`).join("")}</div>`;
 function briefHtml(fields) {
   return `<ul class="miss brief">${fields.map(f => {
     const t = f[2];
