@@ -349,6 +349,39 @@ body.terms #terms, body:not(.terms) #home { animation: fade .5s ease both; }
 .brief .scale i { flex: 1; height: 4px; border-radius: 2px; background: linear-gradient(to left, #eee5da, var(--copper)); position: relative; }
 .brief .scale i:before, .brief .scale i:after { content: ""; position: absolute; top: -3px; width: 0; height: 0; border: 5px solid transparent; }
 .brief .scale i:after { left: -6px; border-right-color: var(--copper); }
+/* brief as steps, big enough to choose with a thumb (Ibrahim 2026-11-30) */
+.sbar { height: 3px; background: var(--line); border-radius: 2px; margin: 18px 0 4px; overflow: hidden; }
+.sbar i { display: block; height: 100%; width: 0; background: var(--copper); transition: width .3s; }
+.brief.steps > li { border: 0; padding: 18px 0 6px; min-height: 260px; }
+.brief.steps > li[hidden] { display: none; }
+.brief.steps .q { font-size: 21px; text-align: center; margin-bottom: 16px; }
+.brief.steps .pk { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; overflow: visible; }
+.brief.steps .pk button { font-size: 16px; }
+.brief.steps .pk img { width: 100%; height: 210px; border-radius: 6px; outline-width: 3px; outline-offset: -3px; }
+.brief.steps .pk span { margin-top: 8px; }
+.brief.steps .pk button.on:after { width: 28px; height: 28px; font-size: 15px; line-height: 28px; top: 8px; }
+.brief.steps .pk[data-id="color"] img { height: 130px; }
+.brief.steps .chips { gap: 10px; justify-content: center; }
+.brief.steps .chip { height: 48px; padding: 0 20px; border-radius: 24px; font-size: 17px; }
+.brief.steps .chip.on { border-color: var(--copper); }
+.brief.steps .mi { font-size: 17px; }
+/* doors: one under the other, cheapest on top, the price scale running down beside them */
+.brief.steps li:has(.ranked) { position: relative; padding-inline-end: 44px; }
+.brief.steps .pk.ranked { grid-template-columns: 1fr; gap: 10px; }
+.brief.steps .pk.ranked img { height: 128px; }
+.brief.steps .pk.ranked span { position: absolute; inset-inline: 0; bottom: 0; margin: 0; padding: 22px 14px 10px; color: #fff; font-size: 17px; text-align: start; border-radius: 0 0 6px 6px; background: linear-gradient(transparent, rgba(0,0,0,.55)); }
+.brief.steps .pk.ranked button.on span { color: #fff; }
+.brief.steps .scale { position: absolute; inset-inline-end: 0; top: 62px; bottom: 6px; width: 34px; margin: 0; flex-direction: column; gap: 6px; font-size: 13px; }
+.brief.steps .scale i { width: 4px; height: auto; flex: 1; background: linear-gradient(to bottom, #eee5da, var(--copper)); }
+.brief.steps .scale i:after { left: -3px; bottom: -8px; top: auto; border-right-color: transparent; border-top-color: var(--copper); }
+.brief.steps > li.mi { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; }
+.brief.steps > li.mi > span, .brief.steps > li.mi > label > span { font-size: 21px; display: block; margin-bottom: 16px; }
+.brief.steps > li.mi > label:not(.numin) { display: flex; flex-direction: column; align-items: center; }
+.brief.steps > li.mi .numin { transform: scale(1.2); }
+.brief.steps > li.mi .add { font-size: 17px; padding: 12px 26px; }
+.snav { display: flex; gap: 10px; margin-top: 18px; }
+.snav .btn { flex: 1; margin: 0; }
+.snav #bBack { flex: 0 0 34%; }
 </style>
 </head>
 <body>
@@ -508,7 +541,7 @@ function briefOf(project) {
 }
 const pickHtml = (f, list) => `<div class="pk${list[0][2] ? " ranked" : ""}" style="--n:${list.length}" data-id="${f[0]}" data-t="${f[2] === "color" ? "many" : "one"}">${list.map(x => `<button type="button" data-o="${x[0]}"><img src="${x[1].startsWith("img/") ? x[1] : PIN + x[1]}" alt="" loading="lazy" referrerpolicy="no-referrer"><span>${x[0]}</span></button>`).join("")}</div>${list[0][2] ? `<div class="scale"><span>أوفر</span><i></i><span>أغلى</span></div>` : ""}`;
 function briefHtml(fields) {
-  return `<ul class="miss brief">${fields.map(f => {
+  return `<div class="sbar"><i id="sProg"></i></div><ul class="miss brief steps">${fields.map(f => {
     const t = f[2];
     if (t === "look" || t === "color") return `<li class="bq"><p class="q">${f[1]}</p>${pickHtml(f, f[3])}</li>`;
     if (t === "lookname") return `<li class="bq"><p class="q">${f[1]}</p><div class="chips" data-id="${f[0]}" data-t="one">${STYLE_NAMES.map(o => `<button type="button" class="chip">${o}</button>`).join("")}</div>
@@ -708,7 +741,7 @@ function home() {
   if (now === "missing" && J > 0) h += `<div class="card main"><h2>عرّفنا على ${esc(C.project || "اللي محتاجه")}</h2>
       <p class="t">اختار اللي يعجبك، وكله اختياري. على قد اللي تبعته نجهزلك السعر.</p>
       ${briefHtml(briefOf(C.project))}
-      <button class="btn yes" id="sendBrief" disabled>ابعت</button></div>`;
+      <div class="snav"><button class="btn line" id="bBack">رجوع</button><button class="btn yes" id="bNext">التالي</button><button class="btn yes" id="sendBrief" disabled hidden>ابعت</button></div></div>`;
   else if (now === "missing") h += `<div class="card main"><h2>طلبك وصلنا</h2>
       <p class="t">ناقصنا عشان نسعّر:</p>
       <ul class="miss">${C.missing.map((m, i) => missRow(m, i)).join("")}</ul>
@@ -864,11 +897,25 @@ function wire() {
   if (q("#roughAnyway")) q("#roughAnyway").onclick = async () => { q("#roughAnyway").disabled = true; if (!(await record("rough_anyway", {}))) { q("#roughAnyway").disabled = false; return; } home(); };
   if (q("#sendBrief")) {
     const fields = briefOf(C.project), A = {}, files = {}, btn = q("#sendBrief");
+    // one question per screen: Next / Back; a single-choice tap answers and moves on (as in the kitchen brief)
+    const steps = [...q(".brief").children]; let at = 0;
+    const show = () => {
+      steps.forEach((li, i) => li.hidden = i !== at);
+      const last = at === steps.length - 1;
+      q("#bBack").hidden = !at; q("#bNext").hidden = last; btn.hidden = !last;
+      q("#sProg").style.width = ((at + 1) / steps.length * 100) + "%";
+      const card = q(".brief").closest(".card"); if (card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: "start" });
+    };
+    const go = d => { at = Math.max(0, Math.min(steps.length - 1, at + d)); show(); };
+    q("#bNext").onclick = () => go(1); q("#bBack").onclick = () => go(-1);
+    let auto = null;
+    show();
     const ready = () => { btn.disabled = !(Object.values(A).some(v => v && v.length) || Object.values(files).some(a => a.length) || [...document.querySelectorAll(".brief input[type=number]")].some(x => x.value.trim())); };
     document.querySelectorAll(".brief [data-t]").forEach(g => g.querySelectorAll("button").forEach(b => b.onclick = () => {
       const id = g.dataset.id, o = b.dataset.o || b.textContent;
       if (g.dataset.t === "many") { b.classList.toggle("on"); A[id] = [...g.querySelectorAll("button.on")].map(x => x.dataset.o || x.textContent); }
-      else { const on = !b.classList.contains("on"); g.querySelectorAll("button").forEach(x => x.classList.remove("on")); b.classList.toggle("on", on); A[id] = on ? [o] : []; }
+      else { const on = !b.classList.contains("on"); g.querySelectorAll("button").forEach(x => x.classList.remove("on")); b.classList.toggle("on", on); A[id] = on ? [o] : [];
+        clearTimeout(auto); if (on && id !== "shape" && at < steps.length - 1) auto = setTimeout(() => go(1), 350); }
       if (id === "shape") {
         const sh = SHAPES.find(x => x[0] === (A.shape || [])[0]), box = q("#sides");
         box.innerHTML = sh && sh[2] ? `<div class="plan">${planSvg(sh, true)}</div><div>${Array.from({ length: sh[2] }, (_, i) => `<div class="mi"><span>${sh[2] > 1 ? "الضلع " + (i + 1) : "طول الحيطة"}</span><label class="numin"><input type="number" inputmode="decimal" min="0" placeholder="اكتب" data-side="${i + 1}"><small>سم</small></label></div>`).join("")}</div>` : "";
