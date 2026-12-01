@@ -1020,7 +1020,7 @@ function home() {
   if (C.design && accepted("design")) done.push(["التصميم", C.design.link ? `<a href="${C.design.link}">افتحه</a>` : "وافقت عليه"]);
   if (C.quote && accepted("terms")) done.push(["السعر النهائي", money(C.quote.total)], ["الشروط", `<a href="#terms">اقرأها</a>`]);
   if (C.payments && C.payments[0] && C.payments[0].paid) done.push(["المقدم", money(C.payments[0].amount)]);
-  if (done.length && !(now === "make" && works(ROOT).length > 1)) h += `<div class="done-list">${done.map(d => `<div class="row"><span>✓ ${d[0]}</span><span>${d[1]}</span></div>`).join("")}</div>`;
+  if (done.length && now !== "make") h += `<div class="done-list">${done.map(d => `<div class="row"><span>✓ ${d[0]}</span><span>${d[1]}</span></div>`).join("")}</div>`;
 
   if (J > 0 && now !== "make") {
     const paid = works(ROOT).filter(paidW);
