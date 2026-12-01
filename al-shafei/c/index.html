@@ -1004,7 +1004,7 @@ function home() {
     const first = have[0] || "مطبخك", mine = /^مطبخ/.test(first) ? "مطبخك" : first;
     const pool = MORE.filter(m => !have.some(x => x && (x === m[1] || x.startsWith(m[1]) || m[1].startsWith(x))));
     if (pool.length && ws.length < 10) h += `<div class="card match">
-      <h2>كمّل إحتياجاتك</h2>
+      <h2>كمّل بيتك وإحتياجاتك</h2>
       <div class="types groups" id="moreKinds">${GROUPS.map(g => [g, g[1].map(k => pool.find(m => m[0] === k)).filter(Boolean)]).filter(x => x[1].length).map(([g, ks]) =>
         `<button type="button" data-ks="${ks.map(m => m[0]).join(",")}"><svg viewBox="0 0 48 48" aria-hidden="true">${ICON[ks[0][0]] || ""}</svg><span>${ks.length === 1 ? ks[0][1] : g[0]}</span></button>`).join("")}</div>
       <button class="btn go" id="moreSend" hidden></button>
