@@ -620,7 +620,7 @@ const BRIEF = {
     ["need", "محتاج إيه في الأوضة؟", "many", ["سرير", "كمود", "تسريحة", "دولاب", "مكتب", "وحدة تليفزيون"]], ["sketch", "المقاسات", "sketch"]],
   tv: [["look", "الشكل اللي يعجبك", "look", LOOKS.tv], ["w", "عرض وحدة التليفزيون", "width"], ["color", "اللون", "color", COLORS_F]],
 };
-BRIEF.doors = [["look", "الشكل اللي يعجبك", "look", LOOKS.doors], ["count", "كام باب؟", "one", ["باب واحد", "2 – 3", "4 – 6", "أكتر"]], ["color", "اللون", "color", COLORS_F]];
+BRIEF.doors = [["look", "الشكل اللي يعجبك", "look", LOOKS.doors], ["count", "عدد الأبواب", "count"], ["color", "اللون", "color", COLORS_F]];
 BRIEF.kids = [["look", "الشكل اللي يعجبك", "look", LOOKS.kids], ...BRIEF.bedroom.slice(1)];
 ["bed", "living", "library", "buffet", "panel", "console", "office", "bathroom", "laundry", "shoe"].forEach(k => BRIEF[k] = [["look", "الشكل اللي يعجبك", "look", LOOKS[k]], ...SIMPLE.slice(1)]);
 // a shoe cabinet asks its own width, no wall and no ceiling height (Ibrahim 2026-12-01; TV unit and bed too)
@@ -661,6 +661,8 @@ function briefHtml(fields) {
     if (t === "one" || t === "many") return `<li class="bq"><p class="q">${f[1]}</p><div class="chips" data-id="${f[0]}" data-t="${t}">${f[3].map(o => `<button type="button" class="chip">${o}</button>`).join("")}</div></li>`;
     if (t === "wall") return `<li class="bq"><p class="q">${f[1]}</p><div class="sides"><div>${[["w", "عرض الحيطة"], ["h", "ارتفاع السقف"]].map(r => `<div class="mi"><span>${r[1]}</span><label class="numin"><input type="number" inputmode="decimal" min="0" placeholder="اكتب" data-id="${r[0]}"><small>سم</small></label></div>`).join("")}</div></div></li>`;
     if (t === "width") return `<li class="bq"><p class="q">المقاس</p><div class="sides"><div><div class="mi"><span>${f[1]}</span><label class="numin"><input type="number" inputmode="decimal" min="0" placeholder="اكتب" data-id="${f[0]}"><small>سم</small></label></div></div></div></li>`;
+    // he writes the exact number of doors (Ibrahim 2026-12-01); Next waits for it
+    if (t === "count") return `<li class="bq" data-req><p class="q">كام باب؟</p><div class="sides"><div><div class="mi"><span>${f[1]}</span><label class="numin"><input type="number" inputmode="numeric" min="1" step="1" placeholder="اكتب" data-id="${f[0]}"><small>باب</small></label></div></div></div></li>`;
     if (t === "num") return `<li class="mi"><span>${f[1]}</span><label class="numin"><input type="number" inputmode="decimal" min="0" placeholder="اكتب" data-id="${f[0]}"><small>سم</small></label></li>`;
     // bedrooms: his sketch with sizes, or skip and we work on rough sizes (Ibrahim 2026-12-01)
     if (t === "sketch") return `<li class="bq sk"><p class="q">${f[1]}</p><label class="mi mpic"><b class="add">+ ارفع رسمتك بالمقاسات</b><input type="file" accept="image/*" multiple hidden data-f="${f[0]}"></label><div class="thumbs" id="bt_${f[0]}"></div>
@@ -1053,7 +1055,7 @@ function wire() {
     const fields = briefOf(C.project), A = {}, files = {}, btn = q("#sendBrief");
     // one question per screen: Next / Back; he moves on himself with Next (Ibrahim 2026-11-30: no auto move)
     const steps = [...q(".brief").children]; let at = 0;
-    const answered = li => !li.querySelector("[data-t], [data-skip]") || !!li.querySelector("[data-t] button.on") || [...li.querySelectorAll("input[type=file]")].some(x => (files[x.dataset.f] || []).length);
+    const answered = li => li.hasAttribute("data-req") ? Number(li.querySelector("input").value) >= 1 : !li.querySelector("[data-t], [data-skip]") || !!li.querySelector("[data-t] button.on") || [...li.querySelectorAll("input[type=file]")].some(x => (files[x.dataset.f] || []).length);
     const gate = () => { q("#bNext").disabled = !answered(steps[at]); };
     const show = () => {
       steps.forEach((li, i) => li.hidden = i !== at);
@@ -1114,6 +1116,7 @@ function wire() {
           return [sh].concat(sides.map(x => (sides.length > 1 || x.closest(".sides").querySelectorAll("input").length > 1 ? "الضلع " + x.dataset.side : "طول الحيطة") + ": " + x.value.trim() + " سم"), hh && hh.value.trim() ? "ارتفاع السقف: " + hh.value.trim() + " سم" : "").filter(Boolean).join(" · ");
         }
         if (f[2] === "wall") return [["w", "عرض الحيطة"], ["h", "ارتفاع السقف"]].map(r => { const x = document.querySelector(`.brief input[data-id="${r[0]}"]`); return x && x.value.trim() ? r[1] + ": " + x.value.trim() + " سم" : ""; }).filter(Boolean).join(" · ");
+        if (f[2] === "count") { const x = document.querySelector(`.brief input[data-id="${f[0]}"]`); return x && x.value.trim() ? f[1] + ": " + x.value.trim() : ""; }
         if (f[2] === "sketch") return f[1] + ": " + ((files[f[0]] || []).length ? "رسمة" : "تقريبية");
         if (f[2] === "num" || f[2] === "width") { const x = document.querySelector(`.brief input[data-id="${f[0]}"]`); return x && x.value.trim() ? f[1] + ": " + x.value.trim() + " سم" : ""; }
         return A[f[0]] && A[f[0]].length ? f[1] + ": " + A[f[0]].join("، ") : "";
