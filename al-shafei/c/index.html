@@ -535,7 +535,7 @@ let C = null;
 // work goes through the same steps with its own deposit. ROOT = the whole link: work 0 = the top-level fields, work n = ROOT.jobs[n-1].
 // C = the work on screen: the first one whose deposit isn't in yet; when all are paid, the last page lists them all with install dates.
 let ROOT = null, J = 0;
-const JOB_KEYS = ["project", "stage", "missing", "rough", "visit_slots", "visit", "visit_done", "design", "quote", "payments", "accepted", "edit", "from_client", "done"];
+const JOB_KEYS = ["project", "stage", "missing", "rough", "visit_slots", "visit", "visit_done", "design", "quote", "payments", "accepted", "edit", "from_client", "done", "install"];
 const works = R => [R, ...(R.jobs || [])];
 const paidW = w => !!(w.payments && w.payments[0] && w.payments[0].paid);
 function viewOf(R, k) {
@@ -706,10 +706,15 @@ const ICON = {
   laundry: '<rect x="10" y="5" width="28" height="38"/><path d="M10 17h28M14 11h8M30 11h4"/><circle cx="24" cy="30" r="8"/><circle cx="24" cy="30" r="4"/>'
 };
 // The install date is set by the deposit (Ibrahim 2026-11-30): paid_on + the quote's days (terms: 45 days from the deposit).
+// Once the shop's calendar has the job's days (Ibrahim 2026-12-01), those are shown instead, one under the other.
+const dayName = at => at.toLocaleDateString("ar-EG-u-nu-latn", { weekday: "long", day: "numeric", month: "long" }).replace("،", "");
+const installLabel = w => (w.install || []).length > 1 ? "أيام التركيب" : "معاد التركيب";
 function installDay(w) {
+  const set = (w.install || []).map(d => new Date(d + "T12:00:00")).filter(d => !isNaN(d));
+  if (set.length) return set.map(dayName).join("<br>");
   const p0 = (w.payments || [])[0] || {}, days = parseInt(String((w.quote && w.quote.days) || "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))) || 45;
   const at = p0.paid_on && new Date(new Date(p0.paid_on).getTime() + days * 864e5);
-  return at && !isNaN(at) ? at.toLocaleDateString("ar-EG-u-nu-latn", { weekday: "long", day: "numeric", month: "long" }).replace("،", "") : days + " يوم من المقدم";
+  return at && !isNaN(at) ? dayName(at) : days + " يوم من المقدم";
 }
 
 // What we still need from the client, answered right on the line (Ibrahim 2026-11-30: "shot the place should open client
@@ -1011,7 +1016,7 @@ function home() {
       <p class="t">المقدم وصل وبدأنا التصنيع.</p>
       ${ws.length > 1
         ? `<div class="works">${ws.map(w => `<div class="row"><span>${esc(w.project || "")}<small>${paidW(w) ? `المقدم ${money(w.payments[0].amount)} ✓` : ""}</small></span><span><small>التركيب</small>${w.done ? "تم ✓" : installDay(w)}</span></div>`).join("")}</div>`
-        : `<div class="row"><span>معاد التركيب</span><span>${installDay(C)}</span></div>`}
+        : `<div class="row"><span>${installLabel(C)}</span><span>${installDay(C)}</span></div>`}
       <div class="permit">${accepted0("permit")
         // already sent once for this link: shown as done, never asked again (Ibrahim 2026-11-30); a quiet link if the papers change
         ? `<div class="row"><span>✓ تصريح دخول الكمبوند</span><span><small>عندنا</small> ${esc(String(accepted0("permit")).split("·")[0].trim())}</span></div>
@@ -1044,7 +1049,7 @@ function home() {
 
   if (J > 0 && now !== "make") {
     const paid = works(ROOT).filter(paidW);
-    if (paid.length) h += `<div class="done-list mine"><p class="label">شغلك معانا</p>${paid.map(w => `<div class="row"><span>✓ ${esc((w.project || "").split("·")[0].trim())}</span><span><small>التركيب</small> ${installDay(w)}</span></div>`).join("")}</div>`;
+    if (paid.length) h += `<div class="done-list mine"><p class="label">شغلك معانا</p>${paid.map(w => `<div class="row"><span>✓ ${esc((w.project || "").split("·")[0].trim())}</span><span><small>التركيب</small>${(w.install || []).length > 1 ? "<br>" : " "}${installDay(w)}</span></div>`).join("")}</div>`;
   }
   if (now !== "make" && works(ROOT).some(w => w.done)) h += afterCard();
   const last = q("#home").dataset.step;
