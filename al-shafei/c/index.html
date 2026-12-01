@@ -303,6 +303,7 @@ body.terms #terms { display: block; }
 .gdots i { width: 5px; height: 5px; border-radius: 50%; background: var(--line); transition: background .3s; }
 .gdots i.on { background: var(--ink); }
 .gal + .t { margin-top: 26px; }
+img.lay { display: block; width: 100%; height: auto; border-radius: 2px; cursor: zoom-in; }
 #zoom { position: fixed; inset: 0; z-index: 50; background: rgba(20,19,18,.96); display: none; align-items: center; justify-content: center; cursor: zoom-out; }
 #zoom.on { display: flex; }
 #zoom img { max-width: 100%; max-height: 100%; object-fit: contain; }
@@ -739,6 +740,7 @@ function step() {
   if (!C.rough && !C.visit_slots && !C.design) return "wait_rough";
   if (C.visit_slots && !accepted("visit") && !C.design) return "book";
   if (!C.design) return visitPassed() ? "wait_design" : "visit";
+  if (C.design.layouts) return C.edit ? "wait_edit" : "design";   // kitchen layouts from above: he picks one, then the 3D comes
   if (!accepted("design")) return C.edit ? "wait_edit" : "design";   // an edit asked: wait until the shop puts the new version (that clears C.edit)
   if (!C.quote) return "wait_price";
   if (!accepted("terms")) return "price";
@@ -888,9 +890,11 @@ function home() {
     + (first ? `<h1>أهلاً ${C.name}</h1>` : "") + `<p class="sub${first ? "" : " kicker"}">${now === "make" && works(ROOT).length > 1 ? C.name : C.project || ""}</p>
     <div class="dots">${STAGES.map((_, i) => `<i class="${i < s ? "done" : i === s ? "now" : ""}"></i>`).join("")}</div>`;
 
-  if (WAIT[now]) h += `<div class="card main wait">${J ? drawOf(C.project) : DRAW}<h2>${WAIT[now][0]}</h2>
-      <p class="hint">${WAIT[now][1]}</p><div class="busy"><i></i><i></i><i></i></div>
-      ${now === "wait_edit" && C.edit.text ? `<p class="yours">تعديلك: ${esc(C.edit.text)}</p>` : ""}</div>`;
+  const chose = now === "wait_edit" && C.design && C.design.layouts;
+  const wait = chose ? ["وصلنا اختيارك", "هنعملهالك 3D، وهتظهرلك هنا أول ما تجهز."] : WAIT[now];
+  if (wait) h += `<div class="card main wait">${J ? drawOf(C.project) : DRAW}<h2>${wait[0]}</h2>
+      <p class="hint">${wait[1]}</p><div class="busy"><i></i><i></i><i></i></div>
+      ${!chose && now === "wait_edit" && C.edit.text ? `<p class="yours">تعديلك: ${esc(C.edit.text)}</p>` : ""}</div>`;
 
   if (now === "missing" && J > 0) h += `<div class="card main"><h2>عرّفنا على ${esc(C.project || "اللي محتاجه")}</h2>
       <p class="t">اختار اللي يعجبك.</p>
@@ -943,7 +947,11 @@ function home() {
   }
 
   const ps = (C.design && C.design.pictures) || [];
-  if (now === "design") h += `<div class="card main"><h2>التصميم</h2>
+  const lays = now === "design" && C.design.layouts;
+  if (lays) h += `<div class="card main"><h2>اختار التوزيع</h2><p class="t">${C.design.text || ""}</p>
+      ${lays.map((n, i) => `<p class="label total">توزيعة ${n}</p><img class="lay" src="${pic(ps[i])}" loading="lazy" alt="توزيعة ${n}">
+      <button class="btn yes pickLay" data-n="${n}">أختار توزيعة ${n}</button>`).join("")}</div>`;
+  if (now === "design" && !lays) h += `<div class="card main"><h2>التصميم</h2>
       ${ps.length ? `<div class="gal" id="gal">${ps.map(p => `<img src="${pic(p)}" loading="lazy" alt="">`).join("")}</div>
       ${ps.length > 1 ? `<div class="gdots">${ps.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : ""}` : ""}
       <p class="t">${C.design.text || ""}</p>
@@ -1307,6 +1315,18 @@ function wire() {
       if (await send(t => btn.textContent = t)) done(); else { btn.disabled = false; btn.textContent = "ابعت التعديل"; } };
     V3D.send = async (show, close) => { if (await send(show)) { close(); done(); return true; } return false; };
   }
+  // Kitchen layouts: a tap on a picture shows it full screen; choosing takes two taps, so a slip sends nothing.
+  document.querySelectorAll("img.lay").forEach(im => im.onclick = () => {
+    let z = q("#zoom"); if (!z) { z = document.createElement("div"); z.id = "zoom"; z.innerHTML = "<img alt=''>"; z.onclick = () => z.classList.remove("on"); document.body.appendChild(z); }
+    z.firstChild.src = im.src; z.classList.add("on"); });
+  document.querySelectorAll(".pickLay").forEach(b => b.onclick = async () => {
+    const n = b.dataset.n, text = "توزيعة " + n;
+    if (!b.dataset.sure) { document.querySelectorAll(".pickLay").forEach(x => { delete x.dataset.sure; x.textContent = "أختار توزيعة " + x.dataset.n; }); b.dataset.sure = "1"; b.textContent = "أكّد: توزيعة " + n; return; }
+    b.disabled = true; b.textContent = "…";
+    const when = await record("design_edit", { text });
+    if (!when) { b.disabled = false; b.textContent = "أكّد: توزيعة " + n; return; }
+    C.edit = { text, when }; if (DEMO) localStorage.setItem("demo:" + (J ? J + ":" : "") + "edit", JSON.stringify(C.edit));
+    home(); window.scrollTo(0, 0); });
   // Design renders: swipe moves the dots; a tap shows the picture full screen, a tap closes it.
   const gal = q("#gal");
   if (gal) {
