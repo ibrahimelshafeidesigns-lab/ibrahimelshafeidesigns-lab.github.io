@@ -620,7 +620,7 @@ const BRIEF = {
     ["need", "محتاج إيه في الأوضة؟", "many", ["سرير", "كمود", "تسريحة", "دولاب", "مكتب", "وحدة تليفزيون"]], ["sketch", "المقاسات", "sketch"]],
   tv: [["look", "الشكل اللي يعجبك", "look", LOOKS.tv], ["w", "عرض وحدة التليفزيون", "width"], ["color", "اللون", "color", COLORS_F]],
 };
-BRIEF.doors = [["look", "الشكل اللي يعجبك", "look", LOOKS.doors], ["count", "عدد الأبواب", "count"], ["color", "اللون", "color", COLORS_F]];
+BRIEF.doors = [["look", "الشكل اللي يعجبك", "look", LOOKS.doors], ["count", "عدد الأبواب", "count"]];
 BRIEF.kids = [["look", "الشكل اللي يعجبك", "look", LOOKS.kids], ...BRIEF.bedroom.slice(1)];
 ["bed", "living", "library", "buffet", "panel", "console", "office", "bathroom", "laundry", "shoe"].forEach(k => BRIEF[k] = [["look", "الشكل اللي يعجبك", "look", LOOKS[k]], ...SIMPLE.slice(1)]);
 // a shoe cabinet asks its own width, no wall and no ceiling height (Ibrahim 2026-12-01; TV unit and bed too)
