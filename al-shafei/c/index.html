@@ -992,7 +992,7 @@ const kindsHtml = pool => `<div class="types groups" id="moreKinds">${GROUPS.map
       <textarea id="moreText" rows="2" placeholder="اكتب اللي محتاجه" hidden></textarea>`;
 // First estimate with layouts (rough.layouts): his floor plan draws itself, the quotation under it is laid out in parts.
 // rough.layouts = [{name, sub, svg, price:{counter, chip}, has:[[label, value]]}], rough.transport, rough.excludes, rough.date.
-let LX = { i: 0, m: "counter" };
+let LX = { i: 0, m: null };   // m: the wood he looks at; opens on rough.pick ("chip" | "counter")
 const LX_MAT = [["counter", "كونتر"], ["chip", "خشب معالج هندسيًا"]];
 const lxTotal = r => r.layouts[LX.i].price[LX.m] + (r.transport || 0);
 const lxRow = (a, b, id) => `<div class="row"><span>${a}</span><span${id ? ` id="${id}"` : ""}>${b}</span></div>`;
@@ -1005,6 +1005,7 @@ function lxPays(r, total) {   // deposit down to a clean thousand, the middle on
   return v.concat(total - v.reduce((a, x) => a + x, 0));
 }
 function lxHtml(r) {
+  LX.m = LX.m || r.pick || "counter";
   const l = r.layouts[LX.i], [d, a, b] = split(lxTotal(r));
   return `<div class="card main lx"><h2>عرض السعر المبدئي</h2>
     ${r.layouts.length > 1 ? "<h3>١ · اختار التوزيعة</h3>" : ""}
