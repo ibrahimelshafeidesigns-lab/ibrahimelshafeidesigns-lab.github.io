@@ -988,6 +988,13 @@ const LX_MAT = [["counter", "كونتر"], ["chip", "خشب معالج هندس�
 const lxTotal = r => r.layouts[LX.i].price[LX.m] + (r.transport || 0);
 const lxRow = (a, b, id) => `<div class="row"><span>${a}</span><span${id ? ` id="${id}"` : ""}>${b}</span></div>`;
 const lxHas = l => l.has.map((h, i) => `<div class="row up" style="--d:${.15 + i * .09}s"><span>${h[0]}</span><span>${h[1]}</span></div>`).join("");
+// the payment steps: the usual 60/20/20, or this client's own rough.plan = [[label, percent], ...]
+const lxPlanOf = r => r.plan || [["مقدم", 60], ["قبل التركيب", 20], ["عند الاستلام", 20]];
+function lxPays(r, total) {   // deposit down to a clean thousand, the middle ones to 500, the last takes what is left
+  if (!r.plan) return split(total);
+  const v = r.plan.slice(0, -1).map((p, i) => i ? Math.round(total * p[1] / 100 / 500) * 500 : Math.floor(total * p[1] / 100 / 1000) * 1000);
+  return v.concat(total - v.reduce((a, x) => a + x, 0));
+}
 function lxHtml(r) {
   const l = r.layouts[LX.i], [d, a, b] = split(lxTotal(r));
   return `<div class="card main lx"><h2>عرض السعر المبدئي</h2>
@@ -1004,8 +1011,8 @@ function lxHtml(r) {
     <h3>المواصفات</h3>
     ${lxRow("الهيكل", LX_MAT.find(x => x[0] === LX.m)[1], "lxBody")}${lxRow("الدرف", "PVC تركي")}${lxRow("المفصلات والمجر", "ألماني")}
     <h3>نظام الدفع</h3>
-    <div class="bar"><i></i><i></i><i></i></div>
-    ${lxRow("مقدم 60%", money(d), "lxP1")}${lxRow("قبل التركيب 20%", money(a), "lxP2")}${lxRow("عند الاستلام 20%", money(b), "lxP3")}
+    <div class="bar">${lxPlanOf(r).map((p, i) => `<i style="flex:${p[1]};opacity:${[1, .7, .48, .3][i]};animation-delay:${.5 + i * .35}s"></i>`).join("")}</div>
+    ${lxPlanOf(r).map((p, i) => lxRow(p[0] + " " + p[1] + "%", money(lxPays(r, lxTotal(r))[i]), "lxP" + (i + 1))).join("")}
     <p class="note">لا يشمل: ${r.excludes.join("، ")}.<br>السعر النهائي بعد المعاينة (± 5%).<br>ساري لمدة أسبوعين من ${r.date}.</p>
     <button class="btn yes" id="lxOk">احجز المعاينة</button></div>`;
 }
@@ -1023,7 +1030,7 @@ function lxWire(r) {
     if (calm) el.textContent = end.toLocaleString("en-US"); else requestAnimationFrame(tick);
     LX_MAT.forEach(([k]) => q(`.lx [data-p="${k}"]`).textContent = l.price[k].toLocaleString("en-US"));
     q("#lxMake").textContent = money(l.price[LX.m]); q("#lxBody").textContent = LX_MAT.find(x => x[0] === LX.m)[1];
-    split(end).forEach((v, i) => q("#lxP" + (i + 1)).textContent = money(v));
+    lxPays(r, end).forEach((v, i) => q("#lxP" + (i + 1)).textContent = money(v));
   };
   const mark = (host, b) => [...host.children].forEach(x => x.classList.toggle("on", x === b));
   q("#lxLay").onclick = e => { const b = e.target.closest("button"); if (!b || +b.dataset.i === LX.i) return; LX.i = +b.dataset.i;
