@@ -802,9 +802,11 @@ const accepted0 = key => (ROOT.accepted && ROOT.accepted[key]) || localStorage.g
 let REPICK = false;
 // «رجوع» (Ibrahim 2026-12-03): he looks at an earlier page again; nothing is undone and nothing is sent, «متابعة» brings him back.
 let PEEK = null;
+let FRESH = true;   // opening or refreshing the link before the visit is booked shows the price page first (Ibrahim 2026-12-03)
 const backOf = p => ((p === "book" || p === "visit") && C.rough) ? "rough" : (p === "price" && C.design && !C.design.layouts) ? "design" : (p === "deposit" && C.quote) ? "price" : null;
 function step() {
   const now = stepNow();
+  if (FRESH) { FRESH = false; if (now === "book" && C.rough) PEEK = "rough"; }
   for (let p = backOf(now); PEEK && p; p = backOf(p)) if (p === PEEK) return PEEK;
   PEEK = null; return now;
 }
@@ -1286,7 +1288,7 @@ function peekWire() {
   if (!PEEK) return;
   // an earlier page: its yes button only walks him forward again
   const ok = q("#lxOk") || q("#okRough") || q("#okDesign") || q("#okPrice");
-  if (ok) { ok.textContent = "متابعة"; ok.disabled = false; ok.onclick = () => go(null); }
+  if (ok) { ok.textContent = stepNow() === "book" ? "احجز المعاينة" : "متابعة"; ok.disabled = false; ok.onclick = () => go(null); }
   ["#walk3d", "#walls", "#editBtn", ".tick"].forEach(s => { const e = q(s); if (e) e.style.display = "none"; });
 }
 
