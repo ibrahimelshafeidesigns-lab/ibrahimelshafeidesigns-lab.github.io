@@ -293,6 +293,48 @@ body.terms #terms { display: block; }
 .done { text-align: center; color: var(--ok); font-size: 14px; }
 
 .foot { text-align: center; font: 300 9px/1 var(--latin); letter-spacing: .42em; color: var(--mute); margin-top: 80px; direction: ltr; text-transform: uppercase; }
+/* first estimate with layouts: animated floor plan + a structured quotation */
+.lx { text-align: right; }
+.lx h2 { text-align: center; }
+.lx .seg { display: flex; gap: 8px; margin: 6px 0 14px; }
+.lx .seg button { flex: 1; min-height: 62px; border: 1px solid var(--line); background: transparent; border-radius: 2px; font: 400 15px var(--sans); color: var(--ink); cursor: pointer; transition: background .3s, color .3s, border-color .3s, transform .15s; padding: 8px 4px; }
+.lx .seg button:active { transform: scale(.97); }
+.lx .seg button small { display: block; font: 300 11.5px var(--sans); color: var(--mute); }
+.lx .seg button.on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.lx .seg button.on small { color: #cfc8bd; }
+.lx .plan { margin: 0 -14px; direction: ltr; cursor: zoom-in; background: #f4f1ec; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.lx .plan svg { display: block; width: 100%; height: auto; }
+.lx .plan svg > :not(defs) { animation: lxIn .5s ease both; animation-delay: var(--d); }
+.lx .plan svg > line.go { stroke-dasharray: 1; animation: lxDraw .7s ease both; animation-delay: var(--d); }
+.lx .tap { text-align: center; font: 300 12px var(--sans); color: var(--mute); margin: 8px 0 0; }
+.lx h3 { display: flex; align-items: center; gap: 12px; font: 400 13px var(--sans); color: var(--copper); margin: 34px 0 6px; }
+.lx h3::after { content: ""; flex: 1; border-top: 1px solid var(--line); transform-origin: right; animation: lxLine .9s .3s ease both; }
+.lx .up { animation: lxUp .6s ease both; animation-delay: var(--d); }
+.lx .boards { display: flex; gap: 8px; margin-top: 10px; }
+.lx .boards button { flex: 1; border: 1px solid var(--line); background: transparent; border-radius: 4px; padding: 14px 6px; cursor: pointer; font: 400 14px var(--sans); color: var(--ink); transition: border-color .3s, box-shadow .3s, background .3s, transform .15s; }
+.lx .boards button:active { transform: scale(.97); }
+.lx .boards button b { display: block; font: 400 25px var(--latin); margin-top: 4px; }
+.lx .boards button.on { border-color: var(--copper); box-shadow: 0 0 0 1px var(--copper); background: #fffdf9; }
+.lx .boards button i { display: block; width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--line); margin: 8px auto 0; transition: .3s; }
+.lx .boards button.on i { border: 5px solid var(--copper); }
+.lx .row { display: flex; justify-content: space-between; gap: 14px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.lx .row span:first-child { color: var(--mute); }
+.lx .sum { background: var(--ink); color: var(--paper); border-radius: 4px; padding: 18px 16px; margin-top: 14px; text-align: center; }
+.lx .sum p { margin: 0; font: 300 12.5px var(--sans); color: #cfc8bd; }
+.lx .sum .big { color: var(--paper); margin: 6px 0 0; }
+.lx .sum .big * { color: inherit; }
+.lx .bar { display: flex; gap: 3px; height: 8px; margin: 10px 0 6px; }
+.lx .bar i { display: block; background: var(--copper); border-radius: 4px; transform-origin: right; animation: lxLine .8s ease both; }
+.lx .bar i:nth-child(1) { flex: 60; animation-delay: .5s; }
+.lx .bar i:nth-child(2) { flex: 20; opacity: .6; animation-delay: .9s; }
+.lx .bar i:nth-child(3) { flex: 20; opacity: .35; animation-delay: 1.2s; }
+.lx .note { font: 300 12.5px/1.9 var(--sans); color: var(--mute); margin: 22px 0 0; text-align: center; }
+.lx .btn.yes { margin-top: 24px; width: 100%; }
+@keyframes lxIn { from { opacity: 0; } }
+@keyframes lxDraw { from { stroke-dashoffset: 1; opacity: 0; } 10% { opacity: 1; } }
+@keyframes lxLine { from { transform: scaleX(0); } }
+@keyframes lxUp { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: reduce) { .lx *, .lx *::after { animation: none !important; } }
 /* rough quote details */
 /* two options of a rough price, one at a time (rough.compare, 2026-12-03) */
 .opts { display: flex; gap: 8px; margin: 22px 0 26px; }
@@ -938,6 +980,62 @@ const kindsHtml = pool => `<div class="types groups" id="moreKinds">${GROUPS.map
       <button class="btn go" id="moreSend" hidden></button>
       <button class="linkish" id="moreOther">حاجة تانية؟</button>
       <textarea id="moreText" rows="2" placeholder="اكتب اللي محتاجه" hidden></textarea>`;
+// First estimate with layouts (rough.layouts): his floor plan draws itself, the quotation under it is laid out in parts.
+// rough.layouts = [{name, sub, svg, price:{counter, chip}, has:[[label, value]]}], rough.transport, rough.excludes, rough.date.
+let LX = { i: 0, m: "counter" };
+const LX_MAT = [["counter", "كونتر"], ["chip", "خشب معالج هندسيًا"]];
+const lxTotal = r => r.layouts[LX.i].price[LX.m] + (r.transport || 0);
+const lxRow = (a, b, id) => `<div class="row"><span>${a}</span><span${id ? ` id="${id}"` : ""}>${b}</span></div>`;
+const lxHas = l => l.has.map((h, i) => `<div class="row up" style="--d:${.15 + i * .09}s"><span>${h[0]}</span><span>${h[1]}</span></div>`).join("");
+function lxHtml(r) {
+  const l = r.layouts[LX.i], [d, a, b] = split(lxTotal(r));
+  return `<div class="card main lx"><h2>عرض السعر المبدئي</h2>
+    <h3>١ · اختار التوزيعة</h3>
+    <div class="seg" id="lxLay">${r.layouts.map((x, i) => `<button data-i="${i}" class="${i === LX.i ? "on" : ""}">${x.name}<small>${x.sub}</small></button>`).join("")}</div>
+    <div class="plan" id="lxPlan"></div><p class="tap">دوس على الرسمة تكبر</p>
+    <div id="lxHas">${lxHas(l)}</div>
+    <h3>٢ · اختار الخشب</h3>
+    <div class="boards" id="lxMat">${LX_MAT.map(([k, n]) => `<button data-m="${k}" class="${k === LX.m ? "on" : ""}">${n}<b data-p="${k}">${l.price[k].toLocaleString("en-US")}</b><i></i></button>`).join("")}</div>
+    <h3>٣ · السعر</h3>
+    ${lxRow("تصنيع وتركيب", money(l.price[LX.m]), "lxMake")}
+    ${lxRow("نقل ومشال", money(r.transport))}
+    <div class="sum"><p>الإجمالي</p><div class="big">${bigMoney(lxTotal(r))}</div></div>
+    <h3>المواصفات</h3>
+    ${lxRow("الهيكل", LX_MAT.find(x => x[0] === LX.m)[1], "lxBody")}${lxRow("الدرف", "PVC تركي")}${lxRow("المفصلات والمجر", "ألماني")}
+    <h3>نظام الدفع</h3>
+    <div class="bar"><i></i><i></i><i></i></div>
+    ${lxRow("مقدم 60%", money(d), "lxP1")}${lxRow("قبل التركيب 20%", money(a), "lxP2")}${lxRow("عند الاستلام 20%", money(b), "lxP3")}
+    <p class="note">لا يشمل: ${r.excludes.join("، ")}.<br>السعر النهائي بعد المعاينة (± 5%).<br>ساري لمدة أسبوعين من ${r.date}.</p>
+    <button class="btn yes" id="lxOk">احجز المعاينة</button></div>`;
+}
+// the plan draws itself: walls first, then each piece in the order it was drawn, measurements last
+function lxPlanShow(l) {
+  const box = q("#lxPlan"); box.innerHTML = l.svg;
+  const els = [...box.querySelector("svg").children].filter(e => e.tagName !== "defs");
+  els.forEach((e, i) => { e.style.setProperty("--d", (i / els.length * 1.8).toFixed(2) + "s"); if (e.tagName === "line") { e.setAttribute("pathLength", "1"); if (!e.hasAttribute("stroke-dasharray")) e.classList.add("go"); } });
+}
+function lxWire(r) {
+  let from = lxTotal(r);
+  const price = () => {
+    const l = r.layouts[LX.i], end = lxTotal(r), el = q(".lx .sum .num"), start = from, t0 = performance.now(); from = end;
+    const tick = t => { const k = Math.min(1, (t - t0) / 700), e = 1 - Math.pow(1 - k, 3); el.textContent = (k < 1 ? Math.round((start + (end - start) * e) / 50) * 50 : end).toLocaleString("en-US"); if (k < 1 && from === end) requestAnimationFrame(tick); };
+    if (calm) el.textContent = end.toLocaleString("en-US"); else requestAnimationFrame(tick);
+    LX_MAT.forEach(([k]) => q(`.lx [data-p="${k}"]`).textContent = l.price[k].toLocaleString("en-US"));
+    q("#lxMake").textContent = money(l.price[LX.m]); q("#lxBody").textContent = LX_MAT.find(x => x[0] === LX.m)[1];
+    split(end).forEach((v, i) => q("#lxP" + (i + 1)).textContent = money(v));
+  };
+  const mark = (host, b) => [...host.children].forEach(x => x.classList.toggle("on", x === b));
+  q("#lxLay").onclick = e => { const b = e.target.closest("button"); if (!b || +b.dataset.i === LX.i) return; LX.i = +b.dataset.i;
+    mark(q("#lxLay"), b); lxPlanShow(r.layouts[LX.i]); q("#lxHas").innerHTML = lxHas(r.layouts[LX.i]); price(); };
+  q("#lxMat").onclick = e => { const b = e.target.closest("button"); if (!b) return; LX.m = b.dataset.m; mark(q("#lxMat"), b); price(); };
+  q("#lxPlan").onclick = () => {
+    let z = q("#zoom"); if (!z) { z = document.createElement("div"); z.id = "zoom"; z.innerHTML = "<img alt=''>"; z.onclick = () => z.classList.remove("on"); document.body.appendChild(z); }
+    z.firstChild.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(r.layouts[LX.i].svg); z.classList.add("on"); };
+  q("#lxOk").onclick = async () => { q("#lxOk").disabled = true;
+    const text = r.layouts[LX.i].name + " · " + LX_MAT.find(x => x[0] === LX.m)[1] + " · " + money(lxTotal(r));
+    if (!(await record("rough", { text }))) { q("#lxOk").disabled = false; return; } home(); window.scrollTo(0, 0); };
+  lxPlanShow(r.layouts[LX.i]);
+}
 function home() {
   if (BRIEF_ONLY) return briefOnly();
   const now = step(), s = Math.max(C.stage || 0, STEP_STAGE[now] || 0);   // the dots never lag behind the step
@@ -947,7 +1045,7 @@ function home() {
   const first = !J && (hi ? hi === page : (now === "pick" || now === "missing" || now === "rough" || (now === "wait_rough" && !C.rough)));
   if (first && !hi) localStorage.setItem("hi:" + id, page);
   let h = (DEMO ? `<p class="demo">نسخة تجربة<button id="demoReset">↺ من الأول</button></p>` : "")
-    + (first ? `<h1>أهلاً ${C.name}</h1>` : "") + `<p class="sub${first ? "" : " kicker"}">${now === "make" && works(ROOT).length > 1 ? C.name : now === "pick" ? "" : C.project || ""}</p>
+    + (first ? `<h1>أهلاً ${C.name === "حضرتك" ? "بحضرتك" : C.name}</h1>` : "") + `<p class="sub${first ? "" : " kicker"}">${now === "make" && works(ROOT).length > 1 ? C.name : now === "pick" ? "" : C.project || ""}</p>
     <div class="dots"${works(ROOT).every(w => w.done) ? ` style="display:none"` : ""}>${STAGES.map((_, i) => `<i class="${i < s ? "done" : i === s ? "now" : ""}"></i>`).join("")}</div>`;
 
   const chose = now === "wait_edit" && C.design && C.design.layouts;
@@ -973,7 +1071,8 @@ function home() {
         : `<button class="btn yes" id="sendMiss" disabled>ابعتهم</button>
       <button class="btn line quiet" id="roughAnyway">مش متاحين دلوقتي؟ ابعتولي سعر مبدئي</button>`}</div>`;
 
-  if (now === "rough") h += `<div class="card main"><h2>السعر المبدئي</h2>
+  if (now === "rough" && C.rough.layouts) h += lxHtml(C.rough);
+  else if (now === "rough") h += `<div class="card main"><h2>السعر المبدئي</h2>
       ${C.rough.picture ? `<img class="pic" src="${pic(C.rough.picture)}" alt="">` : ""}
       <p class="t">${C.rough.text || ""}</p>
       ${C.rough.compare ? roughCompare(C.rough) : `${roughDetails(C.rough)}
@@ -1163,6 +1262,7 @@ function wireAfter() {
 function wire() {
   wireAfter();
   if (q("#repick")) q("#repick").onclick = () => { REPICK = true; home(); window.scrollTo(0, 0); };
+  if (q("#lxOk")) lxWire(C.rough);
   if (q("#okRough")) q("#okRough").onclick = async () => { q("#okRough").disabled = true; await record("rough", {}); home(); };
   // Photo/height not available: price from what we have; Ibrahim gets the request, the rough quote comes on this link.
   if (q("#roughAnyway")) q("#roughAnyway").onclick = async () => { q("#roughAnyway").disabled = true; if (!(await record("rough_anyway", {}))) { q("#roughAnyway").disabled = false; return; } home(); };
