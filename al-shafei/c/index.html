@@ -1011,10 +1011,10 @@ function lxHtml(r) {
     <div class="seg" id="lxLay"${r.layouts.length > 1 ? "" : " hidden"}>${r.layouts.map((x, i) => `<button data-i="${i}" class="${i === LX.i ? "on" : ""}">${x.name}<small>${x.sub}</small></button>`).join("")}</div>
     <div class="plan" id="lxPlan"></div><p class="tap">دوس على الرسمة تكبر</p>
     <div id="lxHas">${lxHas(l)}</div>
-    <h3>${r.layouts.length > 1 ? "٢" : "١"} · اختار الخشب</h3>
-    <div class="boards" id="lxMat">${LX_MAT.map(([k, n]) => `<button data-m="${k}" class="${k === LX.m ? "on" : ""}">${n}<b data-p="${k}">${l.price[k].toLocaleString("en-US")}</b><i></i></button>`).join("")}</div>
     <h3>المواصفات</h3>
     ${lxRow("الهيكل", LX_MAT.find(x => x[0] === LX.m)[1], "lxBody")}${lxRow("الدرف", "PVC تركي")}${lxRow("المفصلات والمجر", "ألماني")}
+    <h3>${r.layouts.length > 1 ? "٢" : "١"} · اختار الخشب</h3>
+    <div class="boards" id="lxMat">${LX_MAT.map(([k, n]) => `<button data-m="${k}" class="${k === LX.m ? "on" : ""}">${n}<b data-p="${k}">${l.price[k].toLocaleString("en-US")}</b><i></i></button>`).join("")}</div>
     <h3>نظام الدفع</h3>
     <div class="bar">${lxPlanOf(r).map((p, i) => `<i style="flex:${p[1]};opacity:${[1, .7, .48, .3][i]};animation-delay:${.5 + i * .35}s"></i>`).join("")}</div>
     ${lxPlanOf(r).map((p, i) => lxRow(p[0] + " " + p[1] + "%", money(lxPays(r, lxTotal(r))[i]), "lxP" + (i + 1))).join("")}
