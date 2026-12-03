@@ -275,6 +275,7 @@ body.terms #home { display: none; }
 body.terms #terms { display: block; }
 #terms h1 { margin-top: 44px; }
 .back { background: none; border: 0; color: var(--mute); font: 300 13px var(--sans); padding: 0; cursor: pointer; margin-top: 30px; }
+.back.top { display: block; margin: 22px 0 -6px auto; direction: rtl; font-size: 14.5px; padding: 8px 0; }
 .key { margin: 36px 0 10px; }
 .key div { display: flex; justify-content: space-between; font-size: 14px; padding: 12px 0; border-top: 1px solid var(--line); }
 .key div:last-child { border-bottom: 1px solid var(--line); }
@@ -799,7 +800,15 @@ const accepted0 = key => (ROOT.accepted && ROOT.accepted[key]) || localStorage.g
 // The page shows ONE thing: the step the client is on now. Finished steps shrink to one line each.
 // wait_* = the client has done his part and the shop is working: a drawing animates and says we'll be in touch.
 let REPICK = false;
+// «رجوع» (Ibrahim 2026-12-03): he looks at an earlier page again; nothing is undone and nothing is sent, «متابعة» brings him back.
+let PEEK = null;
+const backOf = p => ((p === "book" || p === "visit") && C.rough) ? "rough" : (p === "price" && C.design && !C.design.layouts) ? "design" : (p === "deposit" && C.quote) ? "price" : null;
 function step() {
+  const now = stepNow();
+  for (let p = backOf(now); PEEK && p; p = backOf(p)) if (p === PEEK) return PEEK;
+  PEEK = null; return now;
+}
+function stepNow() {
   if (C.done) return "make";   // installed: the link is the warranty page
   // a new link with no project yet: the client chooses it first (Ibrahim 2026-12-01)
   if (REPICK || (!C.project && !(C.missing && C.missing.length) && !C.rough && !C.visit_slots && !C.design && !C.quote)) return "pick";
@@ -1056,6 +1065,8 @@ function home() {
     + (first ? `<h1>أهلاً ${C.name === "حضرتك" ? "بحضرتك" : C.name}</h1>` : "") + `<p class="sub${first ? "" : " kicker"}">${now === "make" && works(ROOT).length > 1 ? C.name : now === "pick" ? "" : C.project || ""}</p>
     <div class="dots"${works(ROOT).every(w => w.done) ? ` style="display:none"` : ""}>${STAGES.map((_, i) => `<i class="${i < s ? "done" : i === s ? "now" : ""}"></i>`).join("")}</div>`;
 
+  if (backOf(now)) h += `<button class="back top" id="goBack">→ رجوع</button>`;
+
   const chose = now === "wait_edit" && C.design && C.design.layouts;
   const wait = chose ? ["وصلنا اختيارك", "هنعملهالك 3D، وهتظهرلك هنا أول ما تجهز."] : WAIT[now];
   if (wait) h += `<div class="card main wait">${J || C.picked ? drawOf(C.project) : DRAW}<h2>${wait[0]}</h2>
@@ -1212,7 +1223,7 @@ function home() {
   q("#home").classList.toggle("still", last === now);
   if (last !== now) countUp(q("#home"));
   q("#home").dataset.step = now;
-  wire();
+  wire(); peekWire();
   if (DEMO) { q("#demoReset").onclick = demoReset; demoNext(now); }
   else if (LIVE) watch(now);
 }
@@ -1266,6 +1277,16 @@ function wireAfter() {
     if (!(await record("problem", { text: text.value.trim() || "صور بس", job: Number(q("#probWork").value) }))) { send.disabled = false; return; }
     text.value = ""; pics.value = ""; lab.textContent = "+ صور للمشكلة"; box.hidden = true; q("#probBtn").hidden = false; q("#probSaid").hidden = false;
   };
+}
+
+function peekWire() {
+  const go = p => { PEEK = p; home(); window.scrollTo(0, 0); };
+  if (q("#goBack")) q("#goBack").onclick = () => go(backOf(step()));
+  if (!PEEK) return;
+  // an earlier page: its yes button only walks him forward again
+  const ok = q("#lxOk") || q("#okRough") || q("#okDesign") || q("#okPrice");
+  if (ok) { ok.textContent = "متابعة"; ok.disabled = false; ok.onclick = () => go(null); }
+  ["#walk3d", "#walls", "#editBtn", ".tick"].forEach(s => { const e = q(s); if (e) e.style.display = "none"; });
 }
 
 function wire() {
