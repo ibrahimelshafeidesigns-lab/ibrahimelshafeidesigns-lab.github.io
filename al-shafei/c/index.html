@@ -1019,12 +1019,12 @@ function lxHtml(r) {
     <h3>نظام الدفع</h3>
     <div class="bar">${lxPlanOf(r).map((p, i) => `<i style="flex:${p[1]};opacity:${[1, .7, .48, .3][i]};animation-delay:${.5 + i * .35}s"></i>`).join("")}</div>
     ${lxPlanOf(r).map((p, i) => lxRow(p[0] + " " + p[1] + "%", money(lxPays(r, lxTotal(r))[i]), "lxP" + (i + 1))).join("")}
-    <p class="note">لا يشمل: ${r.excludes.join("، ")}.<br>السعر النهائي بعد المعاينة (± 5%).<br>ساري لمدة أسبوعين من ${r.date}.</p>
     <h3>السعر</h3>
     ${lxRow("تصنيع وتركيب", money(l.price[LX.m]), "lxMake")}
     ${lxRow("نقل ومشال", money(r.transport))}
     <div class="sum"><p>الإجمالي</p><div class="big">${bigMoney(lxTotal(r))}</div></div>
-    <button class="btn yes" id="lxOk">احجز المعاينة</button></div>`;
+    <button class="btn yes" id="lxOk">احجز المعاينة</button>
+    <p class="note">لا يشمل: ${r.excludes.join("، ")}.<br>السعر النهائي بعد المعاينة (± 5%).<br>ساري لمدة أسبوعين من ${r.date}.</p></div>`;
 }
 // the plan draws itself: walls first, then each piece in the order it was drawn, measurements last
 function lxPlanShow(l) {
