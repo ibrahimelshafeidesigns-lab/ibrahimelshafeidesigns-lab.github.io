@@ -1272,12 +1272,12 @@ function wire() {
   wireAfter();
   if (q("#repick")) q("#repick").onclick = () => { REPICK = true; home(); window.scrollTo(0, 0); };
   if (q("#lxOk")) lxWire(C.rough);
-  // cancel the booked visit: two taps, then the times show again
+  // cancel the booked visit: two taps, then back to the price and layout page
   if (q("#cancelVisit")) q("#cancelVisit").onclick = async () => {
     const el = q("#cancelVisit"); if (!el.dataset.sure) { el.dataset.sure = "1"; el.textContent = "أكّد إلغاء الميعاد"; return; }
     el.disabled = true; if (!(await record("visit_cancel", {}))) { el.disabled = false; return; }
-    ["visit:" + jid(), "acc:" + jid() + ":visit", "acc:" + jid() + ":visit_cancel"].forEach(k => localStorage.removeItem(k));
-    for (const w of [C, J ? ROOT.jobs[J - 1] : ROOT]) { if (w.accepted) delete w.accepted.visit; delete w.visit; }
+    ["visit:" + jid(), "acc:" + jid() + ":visit", "acc:" + jid() + ":visit_cancel", "acc:" + jid() + ":rough"].forEach(k => localStorage.removeItem(k));
+    for (const w of [C, J ? ROOT.jobs[J - 1] : ROOT]) { if (w.accepted) { delete w.accepted.visit; delete w.accepted.rough; } delete w.visit; }
     home(); window.scrollTo(0, 0); };
   if (q("#okRough")) q("#okRough").onclick = async () => { q("#okRough").disabled = true; await record("rough", {}); home(); };
   // Photo/height not available: price from what we have; Ibrahim gets the request, the rough quote comes on this link.
