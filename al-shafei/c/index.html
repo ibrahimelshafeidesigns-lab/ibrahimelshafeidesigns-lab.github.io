@@ -294,16 +294,16 @@ body.terms #terms { display: block; }
 
 .foot { text-align: center; font: 300 9px/1 var(--latin); letter-spacing: .42em; color: var(--mute); margin-top: 80px; direction: ltr; text-transform: uppercase; }
 /* rough quote details */
-/* two options side by side (rough.compare, 2026-12-03) */
-.cmp { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 0 0 14px; font-size: 13px; line-height: 1.55; }
-.cmp th, .cmp td { padding: 11px 6px; border-bottom: 1px solid var(--line); text-align: center; vertical-align: middle; overflow-wrap: anywhere; }
-.cmp th { vertical-align: bottom; font-weight: 400; }
-.cmp th small { display: block; color: var(--copper); font-size: 12px; }
-.cmp th b { display: block; font-weight: 500; font-size: 14px; }
-.cmp th strong { display: block; font: 400 30px var(--serif, serif); margin-top: 6px; }
-.cmp td:first-child, .cmp th:first-child { width: 27%; text-align: start; color: var(--copper); font-size: 12px; }
-.cmp tr.diff td { background: rgba(168, 113, 74, .08); }
-.cmp tr.sum td { font-weight: 600; font-size: 15px; border-bottom: 1px solid var(--ink); }
+/* two options of a rough price, one at a time (rough.compare, 2026-12-03) */
+.opts { display: flex; gap: 8px; margin: 22px 0 26px; }
+.opts button { flex: 1; padding: 12px 6px; border: 1px solid var(--line); border-radius: 40px; background: none; color: var(--ink); font: 400 14px var(--sans); cursor: pointer; }
+.opts button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.opt { text-align: center; }
+.opt[hidden] { display: none; }
+.opt .tag { color: var(--copper); font-size: 15px; margin: 0 0 4px; }
+.opt .big { font-size: 60px; }
+.opt .what { line-height: 2; margin: 14px 0 6px; }
+.opt .dep { color: var(--copper); font-size: 13px; margin: 0 0 28px; }
 .pic { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; margin: 4px 0 30px; border-radius: 2px; }
 /* design renders: swipe, tap for full screen */
 .gal { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 4px 0 0; }
@@ -856,20 +856,24 @@ function split(total) {
 // Same lines as his rough-quote PDF (Ali Tarek, 05.11.2026): items, total, payment plan, the three notes, date.
 // An item with its own price (e.g. النقل) is added on top of the main amount.
 function roughTotal(r) { return r.amount + (r.items || []).reduce((t, i) => t + (+i.price || 0), 0); }
-// Two options of one rough price, the first one first: rough.compare {names [a, b], amounts [a, b], rows [[label, a, b]]}.
-// rough.amount stays the first option's; items with a price (النقل) are added to both.
+// Two options of one rough price, shown one at a time, the first one first (Ibrahim 2026-12-03: a table was "too technical
+// and boring"): rough.compare {names [a, b], amounts [a, b], tags [a, b], lines [[..], [..]]}. rough.amount stays the first
+// option's; items with a price (النقل) are added to both.
+function pickOpt(k) {
+  document.querySelectorAll(".opts button").forEach((b, i) => b.classList.toggle("on", i === k));
+  document.querySelectorAll(".opt").forEach((o, i) => o.hidden = i !== k);
+}
 function roughCompare(r) {
-  const c = r.compare, extra = (r.items || []).filter(i => +i.price), plus = extra.reduce((t, i) => t + +i.price, 0);
-  const sums = c.amounts.map(a => a + plus), parts = sums.map(split);
-  const tr = (l, v, k) => `<tr class="${k || (v[0] !== v[1] ? "diff" : "")}"><td>${l}</td><td>${v[0]}</td><td>${v[1]}</td></tr>`;
+  const c = r.compare, plus = (r.items || []).reduce((t, i) => t + (+i.price || 0), 0);
   const excl = r.excludes || ["الرخام", "الأجهزة", "وتوصيل الليد بالكهربا"];
-  return `<table class="cmp"><tr><th></th>${c.names.map((n, i) => `<th><small>${["الاختيار الأول", "الاختيار التاني"][i]}</small><b>${n}</b><strong>${sums[i].toLocaleString("en-US")}</strong></th>`).join("")}</tr>
-    ${c.rows.map(x => tr(x[0], [x[1], x[2]])).join("")}
-    ${tr("المطبخ", c.amounts.map(money))}${extra.map(i => tr(i.name, [money(i.price), money(i.price)])).join("")}
-    ${tr("الإجمالي", sums.map(money), "sum")}
-    ${["مقدم 60%", "قبل التركيب 20%", "عند الاستلام 20%"].map((l, k) => tr(l, parts.map(p => money(p[k])), "")).join("")}</table>
-    <p class="t">الفرق بين الاختيارين ${money(Math.abs(sums[0] - sums[1]))}.</p>
+  return `<div class="opts">${c.names.map((n, i) => `<button type="button" class="${i ? "" : "on"}" onclick="pickOpt(${i})">${n}</button>`).join("")}</div>
+    ${c.amounts.map((a, i) => { const sum = a + plus; return `<div class="opt"${i ? " hidden" : ""}>
+      <p class="tag">${c.tags[i]}</p>
+      <div class="big">${sum.toLocaleString("en-US")}<small> ج.م</small></div>
+      <p class="what">${c.lines[i].join("<br>")}</p>
+      <p class="dep">تبدأ بمقدم ${money(split(sum)[0])}</p></div>`; }).join("")}
     <div class="terms2">
+      <p>الدفع: 60% مقدم، 20% قبل التركيب، 20% عند الاستلام.</p>
       <p>لا يشمل: ${excl.join("، ")}.</p>
       <p>السعر النهائي بيتحدد بعد اعتماد التصميم النهائي.</p>
       <p>التسعير ساري لمدة أسبوعين${r.date ? ` من ${r.date}` : ""}.</p>
