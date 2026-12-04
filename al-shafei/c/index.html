@@ -997,6 +997,7 @@ const kindsHtml = pool => `<div class="types groups" id="moreKinds">${GROUPS.map
 let LX = { i: 0, m: null };   // m: the wood he looks at; opens on rough.pick ("chip" | "counter")
 const LX_MAT = [["counter", "كونتر"], ["chip", "خشب معالج هندسيًا"]];
 const lxTotal = r => r.layouts[LX.i].price[LX.m] + (r.transport || 0);
+const lxName = (r, k) => (r.woods || {})[k] || LX_MAT.find(x => x[0] === k)[1];   // a quote may name its own woods (rough.woods)
 const lxRow = (a, b, id) => `<div class="row"><span>${a}</span><span${id ? ` id="${id}"` : ""}>${b}</span></div>`;
 const lxHas = l => l.has.map((h, i) => `<div class="row up" style="--d:${.15 + i * .09}s"><span>${h[0]}</span><span>${h[1]}</span></div>`).join("");
 // the payment steps: the usual 60/20/20, or this client's own rough.plan = [[label, percent], ...]
@@ -1015,9 +1016,9 @@ function lxHtml(r) {
     <div class="plan" id="lxPlan"></div><p class="tap">دوس على الرسمة تكبر</p>
     <div id="lxHas">${lxHas(l)}</div>
     <h3>المواصفات</h3>
-    ${lxRow("الهيكل", LX_MAT.find(x => x[0] === LX.m)[1], "lxBody")}${lxRow("الدرف", "PVC تركي")}${lxRow("المفصلات والمجر", "ألماني")}
+    ${lxRow("الهيكل", lxName(r, LX.m), "lxBody")}${(r.specs || [["الدرف", "PVC تركي"], ["المفصلات والمجر", "ألماني"]]).map(s => lxRow(s[0], s[1])).join("")}
     <h3>${r.layouts.length > 1 ? "٢" : "١"} · اختار الخشب</h3>
-    <div class="boards" id="lxMat">${LX_MAT.map(([k, n]) => `<button data-m="${k}" class="${k === LX.m ? "on" : ""}">${n}<b data-p="${k}">${l.price[k].toLocaleString("en-US")}</b><i></i></button>`).join("")}</div>
+    <div class="boards" id="lxMat">${LX_MAT.map(([k]) => `<button data-m="${k}" class="${k === LX.m ? "on" : ""}">${lxName(r, k)}<b data-p="${k}">${l.price[k].toLocaleString("en-US")}</b><i></i></button>`).join("")}</div>
     <h3>نظام الدفع</h3>
     <div class="bar">${lxPlanOf(r).map((p, i) => `<i style="flex:${p[1]};opacity:${[1, .7, .48, .3][i]};animation-delay:${.5 + i * .35}s"></i>`).join("")}</div>
     ${lxPlanOf(r).map((p, i) => lxRow(p[0] + " " + p[1] + "%", money(lxPays(r, lxTotal(r))[i]), "lxP" + (i + 1))).join("")}
@@ -1041,7 +1042,7 @@ function lxWire(r) {
     const tick = t => { const k = Math.min(1, (t - t0) / 700), e = 1 - Math.pow(1 - k, 3); el.textContent = (k < 1 ? Math.round((start + (end - start) * e) / 50) * 50 : end).toLocaleString("en-US"); if (k < 1 && from === end) requestAnimationFrame(tick); };
     if (calm) el.textContent = end.toLocaleString("en-US"); else requestAnimationFrame(tick);
     LX_MAT.forEach(([k]) => q(`.lx [data-p="${k}"]`).textContent = l.price[k].toLocaleString("en-US"));
-    q("#lxMake").textContent = money(l.price[LX.m]); q("#lxBody").textContent = LX_MAT.find(x => x[0] === LX.m)[1];
+    q("#lxMake").textContent = money(l.price[LX.m]); q("#lxBody").textContent = lxName(r, LX.m);
     lxPays(r, end).forEach((v, i) => q("#lxP" + (i + 1)).textContent = money(v));
   };
   const mark = (host, b) => [...host.children].forEach(x => x.classList.toggle("on", x === b));
@@ -1052,7 +1053,7 @@ function lxWire(r) {
     let z = q("#zoom"); if (!z) { z = document.createElement("div"); z.id = "zoom"; z.innerHTML = "<img alt=''>"; z.onclick = () => z.classList.remove("on"); document.body.appendChild(z); }
     z.firstChild.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(r.layouts[LX.i].svg); z.classList.add("on"); };
   q("#lxOk").onclick = async () => { q("#lxOk").disabled = true;
-    const text = r.layouts[LX.i].name + " · " + LX_MAT.find(x => x[0] === LX.m)[1] + " · " + money(lxTotal(r));
+    const text = r.layouts[LX.i].name + " · " + lxName(r, LX.m) + " · " + money(lxTotal(r));
     if (!(await record("rough", { text }))) { q("#lxOk").disabled = false; return; } home(); window.scrollTo(0, 0); };
   lxPlanShow(r.layouts[LX.i]);
 }
