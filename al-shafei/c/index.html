@@ -939,7 +939,7 @@ function roughCompare(r) {
       <p class="what">${c.lines[i].join("<br>")}</p>
       <p class="dep">تبدأ بمقدم ${money(split(sum)[0])}</p></div>`; }).join("")}
     <div class="terms2">
-      <p>الدفع: 60% مقدم، 20% قبل التركيب، 20% عند الاستلام.</p>
+      <p>الدفع: ${lxPlanOf(r).map(p => p[1] + "% " + p[0]).join("، ")}.</p>
       <p>لا يشمل: ${excl.join("، ")}.</p>
       <p>السعر النهائي بيتحدد بعد اعتماد التصميم النهائي.</p>
       <p>التسعير ساري لمدة أسبوعين${r.date ? ` من ${r.date}` : ""}.</p>
@@ -947,13 +947,11 @@ function roughCompare(r) {
 }
 function roughDetails(r) {
   const items = (r.items || []).map(i => `<div class="row"><span>${i.name}</span><span>${i.price ? money(i.price) : (i.spec || "شامل")}</span></div>`).join("");
-  const [d, a, b] = split(roughTotal(r));
+  const pays = lxPays(r, roughTotal(r));
   const excl = r.excludes || ["الرخام", "الأجهزة", "وتوصيل الليد بالكهربا"];
   return `${items ? `<p class="label">البنود</p>${items}` : ""}
     <p class="label">نظام الدفع</p>
-    <div class="row"><span>مقدم 60%</span><span>${money(d)}</span></div>
-    <div class="row"><span>قبل التركيب 20%</span><span>${money(a)}</span></div>
-    <div class="row"><span>عند الاستلام 20%</span><span>${money(b)}</span></div>
+    ${lxPlanOf(r).map((p, i) => `<div class="row"><span>${p[0]} ${p[1]}%</span><span>${money(pays[i])}</span></div>`).join("")}
     <div class="terms2">
       <p>لا يشمل: ${excl.join("، ")}.</p>
       <p>السعر النهائي بيتحدد بعد اعتماد التصميم النهائي.</p>
@@ -1012,11 +1010,14 @@ const lxTotal = r => r.layouts[LX.i].price[LX.m] + (r.transport || 0);
 const lxName = (r, k) => (r.woods || {})[k] || LX_MAT.find(x => x[0] === k)[1];   // a quote may name its own woods (rough.woods)
 const lxRow = (a, b, id) => `<div class="row"><span>${a}</span><span${id ? ` id="${id}"` : ""}>${b}</span></div>`;
 const lxHas = l => l.has.map((h, i) => `<div class="row up" style="--d:${.15 + i * .09}s"><span>${h[0]}</span><span>${h[1]}</span></div>`).join("");
-// the payment steps: the usual 60/20/20, or this client's own rough.plan = [[label, percent], ...]
-const lxPlanOf = r => r.plan || [["مقدم", 60], ["قبل التركيب", 20], ["عند الاستلام", 20]];
+// the payment steps: the shop's standard, or this client's own rough.plan = [[label, percent], ...]
+// Ibrahim 2026-12-04: every new project pays 60 / 20 / 15 / 5; links made before that day keep 60 / 20 / 20.
+const newPlan = () => String((typeof C === "object" && C && C.made) || "9") >= "2026-12-04";
+const lxPlanOf = r => r.plan || (newPlan() ? [["مقدم", 60], ["أثناء التصنيع", 20], ["قبل التركيب · زيارة المصنع", 15], ["بعد التركيب", 5]]
+  : [["مقدم", 60], ["قبل التركيب", 20], ["عند الاستلام", 20]]);
 function lxPays(r, total) {   // deposit down to a clean thousand, the middle ones to 500, the last takes what is left
-  if (!r.plan) return split(total);
-  const v = r.plan.slice(0, -1).map((p, i) => i ? Math.round(total * p[1] / 100 / 500) * 500 : Math.floor(total * p[1] / 100 / 1000) * 1000);
+  if (!r.plan && !newPlan()) return split(total);
+  const plan = lxPlanOf(r), v = plan.slice(0, -1).map((p, i) => i ? Math.round(total * p[1] / 100 / 500) * 500 : Math.floor(total * p[1] / 100 / 1000) * 1000);
   return v.concat(total - v.reduce((a, x) => a + x, 0));
 }
 function lxHtml(r) {
@@ -3109,6 +3110,8 @@ async function loadTerms() {
   const doc = new DOMParser().parseFromString(await r.text(), "text/html");
   q("#termsKey").innerHTML = doc.querySelector(".key").innerHTML;
   q("#termsBody").innerHTML = [...doc.querySelectorAll("section")].map(s => s.outerHTML).join("");
+  if (newPlan()) [q("#termsKey"), q("#termsBody")].forEach(e => e.innerHTML = e.innerHTML.replace("60% · 20% · 20%", "60% · 20% · 15% · 5%")
+    .replace("20% قبل التركيب، و20% بعد التركيب مباشرة.", "20% في منتصف التصنيع، و15% قبل التركيب مع زيارة المصنع، و5% بعد التركيب."));
   q("#termsBody").dataset.ok = 1;
 }
 
@@ -3193,7 +3196,7 @@ document.addEventListener("click", e => {
     ["بنجهزلك السعر المبدئي", "We are preparing your price"], ["هيظهرلك هنا، وهتوصلك رسالة أول ما يجهز.", "It will appear here, and we will send you a message."],
     ["عرض السعر المبدئي", "Preliminary quotation"], ["دوس على الرسمة تكبر", "Tap the drawing to enlarge"], ["المواصفات", "Specifications"], ["نظام الدفع", "Payment plan"],
     ["تصنيع وتركيب", "Manufacture and installation"], ["نقل ومشال", "Transport and handling"], ["الإجمالي", "Total"], ["احجز المعاينة", "Book the site visit"],
-    ["لا يشمل:", "Not included:"], ["قبل التركيب", "Before installation"], ["عند الاستلام", "On delivery"], ["مقدم", "Deposit"], ["الهيكل", "Carcass"], ["السعر", "Price"],
+    ["لا يشمل:", "Not included:"], ["قبل التركيب · زيارة المصنع", "Before installation · factory visit"], ["أثناء التصنيع", "Midway through production"], ["بعد التركيب", "After installation"], ["قبل التركيب", "Before installation"], ["عند الاستلام", "On delivery"], ["مقدم", "Deposit"], ["الهيكل", "Carcass"], ["السعر", "Price"],
     ["مفيش ميعاد مناسب؟", "No suitable time?"], ["مكان المعاينة", "Visit address"], ["تأكيد الحجز", "Confirm booking"], ["إلغاء الميعاد", "Cancel the visit"],
     ["مكان تاني؟", "Another place?"], ["شوفه على الخريطة", "See it on the map"], ["حرّك الخريطة لحد ما الدبوس يبقى على المكان", "Move the map until the pin is on your place"],
     ["→ رجوع", "← Back"], ["رجوع", "Back"], ["أهلاً", "Hello"], ["ج.م", "EGP"], ["،", ","]];
