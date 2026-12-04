@@ -3199,7 +3199,7 @@ document.addEventListener("click", e => {
     ["لا يشمل:", "Not included:"], ["قبل التركيب · زيارة المصنع", "Before installation · factory visit"], ["أثناء التصنيع", "Midway through production"], ["بعد التركيب", "After installation"], ["قبل التركيب", "Before installation"], ["عند الاستلام", "On delivery"], ["مقدم", "Deposit"], ["الهيكل", "Carcass"], ["السعر", "Price"],
     ["مفيش ميعاد مناسب؟", "No suitable time?"], ["مكان المعاينة", "Visit address"], ["تأكيد الحجز", "Confirm booking"], ["إلغاء الميعاد", "Cancel the visit"],
     ["مكان تاني؟", "Another place?"], ["شوفه على الخريطة", "See it on the map"], ["حرّك الخريطة لحد ما الدبوس يبقى على المكان", "Move the map until the pin is on your place"],
-    ["→ رجوع", "← Back"], ["رجوع", "Back"], ["أهلاً", "Hello"], ["ج.م", "EGP"], ["،", ","]];
+    ["✓ وصلنا، هنبعتلك مواعيد تانية هنا.", "✓ Received. New times will appear here."], ["المكان اللي على الخريطة", "The place on the map"], ["حرّك الخريطة لحد ما الدبوس يبقى على العمارة بالظبط", "Move the map until the pin is exactly on your building"], ["مش لاقيين المكان ده، جرّب اسم تاني أو حرّك الخريطة", "Place not found. Try another name or move the map"], ["بندوّر…", "Searching…"], ["→ رجوع", "← Back"], ["رجوع", "Back"], ["أهلاً", "Hello"], ["ج.م", "EGP"], ["ابعت", "Send"], ["،", ","]];
   const on = () => typeof C === "object" && C && C.rough && C.rough.lang === "en";
   const swap = s => EN.reduce((x, p) => x.split(p[0]).join(p[1]), s);
   function run() {
@@ -3208,7 +3208,7 @@ document.addEventListener("click", e => {
     const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: n => /^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName) || !/[\u0600-\u06FF]/.test(n.data) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
     const all = []; while (w.nextNode()) all.push(w.currentNode);
     all.forEach(n => { const v = swap(n.data); if (v !== n.data) n.data = v; });
-    document.querySelectorAll("textarea[placeholder],input[placeholder]").forEach(e => { const v = e.id === "addr" ? "Full address (floor, flat)" : e.id === "mapQ" ? "Search the area or compound" : e.placeholder; if (e.placeholder !== v) e.placeholder = v; });
+    document.querySelectorAll("textarea[placeholder],input[placeholder]").forEach(e => { const v = e.id === "addr" ? "Full address (floor, flat)" : e.id === "mapQ" ? "Search the area or compound" : e.id === "askText" ? "When suits you? For example: Friday afternoon" : e.placeholder; if (e.placeholder !== v) e.placeholder = v; });
   }
   new MutationObserver(run).observe(document.body, { childList: true, subtree: true, characterData: true });
   run();
