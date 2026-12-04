@@ -1277,7 +1277,7 @@ function handCard() {
   if (!x) return "";
   const [w, i] = x, items = (w.handover && w.handover.length) ? w.handover : HAND;
   return `<div class="card main hand" data-job="${i}"><h2>استلام التركيب</h2>
-    ${items.map((t, n) => `<div class="tick"><label class="box"><input type="checkbox" id="hand${n}" data-t="${esc(t)}"><i></i></label><span><label for="hand${n}">${esc(t)}</label></span><label class="nonote" for="hand${n}">لا يوجد ملاحظة</label></div>`).join("")}
+    ${items.map((t, n) => `<div class="tick"><label class="box"><input type="checkbox" id="hand${n}" data-t="${esc(t)}"><i></i></label><span><label for="hand${n}">${esc(t)}</label></span></div>`).join("")}
     <input type="text" id="handName" placeholder="اكتب اسمك" autocomplete="name">
     <button class="btn yes" id="handOk" disabled>التركيب خلص واستلمت</button>
     <button class="linkish" id="handNo">عندي ملاحظة</button>
@@ -1291,7 +1291,7 @@ function wireHand() {
   ticks.forEach(t => t.onchange = gate); name.oninput = gate;
   ok.onclick = async () => {
     ok.disabled = true;
-    if (!(await record("handover", { job, name: name.value.trim(), text: ticks.map(t => t.dataset.t + ": لا يوجد ملاحظة").join(" · ") }))) { gate(); return; }
+    if (!(await record("handover", { job, name: name.value.trim(), text: ticks.map(t => "✓ " + t.dataset.t).join(" · ") }))) { gate(); return; }
     home(); window.scrollTo(0, 0);
   };
   q("#handNo").onclick = () => { q("#handBox").hidden = false; q("#handNo").hidden = true; text.focus(); };
