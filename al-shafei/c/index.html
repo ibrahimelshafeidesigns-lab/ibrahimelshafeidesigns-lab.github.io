@@ -1034,9 +1034,12 @@ const kindsHtml = pool => `<div class="types groups" id="moreKinds">${GROUPS.map
       <textarea id="moreText" rows="2" placeholder="اكتب اللي محتاجه" hidden></textarea>`;
 // First estimate with layouts (rough.layouts): his floor plan draws itself, the quotation under it is laid out in parts.
 // rough.layouts = [{name, sub, svg, price:{counter, chip}, has:[[label, value]]}], rough.transport, rough.excludes, rough.date.
-let LX = { i: 0, m: null };   // m: the wood he looks at; opens on rough.pick ("chip" | "counter")
+let LX = { i: 0, m: null, d: 0 };   // m: the wood he looks at; opens on rough.pick ("chip" | "counter")
 const LX_MAT = [["counter", "كونتر"], ["chip", "خشب معالج هندسيًا"]];
-const lxTotal = r => r.layouts[LX.i].price[LX.m] + (r.transport || 0);
+// rough.doors = [{name, add}] (2026-12-04): a choice of door finish; add = what it puts on top of the layout's price, either wood.
+const lxDoor = r => (r.doors || [])[LX.d];
+const lxMake = (r, k) => r.layouts[LX.i].price[k] + ((lxDoor(r) || {}).add || 0);
+const lxTotal = r => lxMake(r, LX.m) + (r.transport || 0);
 const lxName = (r, k) => (r.woods || {})[k] || LX_MAT.find(x => x[0] === k)[1];   // a quote may name its own woods (rough.woods)
 const lxRow = (a, b, id) => `<div class="row"><span>${a}</span><span${id ? ` id="${id}"` : ""}>${b}</span></div>`;
 const lxHas = l => l.has.map((h, i) => `<div class="row up" style="--d:${.15 + i * .09}s"><span>${h[0]}</span><span>${h[1]}</span></div>`).join("");
@@ -1060,14 +1063,16 @@ function lxHtml(r) {
     ${(r.renders || []).map(p => `<img class="lay lxRen" src="${pic(p)}" loading="lazy" alt="" style="margin:0 0 12px">`).join("")}
     <div id="lxHas">${lxHas(l)}</div>
     <h3>المواصفات</h3>
-    ${lxRow("الهيكل", lxName(r, LX.m), "lxBody")}${(r.specs || [["الدرف", "PVC تركي"], ["المفصلات والمجر", "ألماني"]]).map(s => lxRow(s[0], s[1])).join("")}
+    ${lxRow("الهيكل", lxName(r, LX.m), "lxBody")}${(r.specs || [["الدرف", "PVC تركي"], ["المفصلات والمجر", "ألماني"]]).map(s => r.doors && s[0] === "الدرف" ? lxRow(s[0], lxDoor(r).name, "lxDoorName") : lxRow(s[0], s[1])).join("")}
     <h3${r.oneWood ? ' style="display:none"' : ""}>${r.layouts.length > 1 ? "٢" : "١"} · اختار الخشب</h3>
-    <div class="boards" id="lxMat"${r.oneWood ? ' style="display:none"' : ""}>${LX_MAT.map(([k]) => `<button data-m="${k}" class="${k === LX.m ? "on" : ""}">${lxName(r, k)}<b data-p="${k}">${l.price[k].toLocaleString("en-US")}</b><i></i></button>`).join("")}</div>
+    <div class="boards" id="lxMat"${r.oneWood ? ' style="display:none"' : ""}>${LX_MAT.map(([k]) => `<button data-m="${k}" class="${k === LX.m ? "on" : ""}">${lxName(r, k)}<b data-p="${k}">${lxMake(r, k).toLocaleString("en-US")}</b><i></i></button>`).join("")}</div>
+    ${r.doors ? `<h3>${(r.layouts.length > 1) + !r.oneWood + 1 > 2 ? "٣" : (r.layouts.length > 1) + !r.oneWood + 1 > 1 ? "٢" : "١"} · اختار الدرف</h3>
+    <div class="boards" id="lxDoors">${r.doors.map((x, i) => `<button data-d="${i}" class="${i === LX.d ? "on" : ""}">${x.name}<b>${x.add ? `<bdi dir="ltr">+${x.add.toLocaleString("en-US")}</bdi>` : "الأساسي"}</b><i></i></button>`).join("")}</div>` : ""}
     <h3>نظام الدفع</h3>
     <div class="bar">${lxPlanOf(r).map((p, i) => `<i style="flex:${p[1]};opacity:${[1, .7, .48, .3][i]};animation-delay:${.5 + i * .35}s"></i>`).join("")}</div>
     ${lxPlanOf(r).map((p, i) => lxRow(p[0] + " " + p[1] + "%", money(lxPays(r, lxTotal(r))[i]), "lxP" + (i + 1))).join("")}
     <h3>السعر</h3>
-    ${lxRow("تصنيع وتركيب", money(l.price[LX.m]), "lxMake")}
+    ${lxRow("تصنيع وتركيب", money(lxMake(r, LX.m)), "lxMake")}
     ${lxRow("نقل ومشال", money(r.transport))}
     <div class="sum"><p>الإجمالي</p><div class="big">${bigMoney(lxTotal(r))}</div></div>
     <button class="btn yes" id="lxOk">احجز المعاينة</button>
@@ -1102,20 +1107,22 @@ function lxWire(r) {
     const l = r.layouts[LX.i], end = lxTotal(r), el = q(".lx .sum .num"), start = from, t0 = performance.now(); from = end;
     const tick = t => { const k = Math.min(1, (t - t0) / 700), e = 1 - Math.pow(1 - k, 3); el.textContent = (k < 1 ? Math.round((start + (end - start) * e) / 50) * 50 : end).toLocaleString("en-US"); if (k < 1 && from === end) requestAnimationFrame(tick); };
     if (calm) el.textContent = end.toLocaleString("en-US"); else requestAnimationFrame(tick);
-    LX_MAT.forEach(([k]) => q(`.lx [data-p="${k}"]`).textContent = l.price[k].toLocaleString("en-US"));
-    q("#lxMake").textContent = money(l.price[LX.m]); q("#lxBody").textContent = lxName(r, LX.m);
+    LX_MAT.forEach(([k]) => q(`.lx [data-p="${k}"]`).textContent = lxMake(r, k).toLocaleString("en-US"));
+    if (r.doors) q("#lxDoorName") && (q("#lxDoorName").textContent = lxDoor(r).name);
+    q("#lxMake").textContent = money(lxMake(r, LX.m)); q("#lxBody").textContent = lxName(r, LX.m);
     lxPays(r, end).forEach((v, i) => q("#lxP" + (i + 1)).textContent = money(v));
   };
   const mark = (host, b) => [...host.children].forEach(x => x.classList.toggle("on", x === b));
   q("#lxLay").onclick = e => { const b = e.target.closest("button"); if (!b || +b.dataset.i === LX.i) return; LX.i = +b.dataset.i;
     mark(q("#lxLay"), b); lxPlanShow(r.layouts[LX.i]); q("#lxHas").innerHTML = lxHas(r.layouts[LX.i]); price(); };
   q("#lxMat").onclick = e => { const b = e.target.closest("button"); if (!b) return; LX.m = b.dataset.m; mark(q("#lxMat"), b); price(); };
+  if (r.doors) q("#lxDoors").onclick = e => { const b = e.target.closest("button"); if (!b) return; LX.d = +b.dataset.d; mark(q("#lxDoors"), b); price(); };
   // full screen: the drawing first, then the pictures; arrows and swipes move between them
   const shots = () => ["data:image/svg+xml;charset=utf-8," + encodeURIComponent(r.layouts[LX.i].svg), ...[...document.querySelectorAll(".lxRen")].map(i => i.src)];
   q("#lxPlan").onclick = () => zoomOpen(shots(), 0);
   document.querySelectorAll(".lxRen").forEach((im, n) => im.onclick = () => zoomOpen(shots(), n + 1));
   q("#lxOk").onclick = async () => { q("#lxOk").disabled = true;
-    const text = r.layouts[LX.i].name + " · " + lxName(r, LX.m) + " · " + money(lxTotal(r));
+    const text = r.layouts[LX.i].name + " · " + lxName(r, LX.m) + (r.doors ? " · " + lxDoor(r).name : "") + " · " + money(lxTotal(r));
     if (!(await record("rough", { text }))) { q("#lxOk").disabled = false; return; } home(); window.scrollTo(0, 0); };
   lxPlanShow(r.layouts[LX.i]);
 }
