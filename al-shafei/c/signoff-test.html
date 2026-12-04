@@ -1276,7 +1276,6 @@ function handCard() {
   if (!x) return "";
   const [w, i] = x, items = (w.handover && w.handover.length) ? w.handover : HAND;
   return `<div class="card main hand" data-job="${i}"><h2>استلام التركيب</h2>
-    <p class="t">${esc((w.project || "").split("·")[0].trim())} · علّم على اللي استلمته</p>
     ${items.map((t, n) => `<div class="tick"><label class="box"><input type="checkbox" id="hand${n}" data-t="${esc(t)}"><i></i></label><span><label for="hand${n}">${esc(t)}</label></span></div>`).join("")}
     <input type="text" id="handName" placeholder="اكتب اسمك" autocomplete="name">
     <button class="btn yes" id="handOk" disabled>التركيب خلص واستلمت</button>
