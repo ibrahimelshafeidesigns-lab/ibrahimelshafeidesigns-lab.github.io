@@ -1269,7 +1269,7 @@ function watch(now) {
 
 // Hand-over (Ibrahim 2026-12-04): before the warranty page the client ticks what he got, writes his name and agrees the
 // installation is done; then he sees the last payment. A shop's own list per work: "handover": ["...", ...].
-const HAND = ["الوحدات اتركبت في مكانها، وكل أجزاءها زي المتفق عليه", "الضلف والأدراج بتفتح وتقفل مظبوط", "الإكسسوارات والميكانيزم", "مفيش خدوش أو كسر", "المكان اتساب نضيف"];
+const HAND = ["الوحدات اتركبت في مكانها، وكل أجزاءها زي المتفق عليه", "الضلف والأدراج بتفتح وتقفل مظبوط", "الإكسسوارات والميكانيزم", "تشطيب الضلف والخشب سليم", "المكان اتساب نضيف"];
 const handOf = (w, i) => (w.accepted && w.accepted.handover) || localStorage.getItem("acc:" + jid(i) + ":handover");
 function handCard() {
   const x = works(ROOT).map((w, i) => [w, i]).find(([w, i]) => w.done && !handOf(w, i));
