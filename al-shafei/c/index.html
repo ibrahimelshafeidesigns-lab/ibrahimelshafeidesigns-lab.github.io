@@ -1327,7 +1327,7 @@ function afterCard() {
   const day = d => { const t = new Date(d + "T12:00:00"); return d && !isNaN(t) ? `${t.getDate()} ${AR_MONTHS[t.getMonth()]}` : "تم ✓"; };
   const due = dueRows(ws), warr = ws.map(x => x[0].warranty).find(Boolean);   // a job agreed on another warranty keeps it
   return `${due ? `<div class="card main"><h2>تم الاستلام ✓</h2>${due}<p class="hint">بعد التحويل ابعتلنا صورة الإيصال على واتساب.</p></div>` : ""}<div class="card main after"><h2>الضمان</h2>
-    <div class="big" dir="rtl">${esc(warr || "10 سنين")}</div>
+    <div class="big" dir="rtl" style="direction:rtl">${esc(warr || "10 سنين")}</div>
     <p class="t">على الأعمال الواردة في عرض السعر.</p>
     <ul class="warr"><li>عيوب التصنيع</li><li>عيوب التركيب من فريقنا</li><li>المفصلات والمجاري اللي ركبناها</li></ul>
     ${warr ? "" : `<a class="linkish" href="#terms">الشروط</a>`}
