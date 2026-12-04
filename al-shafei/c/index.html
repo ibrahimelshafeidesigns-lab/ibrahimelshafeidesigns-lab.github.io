@@ -1014,6 +1014,7 @@ function lxHtml(r) {
     ${r.layouts.length > 1 ? "<h3>١ · اختار التوزيعة</h3>" : ""}
     <div class="seg" id="lxLay"${r.layouts.length > 1 ? "" : " hidden"}>${r.layouts.map((x, i) => `<button data-i="${i}" class="${i === LX.i ? "on" : ""}">${x.name}<small>${x.sub}</small></button>`).join("")}</div>
     <div class="plan" id="lxPlan"></div><p class="tap">دوس على الرسمة تكبر</p>
+    ${(r.renders || []).map(p => `<img class="lay lxRen" src="${pic(p)}" loading="lazy" alt="" style="margin:0 0 12px">`).join("")}
     <div id="lxHas">${lxHas(l)}</div>
     <h3>المواصفات</h3>
     ${lxRow("الهيكل", lxName(r, LX.m), "lxBody")}${(r.specs || [["الدرف", "PVC تركي"], ["المفصلات والمجر", "ألماني"]]).map(s => lxRow(s[0], s[1])).join("")}
@@ -1052,6 +1053,9 @@ function lxWire(r) {
   q("#lxPlan").onclick = () => {
     let z = q("#zoom"); if (!z) { z = document.createElement("div"); z.id = "zoom"; z.innerHTML = "<img alt=''>"; z.onclick = () => z.classList.remove("on"); document.body.appendChild(z); }
     z.firstChild.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(r.layouts[LX.i].svg); z.classList.add("on"); };
+  document.querySelectorAll(".lxRen").forEach(i => i.onclick = () => {
+    let z = q("#zoom"); if (!z) { z = document.createElement("div"); z.id = "zoom"; z.innerHTML = "<img alt=''>"; z.onclick = () => z.classList.remove("on"); document.body.appendChild(z); }
+    z.firstChild.src = i.src; z.classList.add("on"); });
   q("#lxOk").onclick = async () => { q("#lxOk").disabled = true;
     const text = r.layouts[LX.i].name + " · " + lxName(r, LX.m) + " · " + money(lxTotal(r));
     if (!(await record("rough", { text }))) { q("#lxOk").disabled = false; return; } home(); window.scrollTo(0, 0); };
