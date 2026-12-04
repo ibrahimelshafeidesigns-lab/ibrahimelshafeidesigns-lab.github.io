@@ -509,6 +509,18 @@ body.terms #terms, body:not(.terms) #home { animation: fade .5s ease both; }
 #v3d .cart b { display: block; font: 500 14px var(--sans); } #v3d .cart span { display: block; margin-top: 1px; font-size: 11px; color: var(--copper); }
 #v3d .shop, #v3d .say { border-radius: 20px; box-shadow: 0 10px 34px rgba(31,29,27,.22); }
 #v3d .shop .put, #v3d .say .put { border-radius: 14px; }
+.hero { position: relative; margin: 6px 0 30px; padding: 52px 18px 44px; background: radial-gradient(120% 90% at 50% 0%, #34291f 0%, #191715 62%); color: #ece3d3; text-align: center; border-radius: 3px; overflow: hidden; }
+.hero::before { content: ""; position: absolute; inset: 11px; border: 1px solid rgba(196,162,114,.42); pointer-events: none; animation: heroIn 1.6s .2s ease both; }
+.hero p, .hero h1 { position: relative; margin: 0; animation: heroUp 1.1s cubic-bezier(.2,.7,.2,1) both; }
+.hero .ho { font: 400 10px var(--sans); letter-spacing: .42em; text-transform: uppercase; color: #c4a272; animation-delay: .25s; }
+.hero h1 { margin: 20px 0 0; font: 500 46px/1.1 'Cormorant Garamond', Cormorant, Georgia, serif; color: #f5eee0; letter-spacing: .01em; animation-delay: .45s; }
+.hero i { display: block; width: 64px; height: 1px; margin: 22px auto; background: linear-gradient(90deg, transparent, #c4a272, transparent); animation: heroLine 1.2s .85s ease both; }
+.hero .ht { font: italic 400 21px/1.35 'Cormorant Garamond', Cormorant, Georgia, serif; color: #ddcfb5; animation-delay: 1.05s; }
+.hero .hl { margin-top: 18px; font: 400 10px var(--sans); letter-spacing: .26em; text-transform: uppercase; color: #8f857a; animation-delay: 1.3s; }
+@keyframes heroUp { from { opacity: 0; transform: translateY(14px); } }
+@keyframes heroIn { from { opacity: 0; transform: scale(1.05); } }
+@keyframes heroLine { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .hero *, .hero::before { animation: none !important; } }
 </style>
 </head>
 <body>
@@ -1061,6 +1073,8 @@ function lxWire(r) {
     if (!(await record("rough", { text }))) { q("#lxOk").disabled = false; return; } home(); window.scrollTo(0, 0); };
   lxPlanShow(r.layouts[LX.i]);
 }
+// A special opening for a quote that asks for one (rough.hero = {over, name, title, line}) in place of the greeting.
+const heroOf = o => `<div class="hero"><p class="ho">${o.over || ""}</p><h1>${o.name || ""}</h1><i></i><p class="ht">${o.title || ""}</p><p class="hl">${o.line || ""}</p></div>`;
 function home() {
   if (BRIEF_ONLY) return briefOnly();
   const now = step(), s = Math.max(C.stage || 0, STEP_STAGE[now] || 0);   // the dots never lag behind the step
@@ -1070,7 +1084,7 @@ function home() {
   const first = !J && (hi ? hi === page : (now === "pick" || now === "missing" || now === "rough" || (now === "wait_rough" && !C.rough)));
   if (first && !hi) localStorage.setItem("hi:" + id, page);
   let h = (DEMO ? `<p class="demo">نسخة تجربة<button id="demoReset">↺ من الأول</button></p>` : "")
-    + (first ? `<h1>أهلاً ${C.name === "حضرتك" ? "بحضرتك" : C.name}</h1>` : "") + `<p class="sub${first ? "" : " kicker"}">${now === "make" && works(ROOT).length > 1 ? C.name : now === "pick" ? "" : C.project || ""}</p>
+    + (now === "rough" && C.rough && C.rough.hero ? heroOf(C.rough.hero) : (first ? `<h1>أهلاً ${C.name === "حضرتك" ? "بحضرتك" : C.name}</h1>` : "") + `<p class="sub${first ? "" : " kicker"}">${now === "make" && works(ROOT).length > 1 ? C.name : now === "pick" ? "" : C.project || ""}</p>`) + `
     <div class="dots"${works(ROOT).every(w => w.done) ? ` style="display:none"` : ""}>${STAGES.map((_, i) => `<i class="${i < s ? "done" : i === s ? "now" : ""}"></i>`).join("")}</div>`;
 
   if (backOf(now)) h += `<button class="back top" id="goBack">→ رجوع</button>`;
