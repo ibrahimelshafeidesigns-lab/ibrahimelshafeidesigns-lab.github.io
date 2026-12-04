@@ -441,6 +441,7 @@ body.terms #terms, body:not(.terms) #home { animation: fade .5s ease both; }
 .match #moreSend { margin-top: 18px; } .card.match.pick { margin-top: 52px; } .card.pick h2 { text-align: center; }
 .linkish { display: block; margin: 16px auto 0; border: 0; background: none; font: inherit; font-size: 14px; color: var(--mute, #888); text-decoration: underline; cursor: pointer; }
 .card.main + .card.match { margin-top: 56px; } .permit { margin-top: 26px; } .permit .hint { margin-bottom: 10px; } .permit .linkish { display: inline-block; margin-top: 10px; cursor: pointer; }
+.hand .tick { margin-top: 18px; } .hand input[type=text] { width: 100%; box-sizing: border-box; margin-top: 24px; padding: 13px; font: inherit; text-align: center; border: 1px solid var(--line); border-radius: 10px; }
 .warr { list-style: none; margin: 22px 0 0; padding: 0; } .warr li { padding: 7px 0; font-size: 15px; } .warr li::before { content: "✓ "; color: var(--mute); }
 .card.main .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 26px; } .shots img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 2px; display: block; }
 .card.main .shots a:only-child { grid-column: 1 / -1; } .card.main .after-btn, .card.after > .btn { margin-top: 26px; }
@@ -1208,7 +1209,7 @@ function home() {
   const allDone = works(ROOT).every(w => w.done);
   if (now === "make") {
     const ws = works(ROOT);
-    if (allDone) h += afterCard();
+    if (allDone) h += handCard() || afterCard();
     else h += `<div class="card main"><h2>شكرًا لثقتك</h2>
       <p class="t">المقدم وصل وبدأنا التصنيع.</p>
       ${ws.length > 1
@@ -1221,7 +1222,7 @@ function home() {
         : `<label class="btn line" id="permitBtn"><span>الكمبوند طالب تصريح دخول؟ ارفع الورق</span>
         <input type="file" accept="image/*,application/pdf" multiple hidden id="permitFiles"></label>`}</div>
       </div>`;
-    if (!allDone && ws.some(w => w.done)) h += afterCard();
+    if (!allDone && ws.some(w => w.done)) h += handCard() || afterCard();
     const have = ws.map(w => (w.project || "").split("·")[0].trim());
     const first = have[0] || "مطبخك", mine = /^مطبخ/.test(first) ? "مطبخك" : first;
     const pool = MORE.filter(m => !have.some(x => x && (x === m[1] || x.startsWith(m[1]) || m[1].startsWith(x))));
@@ -1244,7 +1245,7 @@ function home() {
     const paid = works(ROOT).filter(paidW);
     if (paid.length) h += `<div class="done-list mine"><p class="label">شغلك معانا</p>${paid.map(w => `<div class="row"><span>✓ ${esc((w.project || "").split("·")[0].trim())}</span><span><small>التركيب</small>${(w.install || []).length > 1 ? "<br>" : " "}${installDay(w)}</span></div>`).join("")}</div>`;
   }
-  if (now !== "make" && works(ROOT).some(w => w.done)) h += afterCard();
+  if (now !== "make" && works(ROOT).some(w => w.done)) h += handCard() || afterCard();
   const last = q("#home").dataset.step;
   q("#home").innerHTML = h;
   q("#home").classList.toggle("still", last === now);
@@ -1266,13 +1267,56 @@ function watch(now) {
   }, 60000);
 }
 
+// Hand-over (Ibrahim 2026-12-04): before the warranty page the client ticks what he got, writes his name and agrees the
+// installation is done; then he sees the last payment. A shop's own list per work: "handover": ["...", ...].
+const HAND = ["كل الوحدات اتركبت في مكانها", "الضلف والأدراج بتفتح وتقفل مظبوط", "المقابض والإكسسوارات كاملة", "مفيش خدوش أو كسر", "المكان اتساب نضيف"];
+const handOf = (w, i) => (w.accepted && w.accepted.handover) || localStorage.getItem("acc:" + jid(i) + ":handover");
+function handCard() {
+  const x = works(ROOT).map((w, i) => [w, i]).find(([w, i]) => w.done && !handOf(w, i));
+  if (!x) return "";
+  const [w, i] = x, items = (w.handover && w.handover.length) ? w.handover : HAND;
+  return `<div class="card main hand" data-job="${i}"><h2>استلام التركيب</h2>
+    <p class="t">${esc((w.project || "").split("·")[0].trim())} · علّم على اللي استلمته</p>
+    ${items.map((t, n) => `<div class="tick"><label class="box"><input type="checkbox" id="hand${n}" data-t="${esc(t)}"><i></i></label><span><label for="hand${n}">${esc(t)}</label></span></div>`).join("")}
+    <input type="text" id="handName" placeholder="اكتب اسمك" autocomplete="name">
+    <button class="btn yes" id="handOk" disabled>التركيب خلص واستلمت</button>
+    <button class="linkish" id="handNo">في حاجة ناقصة؟</button>
+    <div id="handBox" hidden><textarea id="handText" rows="3" placeholder="اكتب الناقص"></textarea><button class="btn go" id="handSend" disabled>ابعت</button></div>
+    <p class="hint sent" id="handSaid" hidden>✓ وصلنا، هنتواصل مع حضرتك.</p></div>`;
+}
+function wireHand() {
+  const card = q(".card.hand"); if (!card) return;
+  const job = Number(card.dataset.job), ticks = [...card.querySelectorAll(".tick input")], name = q("#handName"), ok = q("#handOk"), text = q("#handText"), send = q("#handSend");
+  const gate = () => { ok.disabled = !(ticks.every(t => t.checked) && name.value.trim()); };
+  ticks.forEach(t => t.onchange = gate); name.oninput = gate;
+  ok.onclick = async () => {
+    ok.disabled = true;
+    if (!(await record("handover", { job, name: name.value.trim(), text: ticks.map(t => "✓ " + t.dataset.t).join(" · ") }))) { gate(); return; }
+    home(); window.scrollTo(0, 0);
+  };
+  q("#handNo").onclick = () => { q("#handBox").hidden = false; q("#handNo").hidden = true; text.focus(); };
+  text.oninput = () => { send.disabled = !text.value.trim(); };
+  send.onclick = async () => {
+    send.disabled = true;
+    const left = ticks.filter(t => !t.checked).map(t => t.dataset.t).join("، ");
+    if (!(await record("problem", { job, text: "وقت الاستلام: " + text.value.trim() + (left ? " · من غير علامة: " + left : "") }))) { send.disabled = false; return; }
+    q("#handBox").hidden = true; q("#handSaid").hidden = false;
+  };
+}
+// The last payment, shown once he signed the hand-over and until the shop marks it paid.
+function dueRows(ws) {
+  return ws.map(([w]) => { const p = (w.payments || [])[(w.payments || []).length - 1];
+    return p && !p.paid && (w.payments || []).length > 1 ? `<div class="payto"><div class="row"><span>الدفعة الأخيرة</span><span>${money(p.amount)}</span></div>${(C.pay_to || PAY_TO).map(x => `<div class="pay"><span>${x.how}</span><b>${x.to}</b>${x.name ? `<small>${x.name}</small>` : ""}<button class="copy" data-v="${x.to}">انسخ</button></div>`).join("")}</div>` : ""; }).join("");
+}
+
 // After the installation (Ibrahim 2026-12-01): the warranty, the finished photos and one button for a problem.
 function afterCard() {
   const ws = works(ROOT).map((w, i) => [w, i]).filter(x => x[0].done);
   const photos = [...new Set(ws.flatMap(x => x[0].done.photos || []))];
   const day = d => { const t = new Date(d + "T12:00:00"); return d && !isNaN(t) ? `${t.getDate()} ${AR_MONTHS[t.getMonth()]}` : "تم ✓"; };
-  return `<div class="card main after"><h2>الضمان</h2>
-    <div class="big">10 سنين</div>
+  const due = dueRows(ws);
+  return `${due ? `<div class="card main"><h2>تم الاستلام ✓</h2>${due}<p class="hint">بعد التحويل ابعتلنا صورة الإيصال على واتساب.</p></div>` : ""}<div class="card main after"><h2>الضمان</h2>
+    <div class="big" dir="rtl">10 سنين</div>
     <p class="t">على الأعمال الواردة في عرض السعر.</p>
     <ul class="warr"><li>عيوب التصنيع</li><li>عيوب التركيب من فريقنا</li><li>المفصلات والمجاري اللي ركبناها</li></ul>
     <a class="linkish" href="#terms">الشروط</a>
@@ -1317,7 +1361,7 @@ function peekWire() {
 }
 
 function wire() {
-  wireAfter();
+  wireAfter(); wireHand();
   if (q("#repick")) q("#repick").onclick = () => { REPICK = true; home(); window.scrollTo(0, 0); };
   if (q("#lxOk")) lxWire(C.rough);
   // cancel the booked visit: two taps, then back to the price and layout page
@@ -3177,7 +3221,7 @@ document.addEventListener("click", e => {
   let target = null, tip = "كمّل ده الأول";
   for (const el of scope.querySelectorAll('.tick input, [data-t], .slots, textarea, input[type=number], input[type=text], input[type=file], select, #objWhich')) {
     if (el.compareDocumentPosition(btn) & Node.DOCUMENT_POSITION_PRECEDING) break;   // only what sits above the button
-    if (el.matches(".tick input")) { if (!el.checked) { target = el.closest(".tick"); tip = "علّم على الشروط الأول"; break; } continue; }
+    if (el.matches(".tick input")) { if (!el.checked) { target = el.closest(".tick"); tip = el.closest(".hand") ? "علّم على دي الأول" : "علّم على الشروط الأول"; break; } continue; }
     if (el.matches("[data-t], .slots")) { if (seen(el) && el.children.length && !el.querySelector(".on")) { target = el; tip = "اختار واحدة"; break; } continue; }
     if (el.type === "file") { const l = el.closest("label"), th = l && l.parentElement.querySelector(".thumbs");
       if (seen(l) && th && !th.children.length && !(btn.id === "bNext" && step && step.querySelector("[data-t]"))) { target = l; tip = "ارفع صورة"; break; } continue; }
