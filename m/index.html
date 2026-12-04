@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:title" content="Al Shafei · Design &amp; Craft">
+<meta property="og:description" content="Your project page">
+<title>Al Shafei · Design &amp; Craft</title>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f6f4f1;color:#4a453e;font:15px/1.6 system-ui,sans-serif;letter-spacing:.08em;text-align:center;padding:24px;box-sizing:border-box}</style>
+</head>
+<body>
+<div id="m">AL SHAFEI</div>
+<script>
+// Short client link (m/?code): the code opens the long link, which is stored here only encrypted.
+(async () => {
+  const say = t => document.getElementById("m").textContent = t, bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  try {
+    const code = location.search.slice(1).split("&")[0].toLowerCase();
+    const list = await (await fetch("links.json", { cache: "no-store" })).json();
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(code), "PBKDF2", false, ["deriveKey"]);
+    const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: new TextEncoder().encode("al-shafei/m"), iterations: 300000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    for (const [iv, ct] of list) {
+      try { const t = new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes(iv) }, key, bytes(ct))); location.replace("../al-shafei/c/?t=" + t); return; } catch (e) {}
+    }
+    say("This link is not working. Please ask us for it again.");
+  } catch (e) { say("Please check the internet and open the link again."); }
+})();
+</script>
+</body>
+</html>
