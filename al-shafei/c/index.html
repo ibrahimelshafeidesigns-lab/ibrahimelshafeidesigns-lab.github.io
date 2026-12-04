@@ -611,12 +611,32 @@ let C = null;
 // work goes through the same steps with its own deposit. ROOT = the whole link: work 0 = the top-level fields, work n = ROOT.jobs[n-1].
 // C = the work on screen: the first one whose deposit isn't in yet; when all are paid, the last page lists them all with install dates.
 let ROOT = null, J = 0;
+// A visit time is offered only until one hour before it ends, Cairo time (Ibrahim 2026-12-04). Unreadable text is left as is.
+function slotOpen(day, time, at) {
+  const latin = s => String(s || "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[إآأ]/g, "ا");
+  const m = latin(day).match(/(\d{1,2})\s+(\S+)/); if (!m) return true;
+  let mon = ["يناير", "فبراير", "مارس", "ابريل", "مايو", "يونيو", "يوليو", "اغسطس", "سبتمبر", "اكتوبر", "نوفمبر", "ديسمبر"].indexOf(m[2]);
+  if (mon < 0) mon = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"].indexOf(m[2].slice(0, 3).toLowerCase());
+  const t = latin(time), last = [...t.matchAll(/(\d{1,2})(?::(\d\d))?/g)].pop(); if (mon < 0 || !last) return true;
+  const words = s => s.match(/[ap]\.?m\.?|الصبح|صباحا|الضهر|الظهر|العصر|المغرب|بالليل|مساء|العشا/gi) || [];
+  const p = words(t.slice(last.index + last[0].length))[0] || words(t).pop();
+  let h = +last[1];
+  if (!p) { if (h <= 8) h += 12; }
+  else if (/^a/i.test(p)) { if (h === 12) h = 24; }
+  else if (!/^(الصبح|صباحا)$/.test(p)) { if (h < 12) h += 12; else if (h === 12 && p === "بالليل") h = 24; }
+  const n = {}; new Intl.DateTimeFormat("en-US", { timeZone: "Africa/Cairo", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", hourCycle: "h23" })
+    .formatToParts(at || new Date()).forEach(x => n[x.type] = +x.value);
+  let y = n.year; if (mon - (n.month - 1) < -6) y++; else if (mon - (n.month - 1) > 6) y--;
+  return Date.UTC(y, mon, +m[1], h, +(last[2] || 0)) - Date.UTC(n.year, n.month - 1, n.day, n.hour, n.minute) > 3600e3;
+}
+const openSlots = v => v.map(x => ({ ...x, times: (x.times || [x.time]).filter(t => slotOpen(x.day, t)) })).filter(x => x.times.length);
 const JOB_KEYS = ["project", "stage", "missing", "rough", "visit_slots", "visit", "visit_done", "design", "quote", "payments", "accepted", "edit", "from_client", "done", "install", "picked"];
 const works = R => [R, ...(R.jobs || [])];
 const paidW = w => !!(w.payments && w.payments[0] && w.payments[0].paid);
 function viewOf(R, k) {
   const v = {}; for (const x in R) if (x !== "jobs" && !JOB_KEYS.includes(x)) v[x] = R[x];
   const w = works(R)[k] || {}; for (const x of JOB_KEYS) if (w[x] !== undefined) v[x] = w[x];
+  if (v.visit_slots && !DEMO) v.visit_slots = openSlots(v.visit_slots);
   return v;
 }
 function setRoot(R) { ROOT = R; const ws = works(R), k = ws.findIndex(w => !paidW(w) && !w.done); J = k < 0 ? ws.length - 1 : k; C = viewOf(R, J); }
@@ -1153,6 +1173,7 @@ function home() {
       ${C.no_visit_fee ? "" : `<p class="t">500 ج.م، بتتخصم من السعر لو اتفقنا وبدأنا التصميم.</p>`}
       <div class="slots" id="days">${v.map((x, i) => { const t = x.times || [x.time]; return `<button class="slot" data-i="${i}"><b>${x.day}</b><span>${t.length === 2 ? "ميعادين" : t.length > 2 ? t.length + " مواعيد" : t[0]}</span></button>`; }).join("")}</div>
       <div class="slots times" id="times"></div>
+      ${v.length ? "" : `<p class="t">المواعيد دي عدّت. اختار «مفيش ميعاد مناسب؟» واكتب إمتى يناسبك.</p>`}
       ${(said("visit_other") || localStorage.getItem("visitask:" + jid()))
         ? `<p class="hint sent">✓ وصلنا، هنبعتلك مواعيد تانية هنا.</p>`
         : `<button class="btn line quiet" id="noTime">مفيش ميعاد مناسب؟</button>
@@ -1778,6 +1799,7 @@ function wire() {
     else initMap();
     q("#okVisit").onclick = async () => {
       const slot = C.visit_slots[pick];
+      if (!DEMO && !slotOpen(slot.day, (slot.times || [slot.time]).find(t => span(t) === hour || t === hour))) { setRoot(ROOT); home(); return; }   // the page stayed open past the time
       const b = useSaved ? { day: slot.day, time: hour, address: saved.address || "", map: saved.map || "" } : { day: slot.day, time: hour, address: q("#addr").value.trim(), map: where };
       q("#okVisit").disabled = true; q("#okVisit").textContent = "…";
       if (!(await record("visit", b))) { q("#okVisit").disabled = false; q("#okVisit").textContent = "تأكيد الحجز"; return; }
