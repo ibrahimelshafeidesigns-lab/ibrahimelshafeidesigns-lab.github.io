@@ -442,6 +442,7 @@ body.terms #terms, body:not(.terms) #home { animation: fade .5s ease both; }
 .linkish { display: block; margin: 16px auto 0; border: 0; background: none; font: inherit; font-size: 14px; color: var(--mute, #888); text-decoration: underline; cursor: pointer; }
 .card.main + .card.match { margin-top: 56px; } .permit { margin-top: 26px; } .permit .hint { margin-bottom: 10px; } .permit .linkish { display: inline-block; margin-top: 10px; cursor: pointer; }
 .hand .tick { margin-top: 18px; } .hand input[type=text] { width: 100%; box-sizing: border-box; margin-top: 24px; padding: 13px; font: inherit; text-align: center; border: 1px solid var(--line); border-radius: 10px; }
+.invoice summary { list-style: none; cursor: pointer; text-align: center; } .invoice summary::-webkit-details-marker { display: none; } .invoice .invtext { white-space: pre-line; font-size: 15px; } .invoice .total { font-weight: 600; } .card.main .invoice, .card.main > a.btn.line { display: block; margin-top: 22px; }
 .warr { list-style: none; margin: 22px 0 0; padding: 0; } .warr li { padding: 7px 0; font-size: 15px; } .warr li::before { content: "✓ "; color: var(--mute); }
 .card.main .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 26px; } .shots img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 2px; display: block; }
 .card.main .shots a:only-child { grid-column: 1 / -1; } .card.main .after-btn, .card.after > .btn { margin-top: 26px; }
@@ -1302,10 +1303,24 @@ function wireHand() {
     q("#handBox").hidden = true; q("#handSaid").hidden = false;
   };
 }
+// The full invoice under the last payment (Ibrahim 2026-12-04): the PDF we sent ("invoice": {"file": "f/3.pdf"}); with no
+// PDF, what we sent him on this link, as text ("invoice": {"text": "..."} adds the shop's own wording).
+function invoiceHtml(w) {
+  const v = w.invoice || {};
+  if (v.file) return `<a class="btn line" href="${esc(pic(v.file))}" target="_blank" rel="noopener">الفاتورة كاملة</a>`;
+  const q0 = w.quote || {}, pays = w.payments || [], text = v.text || q0.text || "";
+  if (!q0.total && !text) return "";
+  return `<details class="invoice"><summary class="btn line">الفاتورة كاملة</summary>
+    <p class="t">${esc((w.project || "").trim())}</p>
+    ${text ? `<p class="invtext">${esc(text)}</p>` : ""}
+    ${pays.map(p => `<div class="row"><span>${esc(p.label)} ${p.pct ? p.pct + "%" : ""}${p.paid ? " ✓" : ""}</span><span>${money(p.amount)}</span></div>`).join("")}
+    ${q0.total ? `<div class="row total"><span>الإجمالي</span><span>${money(q0.total)}</span></div>` : ""}
+    <a class="linkish" href="#terms">الشروط والأحكام</a></details>`;
+}
 // The last payment, shown once he signed the hand-over and until the shop marks it paid.
 function dueRows(ws) {
   return ws.map(([w]) => { const p = (w.payments || [])[(w.payments || []).length - 1];
-    return p && !p.paid && (w.payments || []).length > 1 ? `<div class="payto"><div class="row"><span>الدفعة الأخيرة</span><span>${money(p.amount)}</span></div>${(C.pay_to || PAY_TO).map(x => `<div class="pay"><span>${x.how}</span><b>${x.to}</b>${x.name ? `<small>${x.name}</small>` : ""}<button class="copy" data-v="${x.to}">انسخ</button></div>`).join("")}</div>` : ""; }).join("");
+    return p && !p.paid && (w.payments || []).length > 1 ? `<div class="payto"><div class="row"><span>الدفعة الأخيرة</span><span>${money(p.amount)}</span></div>${(C.pay_to || PAY_TO).map(x => `<div class="pay"><span>${x.how}</span><b>${x.to}</b>${x.name ? `<small>${x.name}</small>` : ""}<button class="copy" data-v="${x.to}">انسخ</button></div>`).join("")}</div>${invoiceHtml(w)}` : ""; }).join("");
 }
 
 // After the installation (Ibrahim 2026-12-01): the warranty, the finished photos and one button for a problem.
