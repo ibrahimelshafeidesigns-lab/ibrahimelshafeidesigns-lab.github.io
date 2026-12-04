@@ -1276,7 +1276,7 @@ function handCard() {
   const x = works(ROOT).map((w, i) => [w, i]).find(([w, i]) => w.done && !handOf(w, i));
   if (!x) return "";
   const [w, i] = x, items = (w.handover && w.handover.length) ? w.handover : HAND;
-  return `<div class="card main hand" data-job="${i}"><h2>استلام التركيب</h2><p class="t">لا يوجد ملاحظات على كل من:</p>
+  return `<div class="card main hand" data-job="${i}"><h2>استلام التركيب</h2><p class="t" style="text-align:right;margin-bottom:0">لا يوجد ملاحظات على كل من:</p>
     ${items.map((t, n) => `<div class="tick"><label class="box"><input type="checkbox" id="hand${n}" data-t="${esc(t)}"><i></i></label><span><label for="hand${n}">${esc(t)}</label></span></div>`).join("")}
     <input type="text" id="handName" placeholder="اكتب اسمك" autocomplete="name">
     <button class="btn yes" id="handOk" disabled>التركيب خلص واستلمت</button>
