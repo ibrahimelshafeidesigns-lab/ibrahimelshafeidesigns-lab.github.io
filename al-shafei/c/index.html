@@ -3262,10 +3262,18 @@ function route() {
 q("#back").onclick = () => { location.hash = ""; };
 window.addEventListener("hashchange", route);
 
-fetch(LIVE ? API + "data" : DEMO ? "demo.json" : `clients/${encodeURIComponent(id)}.json`, { cache: "no-cache" })
-  .then(r => { if (!r.ok) throw 0; return r.json(); })
-  .then(d => { if (DEMO) { DEMO_FULL = d; d = demoView(); } setRoot(d); home(); route(); })
-  .catch(() => q("#home").innerHTML = `<p class="err">الرابط ده مش شغال. كلّمنا على واتساب.</p>`);
+// A weak phone line drops one load now and then (Youssef 2026-12-04): try three times by itself, then offer a button.
+function load(tries) {
+  fetch(LIVE ? API + "data" : DEMO ? "demo.json" : `clients/${encodeURIComponent(id)}.json`, { cache: "no-cache" })
+    .then(r => { if (!r.ok) throw 0; return r.json(); })
+    .then(d => { if (DEMO) { DEMO_FULL = d; d = demoView(); } setRoot(d); home(); route(); },
+      () => {
+        if (tries < 3) return setTimeout(() => load(tries + 1), tries * 2000);
+        q("#home").innerHTML = `<p class="err">الصفحة ما فتحتش. جرّب تاني، ولو فضلت كلّمنا على واتساب.</p><button class="btn go" id="again">جرّب تاني</button>`;
+        q("#again").onclick = e => { e.target.disabled = true; e.target.textContent = "بنحمّل…"; load(1); };
+      });
+}
+load(1);
 
 // A tap on a grey button shows what is still missing above it (Ibrahim 2026-11-30): the first unfinished item
 // in the same screen gets a copper ring and is scrolled to, with a one-line tip.
