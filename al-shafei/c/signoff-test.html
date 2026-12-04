@@ -441,7 +441,7 @@ body.terms #terms, body:not(.terms) #home { animation: fade .5s ease both; }
 .match #moreSend { margin-top: 18px; } .card.match.pick { margin-top: 52px; } .card.pick h2 { text-align: center; }
 .linkish { display: block; margin: 16px auto 0; border: 0; background: none; font: inherit; font-size: 14px; color: var(--mute, #888); text-decoration: underline; cursor: pointer; }
 .card.main + .card.match { margin-top: 56px; } .permit { margin-top: 26px; } .permit .hint { margin-bottom: 10px; } .permit .linkish { display: inline-block; margin-top: 10px; cursor: pointer; }
-.hand .tick { margin-top: 18px; } .hand input[type=text] { width: 100%; box-sizing: border-box; margin-top: 24px; padding: 13px; font: inherit; text-align: center; border: 1px solid var(--line); border-radius: 10px; }
+.hand .tick { margin-top: 18px; } .hand .nonote { margin-right: auto; font-size: 12px; color: var(--mute); white-space: nowrap; cursor: pointer; } .hand input[type=text] { width: 100%; box-sizing: border-box; margin-top: 24px; padding: 13px; font: inherit; text-align: center; border: 1px solid var(--line); border-radius: 10px; }
 .invoice summary { list-style: none; cursor: pointer; text-align: center; } .invoice summary::-webkit-details-marker { display: none; } .invoice .invtext { white-space: pre-line; font-size: 15px; } .invoice .total { font-weight: 600; } .card.main .invoice, .card.main > a.btn.line { display: block; margin-top: 22px; }
 .warr { list-style: none; margin: 22px 0 0; padding: 0; } .warr li { padding: 7px 0; font-size: 15px; } .warr li::before { content: "✓ "; color: var(--mute); }
 .card.main .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 26px; } .shots img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 2px; display: block; }
@@ -1270,18 +1270,18 @@ function watch(now) {
 
 // Hand-over (Ibrahim 2026-12-04): before the warranty page the client ticks what he got, writes his name and agrees the
 // installation is done; then he sees the last payment. A shop's own list per work: "handover": ["...", ...].
-const HAND = ["الوحدات اتركبت في مكانها، وكل أجزاءها زي المتفق عليه", "الضلف والأدراج بتفتح وتقفل مظبوط", "الإكسسوارات والميكانيزم", "تشطيب الضلف والخشب", "نضافة الأعمال والمكان"];
+const HAND = ["الوحدات ومكوناتها", "الضلف والأدراج", "الإكسسوارات والميكانيزمات", "تشطيب الضلف والخشب", "نضافة الأعمال والمكان"];
 const handOf = (w, i) => (w.accepted && w.accepted.handover) || localStorage.getItem("acc:" + jid(i) + ":handover");
 function handCard() {
   const x = works(ROOT).map((w, i) => [w, i]).find(([w, i]) => w.done && !handOf(w, i));
   if (!x) return "";
   const [w, i] = x, items = (w.handover && w.handover.length) ? w.handover : HAND;
   return `<div class="card main hand" data-job="${i}"><h2>استلام التركيب</h2>
-    ${items.map((t, n) => `<div class="tick"><label class="box"><input type="checkbox" id="hand${n}" data-t="${esc(t)}"><i></i></label><span><label for="hand${n}">${esc(t)}</label></span></div>`).join("")}
+    ${items.map((t, n) => `<div class="tick"><label class="box"><input type="checkbox" id="hand${n}" data-t="${esc(t)}"><i></i></label><span><label for="hand${n}">${esc(t)}</label></span><label class="nonote" for="hand${n}">لا يوجد ملاحظة</label></div>`).join("")}
     <input type="text" id="handName" placeholder="اكتب اسمك" autocomplete="name">
     <button class="btn yes" id="handOk" disabled>التركيب خلص واستلمت</button>
-    <button class="linkish" id="handNo">في حاجة ناقصة؟</button>
-    <div id="handBox" hidden><textarea id="handText" rows="3" placeholder="اكتب الناقص"></textarea><button class="btn go" id="handSend" disabled>ابعت</button></div>
+    <button class="linkish" id="handNo">عندي ملاحظة</button>
+    <div id="handBox" hidden><textarea id="handText" rows="3" placeholder="اكتب الملاحظة"></textarea><button class="btn go" id="handSend" disabled>ابعت</button></div>
     <p class="hint sent" id="handSaid" hidden>✓ وصلنا، هنتواصل مع حضرتك.</p></div>`;
 }
 function wireHand() {
@@ -1291,7 +1291,7 @@ function wireHand() {
   ticks.forEach(t => t.onchange = gate); name.oninput = gate;
   ok.onclick = async () => {
     ok.disabled = true;
-    if (!(await record("handover", { job, name: name.value.trim(), text: ticks.map(t => "✓ " + t.dataset.t).join(" · ") }))) { gate(); return; }
+    if (!(await record("handover", { job, name: name.value.trim(), text: ticks.map(t => t.dataset.t + ": لا يوجد ملاحظة").join(" · ") }))) { gate(); return; }
     home(); window.scrollTo(0, 0);
   };
   q("#handNo").onclick = () => { q("#handBox").hidden = false; q("#handNo").hidden = true; text.focus(); };
@@ -1307,7 +1307,8 @@ function wireHand() {
 // PDF, what we sent him on this link, as text ("invoice": {"text": "..."} adds the shop's own wording).
 function invoiceHtml(w) {
   const v = w.invoice || {};
-  if (v.file) return `<a class="btn line" href="${esc(pic(v.file))}" target="_blank" rel="noopener">الفاتورة كاملة</a>`;
+  const files = v.files || (v.file ? [{ file: v.file }] : []);
+  if (files.length) return files.map(f => `<a class="btn line" href="${esc(pic(f.file))}" target="_blank" rel="noopener">${esc(f.label || "الفاتورة كاملة")}</a>`).join("");
   const q0 = w.quote || {}, pays = w.payments || [], text = v.text || q0.text || "";
   if (!q0.total && !text) return "";
   return `<details class="invoice"><summary class="btn line">الفاتورة كاملة</summary>
@@ -1328,12 +1329,12 @@ function afterCard() {
   const ws = works(ROOT).map((w, i) => [w, i]).filter(x => x[0].done);
   const photos = [...new Set(ws.flatMap(x => x[0].done.photos || []))];
   const day = d => { const t = new Date(d + "T12:00:00"); return d && !isNaN(t) ? `${t.getDate()} ${AR_MONTHS[t.getMonth()]}` : "تم ✓"; };
-  const due = dueRows(ws);
+  const due = dueRows(ws), warr = ws.map(x => x[0].warranty).find(Boolean);   // a job agreed on another warranty keeps it
   return `${due ? `<div class="card main"><h2>تم الاستلام ✓</h2>${due}<p class="hint">بعد التحويل ابعتلنا صورة الإيصال على واتساب.</p></div>` : ""}<div class="card main after"><h2>الضمان</h2>
-    <div class="big" dir="rtl">10 سنين</div>
+    <div class="big" dir="rtl">${esc(warr || "10 سنين")}</div>
     <p class="t">على الأعمال الواردة في عرض السعر.</p>
     <ul class="warr"><li>عيوب التصنيع</li><li>عيوب التركيب من فريقنا</li><li>المفصلات والمجاري اللي ركبناها</li></ul>
-    <a class="linkish" href="#terms">الشروط</a>
+    ${warr ? "" : `<a class="linkish" href="#terms">الشروط</a>`}
     <div class="works">${ws.map(([w]) => `<div class="row"><span>${esc((w.project || "").split("·")[0].trim())}</span><span><small>التركيب</small>${day(w.done.date)}</span></div>`).join("")}</div>
     ${photos.length ? `<div class="shots">${photos.map(p => `<a href="${pic(p)}" target="_blank" rel="noopener"><img src="${pic(p)}" loading="lazy" alt=""></a>`).join("")}</div>` : ""}
     <button class="btn line" id="probBtn">عندك مشكلة؟ بلّغنا</button>
