@@ -3170,5 +3170,37 @@ document.addEventListener("click", e => {
   t.textContent = tip; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 1800);
 });
 </script>
+<script>
+/* A client who reads English (rough.lang = "en"): the same page, its fixed wording swapped and laid out left to right. */
+(() => {
+  const EN = [["نشوفك على خير قريبًا، إن شاء الله", "See you soon"], ["بعتنالك التأكيد على واتساب، ولو احتجت أي حاجة إحنا معاك.", "We will confirm on WhatsApp. We are here if you need anything."],
+    ["500 ج.م، بتتخصم من السعر لو اتفقنا وبدأنا التصميم.", "EGP 500, taken off the price if we go on to the design."],
+    ["السعر النهائي بعد المعاينة (± 5%).", "Final price after the site visit (± 5%)."], ["ساري لمدة أسبوعين من", "Valid for two weeks from"],
+    ["بنجهزلك السعر المبدئي", "We are preparing your price"], ["هيظهرلك هنا، وهتوصلك رسالة أول ما يجهز.", "It will appear here, and we will send you a message."],
+    ["عرض السعر المبدئي", "Preliminary quotation"], ["دوس على الرسمة تكبر", "Tap the drawing to enlarge"], ["المواصفات", "Specifications"], ["نظام الدفع", "Payment plan"],
+    ["تصنيع وتركيب", "Manufacture and installation"], ["نقل ومشال", "Transport and handling"], ["الإجمالي", "Total"], ["احجز المعاينة", "Book the site visit"],
+    ["لا يشمل:", "Not included:"], ["قبل التركيب", "Before installation"], ["عند الاستلام", "On delivery"], ["مقدم", "Deposit"], ["الهيكل", "Carcass"], ["السعر", "Price"],
+    ["مفيش ميعاد مناسب؟", "No suitable time?"], ["مكان المعاينة", "Visit address"], ["تأكيد الحجز", "Confirm booking"], ["إلغاء الميعاد", "Cancel the visit"],
+    ["مكان تاني؟", "Another place?"], ["شوفه على الخريطة", "See it on the map"], ["حرّك الخريطة لحد ما الدبوس يبقى على المكان", "Move the map until the pin is on your place"],
+    ["→ رجوع", "← Back"], ["رجوع", "Back"], ["أهلاً", "Hello"], ["ج.م", "EGP"], ["،", ","]];
+  const on = () => typeof C === "object" && C && C.rough && C.rough.lang === "en";
+  const swap = s => EN.reduce((x, p) => x.split(p[0]).join(p[1]), s);
+  function run() {
+    if (!on()) return;
+    if (!document.body.classList.contains("en")) { document.documentElement.lang = "en"; document.documentElement.dir = "ltr"; document.body.classList.add("en"); }
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: n => /^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName) || !/[\u0600-\u06FF]/.test(n.data) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+    const all = []; while (w.nextNode()) all.push(w.currentNode);
+    all.forEach(n => { const v = swap(n.data); if (v !== n.data) n.data = v; });
+    document.querySelectorAll("textarea[placeholder],input[placeholder]").forEach(e => { const v = e.id === "addr" ? "Full address (floor, flat)" : e.id === "mapQ" ? "Search the area or compound" : e.placeholder; if (e.placeholder !== v) e.placeholder = v; });
+  }
+  new MutationObserver(run).observe(document.body, { childList: true, subtree: true, characterData: true });
+  run();
+})();
+</script>
+<style>
+body.en .row, body.en .label, body.en .lx h3, body.en .note { text-align: left; }
+body.en .lx h3::after { transform-origin: left; }
+body.en .lx .row span:last-child { text-align: right; }
+</style>
 </body>
 </html>
