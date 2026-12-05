@@ -358,6 +358,16 @@ body.terms #terms { display: block; }
 .gdots i.on { background: var(--ink); }
 .gal + .t { margin-top: 26px; }
 img.lay { display: block; width: 100%; height: auto; border-radius: 2px; cursor: zoom-in; }
+.lxShot { position: relative; margin: 0 0 12px; direction: ltr; }
+.lxShot span { position: absolute; transform: translate(-50%, -50%); pointer-events: none; background: rgba(255,255,255,.94); color: #332d27; border-radius: 20px; padding: 3px 10px; font: 500 12.5px/1.35 var(--latin); white-space: nowrap; box-shadow: 0 1px 7px rgba(0,0,0,.35); }
+.lxHh { margin: 26px 0 12px; font: 400 21px/1.3 'Cormorant Garamond', Georgia, serif; text-align: center; }
+.lxHolds { direction: ltr; text-align: left; display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.lxHolds > div { display: flex; gap: 14px; align-items: center; background: #fff; border-radius: 12px; padding: 8px; }
+.lxHolds i { flex: none; position: relative; overflow: hidden; width: 104px; height: 104px; border-radius: 8px; }
+.lxHolds i img { position: absolute; max-width: none; height: auto; }
+.lxHolds p { margin: 0; } .lxHolds em { display: block; font-style: normal; font-size: 11px; color: #98908a; }
+.lxHolds strong { display: block; font: 500 32px/1.05 'Cormorant Garamond', Georgia, serif; color: var(--copper); }
+.lxHolds b { display: block; font-weight: 500; font-size: 14.5px; } .lxHolds span { display: block; font-size: 12.5px; color: #7b7268; }
 #zoom { position: fixed; inset: 0; z-index: 50; background: rgba(20,19,18,.96); display: none; align-items: center; justify-content: center; cursor: zoom-out; }
 #zoom.on { display: flex; }
 #zoom img { max-width: 100%; max-height: 100%; object-fit: contain; }
@@ -1053,6 +1063,11 @@ function lxPays(r, total) {   // deposit down to a clean thousand, the middle on
   const plan = lxPlanOf(r), v = plan.slice(0, -1).map((p, i) => i ? Math.round(total * p[1] / 100 / 500) * 500 : Math.floor(total * p[1] / 100 / 1000) * 1000);
   return v.concat(total - v.reduce((a, x) => a + x, 0));
 }
+// «What it holds»: a close-up cut from a design picture beside a count (r.holds: {pic, box [width, left, top in %], about, n, title, sub}).
+function lxHolds(r) {
+  if (!r.holds || !r.holds.length) return "";
+  return `<h3 class="lxHh">${esc(r.holdsTitle || "What it holds")}</h3><div class="lxHolds">${r.holds.map(h => `<div><i><img src="${pic(r.renders[h.pic])}" loading="lazy" alt="" style="width:${h.box[0]}%;left:${h.box[1]}%;top:${h.box[2]}%"></i><p>${h.about ? "<em>about</em>" : ""}<strong>${esc(String(h.n))}</strong><b>${esc(h.title)}</b><span>${esc(h.sub || "")}</span></p></div>`).join("")}</div>`;
+}
 function lxHtml(r) {
   LX.m = LX.m || r.pick || "counter";
   const l = r.layouts[LX.i], [d, a, b] = split(lxTotal(r));
@@ -1060,7 +1075,8 @@ function lxHtml(r) {
     ${r.layouts.length > 1 ? "<h3>١ · اختار التوزيعة</h3>" : ""}
     <div class="seg" id="lxLay"${r.layouts.length > 1 ? "" : " hidden"}>${r.layouts.map((x, i) => `<button data-i="${i}" class="${i === LX.i ? "on" : ""}">${x.name}<small>${x.sub}</small></button>`).join("")}</div>
     <div class="plan" id="lxPlan"></div><p class="tap">دوس على الرسمة تكبر</p>
-    ${(r.renders || []).map(p => `<img class="lay lxRen" src="${pic(p)}" loading="lazy" alt="" style="margin:0 0 12px">`).join("")}
+    ${(r.renders || []).map((p, n) => `<div class="lxShot"><img class="lay lxRen" src="${pic(p)}" loading="lazy" alt="">${((r.tags || [])[n] || []).map(g => `<span style="left:${g[0]}%;top:${g[1]}%">${esc(g[2])}</span>`).join("")}</div>`).join("")}
+    ${lxHolds(r)}
     <div id="lxHas">${lxHas(l)}</div>
     <h3>المواصفات</h3>
     ${lxRow("الهيكل", lxName(r, LX.m), "lxBody")}${(r.specs || [["الدرف", "PVC تركي"], ["المفصلات والمجر", "ألماني"]]).map(s => r.doors && s[0] === "الدرف" ? lxRow(s[0], lxDoor(r).name, "lxDoorName") : lxRow(s[0], s[1])).join("")}
