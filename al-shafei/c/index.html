@@ -860,6 +860,8 @@ function stepNow() {
   if (C.rough && !accepted("rough")) return "rough";
   if (!C.rough && !C.visit_slots && !C.design) return "wait_rough";
   if (C.visit_slots && !accepted("visit") && !C.design) return "book";
+  // price accepted but no visit days on the link yet (and none booked): wait, never show a visit that was not booked (2026-12-06)
+  if (!C.design && !C.visit_slots && !C.visit && !accepted("visit") && !C.visit_done && (C.stage || 0) < 2 && accepted("rough")) return "wait_visit";
   if (!C.design) return visitPassed() ? "wait_design" : "visit";
   if (C.design.layouts) return C.edit ? "wait_edit" : "design";   // kitchen layouts from above: he picks one, then the 3D comes
   if (!accepted("design")) return C.edit ? "wait_edit" : "design";   // an edit asked: wait until the shop puts the new version (that clears C.edit)
@@ -868,7 +870,7 @@ function stepNow() {
   if (!(C.payments && C.payments[0] && C.payments[0].paid)) return "deposit";   // the shop marks paid only when the money is in
   return "make";
 }
-const STEP_STAGE = { pick: 0, missing: 0, wait_rough: 0, rough: 0, book: 1, visit: 1, wait_design: 2, wait_edit: 2, design: 2, wait_price: 3, price: 3, deposit: 4, make: 5 };
+const STEP_STAGE = { pick: 0, missing: 0, wait_rough: 0, rough: 0, wait_visit: 1, book: 1, visit: 1, wait_design: 2, wait_edit: 2, design: 2, wait_price: 3, price: 3, deposit: 4, make: 5 };
 
 // The visit is over (so we're on the design) once its day has passed, or the shop says so (stage 2+ or visit_done).
 const AR_MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
@@ -939,6 +941,7 @@ const DRAW = `<svg viewBox="0 0 210 130" aria-hidden="true">
 </svg>`;
 const WAIT = {
   wait_rough: ["بنجهزلك السعر المبدئي", "هيظهرلك هنا، وهتوصلك رسالة أول ما يجهز."],
+  wait_visit: ["بنجهزلك مواعيد المعاينة", "هتظهرلك هنا، وهتوصلك رسالة أول ما تجهز."],
   wait_design: ["بنشتغل على تصميمك", "أول ما يجهز هيظهرلك هنا، وهتوصلك رسالة."],
   wait_edit: ["بنعدّل التصميم", "النسخة الجديدة هتظهرلك هنا، وهتوصلك رسالة أول ما تجهز."],
   wait_price: ["بنجهزلك السعر النهائي", "هيظهرلك هنا، وهتوصلك رسالة أول ما يجهز."],
