@@ -5,6 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Al Shafei · Design &amp; Craft</title>
+<script>
+/* Always the newest page (Ibrahim 2026-12-07: the link can't show the old page for long). Phones keep this page up to 10 min;
+   on every open and every return to the tab, ask GitHub fresh for its date: newer than the copy shown = load the new one once. */
+(function () {
+  function look() {
+    try {
+      fetch(location.pathname + "?fresh=" + Date.now(), { method: "HEAD", cache: "no-store" }).then(function (r) {
+        var lm = Date.parse(r.headers.get("Last-Modified") || ""), mine = Date.parse(document.lastModified);
+        if (!lm || !mine || lm <= mine + 2000) return;
+        var k = "cfresh:" + lm; if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1");
+        var q = location.search.replace(/([?&])v=\d+&?/, "$1").replace(/[?&]$/, "");
+        location.replace(location.pathname + (q ? q + "&" : "?") + "v=" + lm + location.hash);
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  look();
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") look(); });
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@300;400;500&family=IBM+Plex+Sans+Arabic:wght@300;400;500&family=Jost:wght@300;400&display=swap" rel="stylesheet">
