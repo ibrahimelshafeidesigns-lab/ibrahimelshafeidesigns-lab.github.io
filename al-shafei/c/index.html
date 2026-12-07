@@ -669,7 +669,11 @@ function viewOf(R, k) {
   if (v.visit_slots && !DEMO) v.visit_slots = openSlots(v.visit_slots);
   return v;
 }
-function setRoot(R) { ROOT = R; const ws = works(R), k = ws.findIndex(w => !paidW(w) && !w.done); J = k < 0 ? ws.length - 1 : k; C = viewOf(R, J); }
+function setRoot(R) {
+  if (R && R.reset && id !== "demo" && localStorage.getItem("reset:" + id) !== String(R.reset)) {
+    Object.keys(localStorage).filter(k => k.startsWith("acc:" + id) || k.startsWith("visit:" + id) || k === "hi:" + id).forEach(k => localStorage.removeItem(k));
+    localStorage.setItem("reset:" + id, String(R.reset)); }
+  ROOT = R; const ws = works(R), k = ws.findIndex(w => !paidW(w) && !w.done); J = k < 0 ? ws.length - 1 : k; C = viewOf(R, J); }
 const jid = (j = J) => j ? id + "~" + j : id;   // this phone's own record of his taps, per work
 // The place of his last visit (another work on this link), so a new visit doesn't ask for the address again.
 function savedPlace() {
