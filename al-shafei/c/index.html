@@ -408,6 +408,9 @@ img.lay { display: block; width: 100%; height: auto; border-radius: 2px; cursor:
 .item span { display: block; font-size: 13px; color: var(--mute); margin-top: 4px; line-height: 1.7; }
 .label { text-align: right; font: 400 12px var(--sans); letter-spacing: .08em; color: var(--copper); margin: 36px 0 10px; }
 .label.total { text-align: center; margin-top: 48px; }
+.promise { display: flex; margin: 12px 0 14px; background: #fff; border: 1px solid var(--line); border-radius: 6px; }
+.promise div { flex: 1; text-align: center; padding: 12px 8px; } .promise div + div { border-inline-start: 1px solid var(--line); }
+.promise b { display: block; font-weight: 600; font-size: 18px; color: var(--copper); } .promise span { display: block; font-size: 12.5px; line-height: 1.6; color: #6d675f; }
 .label + .row { margin-top: 0 !important; }
 .tick { display: flex; align-items: center; justify-content: flex-start; gap: 10px; margin-top: 26px; text-align: right; font-size: 14px; color: #4a453f; }
 .tick span label { cursor: pointer; padding: 8px 0; }
@@ -1100,8 +1103,12 @@ const lxSee = () => { const els = document.querySelectorAll(".lx .rv:not(.in)");
   const io = lxSee.io || (lxSee.io = new IntersectionObserver(a => a.forEach(x => { if (x.isIntersecting) { x.target.classList.add("in"); lxSee.io.unobserve(x.target); const n = x.target.id === "lxAll" && x.target.querySelector(".num");
     if (n) { const end = +n.dataset.n, t0 = performance.now(), tick = t => { const k = Math.min(1, (t - t0) / 1500), e = 1 - Math.pow(1 - k, 3); n.textContent = (k < 1 ? Math.round(end * e / 100) * 100 : end).toLocaleString("en-US"); if (k < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); } } }), { threshold: .15 })); els.forEach(e => io.observe(e)); };
 const lxSpecs = (r, l) => (l.specs || r.specs || [["الدرف", "PVC تركي"], ["المفصلات والمجر", "ألماني"]]).map(s => r.doors && s[0] === "الدرف" ? lxRow(s[0], lxDoor(r).name, "lxDoorName") : lxRow(s[0], s[1])).join("");
+const promise = noDays => { const en = !!(C.rough && C.rough.lang === "en"), raw = String((C.quote && C.quote.days) || (C.rough && C.rough.days) || "").trim();
+  const when = !raw || /^[0-9]+$/.test(raw) ? [(raw || 45) + (en ? " days" : " يوم"), en ? "from deposit and design approval" : "من المقدم واعتماد التصميم"] : [raw, en ? "delivery" : "التسليم"];   // written words are shown as written, never re-counted
+  const x = [en ? ["10 years", "warranty"] : ["10 سنين", "ضمان"]].concat(noDays ? [] : [when]);
+  return `<div class="promise">${x.map(c => `<div><b>${c[0]}</b><span>${c[1]}</span></div>`).join("")}</div>`; };
 const lxEnd = r => { const l = r.layouts[LX.i], nx = r.each && r.layouts[LX.i + 1], t = r.each ? { label: l.name + " " + r.each.label, amount: l.price[LX.m || r.pick || "counter"], note: r.each.note } : r.total;
-  return (t ? `<div class="sum rv" id="lxAll"><p>${t.label}</p><div class="big">${bigMoney(t.amount)}</div>${t.note ? `<p style="margin-top:8px">${t.note}</p>` : ""}</div>` : "")
+  return (t ? `<div class="sum rv" id="lxAll"><p>${t.label}</p><div class="big">${bigMoney(t.amount)}</div>${t.note ? `<p style="margin-top:8px">${t.note}</p>` : ""}</div>` + promise() : "")
     + (nx ? `<button class="btn yes" id="lxNext">${r.each.next} ${nx.name}</button>` : ""); };
 function lxHtml(r) {
   LX.m = LX.m || r.pick || "counter";
@@ -1125,7 +1132,7 @@ function lxHtml(r) {
     ${r.noPrice ? "" : `<h3>السعر</h3>
     ${lxRow("تصنيع وتركيب", money(lxMake(r, LX.m)), "lxMake")}
     ${lxRow("نقل ومشال", money(r.transport))}
-    <div class="sum"><p>الإجمالي</p><div class="big">${bigMoney(lxTotal(r))}</div></div>`}
+    <div class="sum"><p>الإجمالي</p><div class="big">${bigMoney(lxTotal(r))}</div></div>${promise()}`}
     ${r.ad ? `<div class="ads">${r.ad.badges.map((x, i) => `<div class="ad rv" style="--d:${i % 2 * .15}s"><b>0${i + 1}</b><h5>${x[0]}</h5><p>${x[1]}</p></div>`).join("")}</div>` : ""}
     <div id="lxEnd">${lxEnd(r)}</div>
     <button class="btn yes" id="lxOk">${r.cta || "احجز المعاينة"}</button>
@@ -1236,6 +1243,7 @@ function home() {
       ${C.rough.compare ? roughCompare(C.rough) : `${roughDetails(C.rough)}
       <p class="label total">الإجمالي</p>
       <div class="big">${bigMoney(roughTotal(C.rough))}</div>`}
+      ${promise()}
       <button class="btn yes" id="okRough">موافق، احجز المعاينة</button></div>`;
 
   if (now === "book") {
@@ -1300,6 +1308,7 @@ function home() {
       <div class="row"><span>التسليم</span><span>${C.quote.days || "45 يوم من المقدم"}</span></div>
       ${(said("terms_objection") || localStorage.getItem("obj:" + jid())) ? `<p class="t sent">ملاحظتك عندنا، هنرد عليك.</p>` : ""}
       <div class="ptotal"><span>الإجمالي</span><div class="big">${bigMoney(C.quote.total)}</div></div>
+      ${promise(true)}
       <div class="tick"><label class="box"><input type="checkbox" id="tickTerms"><i></i></label><span><label for="tickTerms">أوافق على</label> <a href="#terms">الشروط والأحكام</a></span></div>
       <button class="btn yes" id="okPrice" disabled>أوافق على السعر</button></div>`;
 
