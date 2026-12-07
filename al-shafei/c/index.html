@@ -1085,7 +1085,7 @@ const lxMake = (r, k) => r.layouts[LX.i].price[k] + ((lxDoor(r) || {}).add || 0)
 const lxTotal = r => lxMake(r, LX.m) + (r.transport || 0);
 const lxName = (r, k) => (r.woods || {})[k] || LX_MAT.find(x => x[0] === k)[1];   // a quote may name its own woods (rough.woods)
 const lxRow = (a, b, id) => `<div class="row"><span>${a}</span><span${id ? ` id="${id}"` : ""}>${b}</span></div>`;
-const lxHas = l => l.has.map((h, i) => `<div class="row up" style="--d:${.15 + i * .09}s"><span>${h[0]}</span><span>${h[1]}</span></div>`).join("");
+const lxHas = l => l.has.map((h, i) => h[1] === null ? `<h3>${h[0]}</h3>` : `<div class="row up" style="--d:${.15 + i * .09}s"><span>${h[0]}</span><span>${h[1]}</span></div>`).join("");
 // the payment steps: the shop's standard, or this client's own rough.plan = [[label, percent], ...]
 // Ibrahim 2026-12-04: every new project pays 60 / 20 / 15 / 5; links made before that day keep 60 / 20 / 20.
 const newPlan = () => String((typeof C === "object" && C && C.made) || "9") >= "2026-12-04";
@@ -1096,15 +1096,17 @@ function lxPays(r, total) {   // deposit down to a clean thousand, the middle on
   const plan = lxPlanOf(r), v = plan.slice(0, -1).map((p, i) => i ? Math.round(total * p[1] / 100 / 500) * 500 : Math.floor(total * p[1] / 100 / 1000) * 1000);
   return v.concat(total - v.reduce((a, x) => a + x, 0));
 }
-const lxRens = (r, l) => (l.renders || r.renders || []).map(p => `${r.ad ? `<div class="shot rv">` : ""}<img class="lay lxRen" src="${pic(p)}" loading="lazy" alt="" style="margin:0 0 12px">${r.ad ? "</div>" : ""}`).join("")
-  + (l.story ? `<div class="story"><h4${r.ad ? ` class="rv"` : ""}>${l.story.title}</h4><p${r.ad ? ` class="rv"` : ""}>${l.story.line}</p><ul>${l.story.points.map((x, i) => `<li${r.ad ? ` class="rv"` : ""} style="--d:${r.ad ? i * .1 : .2 + i * .12}s">${x}</li>`).join("")}</ul></div>` : "");
+const lxRens = (r, l) => { const g = l.group, all = (l.renders || r.renders || []).map((p, i) => { const cap = (l.caps || [])[i], small = g && i >= g.from;
+  return `<div${r.ad ? ' class="shot rv"' : ""}><img class="lay lxRen" src="${pic(p)}" loading="lazy" alt="" style="margin:0 0 ${cap ? 4 : 12}px${small ? ";aspect-ratio:4/3;object-fit:cover" : ""}">${cap ? `<p style="text-align:center;font-size:${small ? 12.5 : 14}px;color:#4d473f;margin:0 0 ${small ? 6 : 18}px">${cap}</p>` : ""}</div>`; });
+  return (g ? all.slice(0, g.from).join("") + `<h3>${g.title}</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin:12px 0 18px">${all.slice(g.from).join("")}</div>` : all.join(""))
+  + (l.story ? `<div class="story"><h4${r.ad ? ` class="rv"` : ""}>${l.story.title}</h4><p${r.ad ? ` class="rv"` : ""}>${l.story.line}</p><ul>${l.story.points.map((x, i) => `<li${r.ad ? ` class="rv"` : ""} style="--d:${r.ad ? i * .1 : .2 + i * .12}s">${x}</li>`).join("")}</ul></div>` : ""); };
 // rough.ad: things come in when he scrolls to them
 const lxSee = () => { const els = document.querySelectorAll(".lx .rv:not(.in)"); if (calm || !window.IntersectionObserver) return els.forEach(e => e.classList.add("in"));
   const io = lxSee.io || (lxSee.io = new IntersectionObserver(a => a.forEach(x => { if (x.isIntersecting) { x.target.classList.add("in"); lxSee.io.unobserve(x.target); const n = x.target.id === "lxAll" && x.target.querySelector(".num");
     if (n) { const end = +n.dataset.n, t0 = performance.now(), tick = t => { const k = Math.min(1, (t - t0) / 1500), e = 1 - Math.pow(1 - k, 3); n.textContent = (k < 1 ? Math.round(end * e / 100) * 100 : end).toLocaleString("en-US"); if (k < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); } } }), { threshold: .15 })); els.forEach(e => io.observe(e)); };
 const lxSpecs = (r, l) => (l.specs || r.specs || [["الدرف", "PVC تركي"], ["المفصلات والمجر", "ألماني"]]).map(s => r.doors && s[0] === "الدرف" ? lxRow(s[0], lxDoor(r).name, "lxDoorName") : lxRow(s[0], s[1])).join("");
 const promise = noDays => { const en = !!(C.rough && C.rough.lang === "en"), raw = String((C.quote && C.quote.days) || (C.rough && C.rough.days) || "").trim();
-  const when = !raw || /^[0-9]+$/.test(raw) ? [(raw || 45) + (en ? " days" : " يوم"), en ? "from deposit and design approval" : "من المقدم واعتماد التصميم"] : [raw, en ? "delivery" : "التسليم"];   // written words are shown as written, never re-counted
+  const when = !raw || /^[0-9]+$/.test(raw) ? [(raw || 45) + (en ? " days" : " يوم"), (C.rough && C.rough.daysFrom) || (en ? "from deposit and design approval" : "من المقدم واعتماد التصميم")] : [raw, en ? "delivery" : "التسليم"];   // written words are shown as written, never re-counted
   const x = [en ? ["10 years", "warranty"] : ["10 سنين", "ضمان"]].concat(noDays ? [] : [when]);
   return `<div class="promise">${x.map(c => `<div><b>${c[0]}</b><span>${c[1]}</span></div>`).join("")}</div>`; };
 const lxEnd = r => { const l = r.layouts[LX.i], nx = r.each && r.layouts[LX.i + 1], t = r.each ? { label: l.name + " " + r.each.label, amount: l.price[LX.m || r.pick || "counter"], note: r.each.note } : r.total;
@@ -1136,7 +1138,7 @@ function lxHtml(r) {
     ${r.ad ? `<div class="ads">${r.ad.badges.map((x, i) => `<div class="ad rv" style="--d:${i % 2 * .15}s"><b>0${i + 1}</b><h5>${x[0]}</h5><p>${x[1]}</p></div>`).join("")}</div>` : ""}
     <div id="lxEnd">${lxEnd(r)}</div>
     <button class="btn yes" id="lxOk">${r.cta || "احجز المعاينة"}</button>
-    ${r.noPrice ? "" : `<p class="note">لا يشمل: ${r.excludes.join("، ")}.<br>السعر النهائي بعد المعاينة (± 5%).<br>ساري لمدة أسبوعين من ${r.date}.</p>`}</div>`;
+    ${r.noPrice ? "" : `<p class="note">${r.includes ? `شامل: ${r.includes.join("، ")}.<br>غير شامل` : "لا يشمل"}: ${r.excludes.join("، ")}.<br>السعر النهائي بعد المعاينة (± 5%).<br>ساري لمدة أسبوعين من ${r.date}.</p>`}</div>`;
 }
 // the plan draws itself: walls first, then each piece in the order it was drawn, measurements last
 function lxPlanShow(l) {
