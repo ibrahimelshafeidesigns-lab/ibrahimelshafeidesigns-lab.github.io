@@ -340,6 +340,16 @@ body.terms #terms { display: block; }
 .lx .boards button.on i { border: 5px solid var(--copper); }
 .lx .row { display: flex; justify-content: space-between; gap: 14px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
 .lx .story { text-align: center; margin: 6px 0 22px; } .lx .story h4 { margin: 0; font: 700 25px/1.5 Amiri, serif; color: #a8714a; } .lx .story p { margin: 2px 0 12px; font-size: 15px; color: var(--mute); } .lx .story ul { list-style: none; margin: 0; padding: 0; } .lx .story li { padding: 10px 0; border-top: 1px solid var(--line); font-size: 15px; animation: rise .7s var(--d) both; } .lx .story li::before { content: "✦"; color: #a8714a; margin-inline-end: 8px; }
+.lx .tick { overflow: hidden; direction: ltr; margin: 0 0 22px; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+.lx .tick div { display: inline-flex; white-space: nowrap; animation: lxTick 24s linear infinite; } .lx .tick span { font: 500 11px var(--sans); letter-spacing: .24em; text-transform: uppercase; color: var(--ink); padding: 0 14px; } .lx .tick span::after { content: "✦"; color: #a8714a; margin-left: 28px; }
+.lx .rv { opacity: 0; transform: translateY(22px); transition: opacity .8s var(--d, 0s), transform .8s var(--d, 0s) cubic-bezier(.2,.7,.2,1); } .lx .rv.in { opacity: 1; transform: none; } .lx .story li.rv { animation: none; }
+.lx .shot { position: relative; overflow: hidden; border-radius: 2px; margin: 0 0 12px; } .lx .shot img { margin: 0 !important; transform: scale(1.14); transition: transform 2.6s cubic-bezier(.2,.7,.2,1); } .lx .shot.in img { transform: none; }
+.lx .shot::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.5) 50%, transparent 60%); transform: translateX(-120%); pointer-events: none; } .lx .shot.in::after { animation: lxShine 1.5s .5s ease both; }
+.lx .ads { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 34px 0 4px; } .lx .ad { border: 1px solid var(--line); border-radius: 4px; padding: 16px 10px; text-align: center; background: #fffdf9; }
+.lx .ad b { display: block; font: 400 22px var(--latin); color: #a8714a; } .lx .ad h5 { margin: 6px 0 5px; font: 500 12.5px/1.4 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); } .lx .ad p { margin: 0; font: 300 12.5px/1.6 var(--sans); color: var(--mute); }
+.lx .ads ~ .btn.yes { animation: need 2.4s 2s infinite; }
+body.en .lx .story h4 { font: 500 30px/1.2 "Cormorant Garamond", Cormorant, Georgia, serif; } body.en .lx .story p { font-style: italic; margin-top: 6px; }
+@keyframes lxTick { to { transform: translateX(-50%); } } @keyframes lxShine { to { transform: translateX(120%); } }
 .lx .row span:first-child { color: var(--mute); } .lx #lxSpecs > .row:first-child { margin-top: 0; }
 .lx .sum { background: var(--ink); color: var(--paper); border-radius: 4px; padding: 18px 16px; margin-top: 14px; text-align: center; }
 .lx .sum p { margin: 0; font: 300 12.5px var(--sans); color: #cfc8bd; }
@@ -1076,13 +1086,16 @@ function lxPays(r, total) {   // deposit down to a clean thousand, the middle on
   const plan = lxPlanOf(r), v = plan.slice(0, -1).map((p, i) => i ? Math.round(total * p[1] / 100 / 500) * 500 : Math.floor(total * p[1] / 100 / 1000) * 1000);
   return v.concat(total - v.reduce((a, x) => a + x, 0));
 }
-const lxRens = (r, l) => (l.renders || r.renders || []).map(p => `<img class="lay lxRen" src="${pic(p)}" loading="lazy" alt="" style="margin:0 0 12px">`).join("")
-  + (l.story ? `<div class="story"><h4>${l.story.title}</h4><p>${l.story.line}</p><ul>${l.story.points.map((x, i) => `<li style="--d:${.2 + i * .12}s">${x}</li>`).join("")}</ul></div>` : "");
+const lxRens = (r, l) => (l.renders || r.renders || []).map(p => `${r.ad ? `<div class="shot rv">` : ""}<img class="lay lxRen" src="${pic(p)}" loading="lazy" alt="" style="margin:0 0 12px">${r.ad ? "</div>" : ""}`).join("")
+  + (l.story ? `<div class="story"><h4${r.ad ? ` class="rv"` : ""}>${l.story.title}</h4><p${r.ad ? ` class="rv"` : ""}>${l.story.line}</p><ul>${l.story.points.map((x, i) => `<li${r.ad ? ` class="rv"` : ""} style="--d:${r.ad ? i * .1 : .2 + i * .12}s">${x}</li>`).join("")}</ul></div>` : "");
+// rough.ad: things come in when he scrolls to them
+const lxSee = () => { const els = document.querySelectorAll(".lx .rv:not(.in)"); if (calm || !window.IntersectionObserver) return els.forEach(e => e.classList.add("in"));
+  const io = lxSee.io || (lxSee.io = new IntersectionObserver(a => a.forEach(x => { if (x.isIntersecting) { x.target.classList.add("in"); lxSee.io.unobserve(x.target); } }), { threshold: .15 })); els.forEach(e => io.observe(e)); };
 const lxSpecs = (r, l) => (l.specs || r.specs || [["الدرف", "PVC تركي"], ["المفصلات والمجر", "ألماني"]]).map(s => r.doors && s[0] === "الدرف" ? lxRow(s[0], lxDoor(r).name, "lxDoorName") : lxRow(s[0], s[1])).join("");
 function lxHtml(r) {
   LX.m = LX.m || r.pick || "counter";
   const l = r.layouts[LX.i], [d, a, b] = split(lxTotal(r));
-  return `<div class="card main lx"><h2>${r.title || "عرض السعر المبدئي"}</h2>
+  return `<div class="card main lx">${r.ad ? `<div class="tick"><div>${(r.ad.ticker.map(x => `<span>${x}</span>`).join("")).repeat(2)}</div></div>` : ""}<h2>${r.title || "عرض السعر المبدئي"}</h2>
     ${r.layouts.length > 1 && !r.rooms ? "<h3>١ · اختار التوزيعة</h3>" : ""}
     <div class="seg" id="lxLay"${r.layouts.length > 1 ? "" : " hidden"}>${r.layouts.map((x, i) => `<button data-i="${i}" class="${i === LX.i ? "on" : ""}">${x.name}<small>${x.sub}</small></button>`).join("")}</div>
     ${r.rooms ? `<div id="lxRens">${lxRens(r, l)}</div>` : ""}
@@ -1102,6 +1115,7 @@ function lxHtml(r) {
     ${lxRow("تصنيع وتركيب", money(lxMake(r, LX.m)), "lxMake")}
     ${lxRow("نقل ومشال", money(r.transport))}
     <div class="sum"><p>الإجمالي</p><div class="big">${bigMoney(lxTotal(r))}</div></div>`}
+    ${r.ad ? `<div class="ads">${r.ad.badges.map((x, i) => `<div class="ad rv" style="--d:${i % 2 * .15}s"><b>0${i + 1}</b><h5>${x[0]}</h5><p>${x[1]}</p></div>`).join("")}</div>` : ""}
     <button class="btn yes" id="lxOk">احجز المعاينة</button>
     ${r.noPrice ? "" : `<p class="note">لا يشمل: ${r.excludes.join("، ")}.<br>السعر النهائي بعد المعاينة (± 5%).<br>ساري لمدة أسبوعين من ${r.date}.</p>`}</div>`;
 }
@@ -1143,7 +1157,7 @@ function lxWire(r) {
   const mark = (host, b) => [...host.children].forEach(x => x.classList.toggle("on", x === b));
   q("#lxLay").onclick = e => { const b = e.target.closest("button"); if (!b || +b.dataset.i === LX.i) return; LX.i = +b.dataset.i;
     mark(q("#lxLay"), b); lxPlanShow(r.layouts[LX.i]); q("#lxHas").innerHTML = lxHas(r.layouts[LX.i]);
-    q("#lxSpecs").innerHTML = lxSpecs(r, r.layouts[LX.i]); q("#lxRens").innerHTML = lxRens(r, r.layouts[LX.i]); zoomRens(); price(); };
+    q("#lxSpecs").innerHTML = lxSpecs(r, r.layouts[LX.i]); q("#lxRens").innerHTML = lxRens(r, r.layouts[LX.i]); zoomRens(); lxSee(); price(); };
   q("#lxMat").onclick = e => { const b = e.target.closest("button"); if (!b) return; LX.m = b.dataset.m; mark(q("#lxMat"), b); price(); };
   if (r.doors) q("#lxDoors").onclick = e => { const b = e.target.closest("button"); if (!b) return; LX.d = +b.dataset.d; mark(q("#lxDoors"), b); price(); };
   // full screen: the drawing first, then the pictures; arrows and swipes move between them
@@ -1155,7 +1169,7 @@ function lxWire(r) {
     const text = r.noPrice ? r.layouts.map(x => x.name).join(" · ") : r.rooms ? r.layouts.map(x => x.name + " " + money(x.price[LX.m] + (r.transport || 0))).join(" · ")
       : r.layouts[LX.i].name + " · " + lxName(r, LX.m) + (r.doors ? " · " + lxDoor(r).name : "") + " · " + money(lxTotal(r));
     if (!(await record("rough", { text }))) { q("#lxOk").disabled = false; return; } home(); window.scrollTo(0, 0); };
-  lxPlanShow(r.layouts[LX.i]);
+  lxPlanShow(r.layouts[LX.i]); lxSee();
 }
 // A special opening for a quote that asks for one (rough.hero = {over, name, title, line}) in place of the greeting.
 const heroOf = o => `<div class="hero"><p class="ho">${o.over || ""}</p><h1>${o.name || ""}</h1><i></i><p class="ht">${o.title || ""}</p><p class="hl">${o.line || ""}</p></div>`;
