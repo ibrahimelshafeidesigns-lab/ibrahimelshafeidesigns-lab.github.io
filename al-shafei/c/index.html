@@ -1090,7 +1090,8 @@ const lxRens = (r, l) => (l.renders || r.renders || []).map(p => `${r.ad ? `<div
   + (l.story ? `<div class="story"><h4${r.ad ? ` class="rv"` : ""}>${l.story.title}</h4><p${r.ad ? ` class="rv"` : ""}>${l.story.line}</p><ul>${l.story.points.map((x, i) => `<li${r.ad ? ` class="rv"` : ""} style="--d:${r.ad ? i * .1 : .2 + i * .12}s">${x}</li>`).join("")}</ul></div>` : "");
 // rough.ad: things come in when he scrolls to them
 const lxSee = () => { const els = document.querySelectorAll(".lx .rv:not(.in)"); if (calm || !window.IntersectionObserver) return els.forEach(e => e.classList.add("in"));
-  const io = lxSee.io || (lxSee.io = new IntersectionObserver(a => a.forEach(x => { if (x.isIntersecting) { x.target.classList.add("in"); lxSee.io.unobserve(x.target); } }), { threshold: .15 })); els.forEach(e => io.observe(e)); };
+  const io = lxSee.io || (lxSee.io = new IntersectionObserver(a => a.forEach(x => { if (x.isIntersecting) { x.target.classList.add("in"); lxSee.io.unobserve(x.target); const n = x.target.id === "lxAll" && x.target.querySelector(".num");
+    if (n) { const end = +n.dataset.n, t0 = performance.now(), tick = t => { const k = Math.min(1, (t - t0) / 1500), e = 1 - Math.pow(1 - k, 3); n.textContent = (k < 1 ? Math.round(end * e / 100) * 100 : end).toLocaleString("en-US"); if (k < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); } } }), { threshold: .15 })); els.forEach(e => io.observe(e)); };
 const lxSpecs = (r, l) => (l.specs || r.specs || [["الدرف", "PVC تركي"], ["المفصلات والمجر", "ألماني"]]).map(s => r.doors && s[0] === "الدرف" ? lxRow(s[0], lxDoor(r).name, "lxDoorName") : lxRow(s[0], s[1])).join("");
 function lxHtml(r) {
   LX.m = LX.m || r.pick || "counter";
@@ -1116,7 +1117,8 @@ function lxHtml(r) {
     ${lxRow("نقل ومشال", money(r.transport))}
     <div class="sum"><p>الإجمالي</p><div class="big">${bigMoney(lxTotal(r))}</div></div>`}
     ${r.ad ? `<div class="ads">${r.ad.badges.map((x, i) => `<div class="ad rv" style="--d:${i % 2 * .15}s"><b>0${i + 1}</b><h5>${x[0]}</h5><p>${x[1]}</p></div>`).join("")}</div>` : ""}
-    <button class="btn yes" id="lxOk">احجز المعاينة</button>
+    ${r.total ? `<div class="sum rv" id="lxAll"><p>${r.total.label}</p><div class="big">${bigMoney(r.total.amount)}</div>${r.total.note ? `<p style="margin-top:8px">${r.total.note}</p>` : ""}</div>` : ""}
+    <button class="btn yes" id="lxOk">${r.cta || "احجز المعاينة"}</button>
     ${r.noPrice ? "" : `<p class="note">لا يشمل: ${r.excludes.join("، ")}.<br>السعر النهائي بعد المعاينة (± 5%).<br>ساري لمدة أسبوعين من ${r.date}.</p>`}</div>`;
 }
 // the plan draws itself: walls first, then each piece in the order it was drawn, measurements last
@@ -3359,7 +3361,7 @@ document.addEventListener("click", e => {
 <script>
 /* A client who reads English (rough.lang = "en"): the same page, its fixed wording swapped and laid out left to right. */
 (() => {
-  const EN = [["نشوفك على خير قريبًا، إن شاء الله", "See you soon"], ["بعتنالك التأكيد على واتساب، ولو احتجت أي حاجة إحنا معاك.", "We will confirm on WhatsApp. We are here if you need anything."],
+  const EN = [["بنشتغل على تصميمك", "We are working on your design"], ["أول ما يجهز هيظهرلك هنا، وهتوصلك رسالة.", "It will appear here as soon as it is ready, and we will message you."], ["نشوفك على خير قريبًا، إن شاء الله", "See you soon"], ["بعتنالك التأكيد على واتساب، ولو احتجت أي حاجة إحنا معاك.", "We will confirm on WhatsApp. We are here if you need anything."],
     ["500 ج.م، بتتخصم من السعر لو اتفقنا وبدأنا التصميم.", "EGP 500, taken off the price if we go on to the design."],
     ["السعر النهائي بعد المعاينة (± 5%).", "Final price after the site visit (± 5%)."], ["ساري لمدة أسبوعين من", "Valid for two weeks from"],
     ["بنجهزلك السعر المبدئي", "We are preparing your price"], ["هيظهرلك هنا، وهتوصلك رسالة أول ما يجهز.", "It will appear here, and we will send you a message."],
