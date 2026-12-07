@@ -339,6 +339,7 @@ body.terms #terms { display: block; }
 .lx .boards button i { display: block; width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--line); margin: 8px auto 0; transition: .3s; }
 .lx .boards button.on i { border: 5px solid var(--copper); }
 .lx .row { display: flex; justify-content: space-between; gap: 14px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.lx .story { text-align: center; margin: 6px 0 22px; } .lx .story h4 { margin: 0; font: 700 25px/1.5 Amiri, serif; color: #a8714a; } .lx .story p { margin: 2px 0 12px; font-size: 15px; color: var(--mute); } .lx .story ul { list-style: none; margin: 0; padding: 0; } .lx .story li { padding: 10px 0; border-top: 1px solid var(--line); font-size: 15px; animation: rise .7s var(--d) both; } .lx .story li::before { content: "✦"; color: #a8714a; margin-inline-end: 8px; }
 .lx .row span:first-child { color: var(--mute); } .lx #lxSpecs > .row:first-child { margin-top: 0; }
 .lx .sum { background: var(--ink); color: var(--paper); border-radius: 4px; padding: 18px 16px; margin-top: 14px; text-align: center; }
 .lx .sum p { margin: 0; font: 300 12.5px var(--sans); color: #cfc8bd; }
@@ -1075,16 +1076,18 @@ function lxPays(r, total) {   // deposit down to a clean thousand, the middle on
   const plan = lxPlanOf(r), v = plan.slice(0, -1).map((p, i) => i ? Math.round(total * p[1] / 100 / 500) * 500 : Math.floor(total * p[1] / 100 / 1000) * 1000);
   return v.concat(total - v.reduce((a, x) => a + x, 0));
 }
-const lxRens = (r, l) => (l.renders || r.renders || []).map(p => `<img class="lay lxRen" src="${pic(p)}" loading="lazy" alt="" style="margin:0 0 12px">`).join("");
+const lxRens = (r, l) => (l.renders || r.renders || []).map(p => `<img class="lay lxRen" src="${pic(p)}" loading="lazy" alt="" style="margin:0 0 12px">`).join("")
+  + (l.story ? `<div class="story"><h4>${l.story.title}</h4><p>${l.story.line}</p><ul>${l.story.points.map((x, i) => `<li style="--d:${.2 + i * .12}s">${x}</li>`).join("")}</ul></div>` : "");
 const lxSpecs = (r, l) => (l.specs || r.specs || [["الدرف", "PVC تركي"], ["المفصلات والمجر", "ألماني"]]).map(s => r.doors && s[0] === "الدرف" ? lxRow(s[0], lxDoor(r).name, "lxDoorName") : lxRow(s[0], s[1])).join("");
 function lxHtml(r) {
   LX.m = LX.m || r.pick || "counter";
   const l = r.layouts[LX.i], [d, a, b] = split(lxTotal(r));
-  return `<div class="card main lx"><h2>عرض السعر المبدئي</h2>
+  return `<div class="card main lx"><h2>${r.title || "عرض السعر المبدئي"}</h2>
     ${r.layouts.length > 1 && !r.rooms ? "<h3>١ · اختار التوزيعة</h3>" : ""}
     <div class="seg" id="lxLay"${r.layouts.length > 1 ? "" : " hidden"}>${r.layouts.map((x, i) => `<button data-i="${i}" class="${i === LX.i ? "on" : ""}">${x.name}<small>${x.sub}</small></button>`).join("")}</div>
+    ${r.rooms ? `<div id="lxRens">${lxRens(r, l)}</div>` : ""}
     <div class="plan" id="lxPlan"></div><p class="tap">دوس على الرسمة تكبر</p>
-    <div id="lxRens">${lxRens(r, l)}</div>
+    ${r.rooms ? "" : `<div id="lxRens">${lxRens(r, l)}</div>`}
     <div id="lxHas">${lxHas(l)}</div>
     <h3>المواصفات</h3>
     ${lxRow("الهيكل", lxName(r, LX.m), "lxBody")}<div id="lxSpecs">${lxSpecs(r, l)}</div>
@@ -1095,12 +1098,12 @@ function lxHtml(r) {
     ${r.noPlan ? "" : `<h3>نظام الدفع</h3>
     <div class="bar">${lxPlanOf(r).map((p, i) => `<i style="flex:${p[1]};opacity:${[1, .7, .48, .3][i]};animation-delay:${.5 + i * .35}s"></i>`).join("")}</div>
     ${lxPlanOf(r).map((p, i) => lxRow(p[0] + " " + p[1] + "%", money(lxPays(r, lxTotal(r))[i]), "lxP" + (i + 1))).join("")}`}
-    <h3>السعر</h3>
+    ${r.noPrice ? "" : `<h3>السعر</h3>
     ${lxRow("تصنيع وتركيب", money(lxMake(r, LX.m)), "lxMake")}
     ${lxRow("نقل ومشال", money(r.transport))}
-    <div class="sum"><p>الإجمالي</p><div class="big">${bigMoney(lxTotal(r))}</div></div>
+    <div class="sum"><p>الإجمالي</p><div class="big">${bigMoney(lxTotal(r))}</div></div>`}
     <button class="btn yes" id="lxOk">احجز المعاينة</button>
-    <p class="note">لا يشمل: ${r.excludes.join("، ")}.<br>السعر النهائي بعد المعاينة (± 5%).<br>ساري لمدة أسبوعين من ${r.date}.</p></div>`;
+    ${r.noPrice ? "" : `<p class="note">لا يشمل: ${r.excludes.join("، ")}.<br>السعر النهائي بعد المعاينة (± 5%).<br>ساري لمدة أسبوعين من ${r.date}.</p>`}</div>`;
 }
 // the plan draws itself: walls first, then each piece in the order it was drawn, measurements last
 function lxPlanShow(l) {
@@ -1128,6 +1131,7 @@ function zoomOpen(list, start) {
 function lxWire(r) {
   let from = lxTotal(r);
   const price = () => {
+    if (r.noPrice) return;
     const l = r.layouts[LX.i], end = lxTotal(r), el = q(".lx .sum .num"), start = from, t0 = performance.now(); from = end; el.dataset.n = end;
     const tick = t => { const k = Math.min(1, (t - t0) / 700), e = 1 - Math.pow(1 - k, 3); el.textContent = (k < 1 ? Math.round((start + (end - start) * e) / 50) * 50 : end).toLocaleString("en-US"); if (k < 1 && from === end) requestAnimationFrame(tick); };
     if (calm) el.textContent = end.toLocaleString("en-US"); else requestAnimationFrame(tick);
@@ -1148,7 +1152,7 @@ function lxWire(r) {
   const zoomRens = () => document.querySelectorAll(".lxRen").forEach((im, n) => im.onclick = () => zoomOpen(shots(), n + 1));
   zoomRens();
   q("#lxOk").onclick = async () => { q("#lxOk").disabled = true;
-    const text = r.rooms ? r.layouts.map(x => x.name + " " + money(x.price[LX.m] + (r.transport || 0))).join(" · ")
+    const text = r.noPrice ? r.layouts.map(x => x.name).join(" · ") : r.rooms ? r.layouts.map(x => x.name + " " + money(x.price[LX.m] + (r.transport || 0))).join(" · ")
       : r.layouts[LX.i].name + " · " + lxName(r, LX.m) + (r.doors ? " · " + lxDoor(r).name : "") + " · " + money(lxTotal(r));
     if (!(await record("rough", { text }))) { q("#lxOk").disabled = false; return; } home(); window.scrollTo(0, 0); };
   lxPlanShow(r.layouts[LX.i]);
