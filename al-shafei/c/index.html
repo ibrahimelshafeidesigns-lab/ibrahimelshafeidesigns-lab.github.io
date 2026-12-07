@@ -1152,6 +1152,11 @@ function lxWire(r) {
 const heroOf = o => `<div class="hero"><p class="ho">${o.over || ""}</p><h1>${o.name || ""}</h1><i></i><p class="ht">${o.title || ""}</p><p class="hl">${o.line || ""}</p></div>`;
 function home() {
   if (BRIEF_ONLY) return briefOnly();
+  // ?t=<token>&sign=1 (Ibrahim 2026-12-07): the sign-off alone; once signed, the last payment and the warranty.
+  if (new URLSearchParams(location.search).get("sign") && works(ROOT).some(w => w.done)) {
+    q("#home").innerHTML = `<p class="sub kicker">${esc((works(ROOT).find(w => w.done).project || "").trim())}</p>` + (handCard() || afterCard());
+    wire(); return;
+  }
   const now = step(), s = Math.max(C.stage || 0, STEP_STAGE[now] || 0);   // the dots never lag behind the step
   // Greeting only on the first page he sees; after that just the project name.
   // Greeting only on the very first page he sees, never again later in the journey or on added works (Ibrahim 2026-11-30).
