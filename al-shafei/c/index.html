@@ -1345,7 +1345,8 @@ function watch(now) {
 // Hand-over (Ibrahim 2026-12-04): before the warranty page the client ticks what he got, writes his name and agrees the
 // installation is done; then he sees the last payment. A shop's own list per work: "handover": ["...", ...].
 const HAND = ["الوحدات ومكوناتها", "الضلف والأدراج", "الإكسسوارات والميكانيزمات", "تشطيب الضلف والخشب", "نضافة الأعمال والمكان"];
-const handOf = (w, i) => (w.accepted && w.accepted.handover) || localStorage.getItem("acc:" + jid(i) + ":handover");
+// A live link trusts the shop alone: a phone that remembers an old or cleared signature must still show the checklist.
+const handOf = (w, i) => (w.accepted && w.accepted.handover) || (!LIVE && localStorage.getItem("acc:" + jid(i) + ":handover"));
 function handCard() {
   const x = works(ROOT).map((w, i) => [w, i]).find(([w, i]) => w.done && !handOf(w, i));
   if (!x) return "";
@@ -1366,6 +1367,7 @@ function wireHand() {
   ok.onclick = async () => {
     ok.disabled = true;
     if (!(await record("handover", { job, name: name.value.trim(), text: "لا يوجد ملاحظات على كل من: " + ticks.map(t => t.dataset.t).join(" · ") }))) { gate(); return; }
+    const w = works(ROOT)[job]; w.accepted = { ...w.accepted, handover: stamp(new Date()) };
     home(); window.scrollTo(0, 0);
   };
   q("#handNo").onclick = () => { q("#handBox").hidden = false; q("#handNo").hidden = true; text.focus(); };
