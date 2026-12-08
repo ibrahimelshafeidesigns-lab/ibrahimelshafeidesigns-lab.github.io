@@ -1132,7 +1132,7 @@ function lxPays(r, total) {   // deposit down to a clean thousand, the middle on
   return v.concat(total - v.reduce((a, x) => a + x, 0));
 }
 const lxRens = (r, l) => { const g = l.group, all = (l.renders || r.renders || []).map((p, i) => { const cap = (l.caps || [])[i], small = g && i >= g.from;
-  return `<div${r.ad ? ' class="shot rv"' : ""}><img class="lay lxRen" src="${pic(p)}" loading="lazy" alt="" style="margin:0 0 ${cap ? 4 : 12}px${small ? ";aspect-ratio:4/3;object-fit:cover" : ""}">${cap ? `<p style="text-align:center;font-size:${small ? 12.5 : 14}px;color:#4d473f;margin:0 0 ${small ? 6 : 18}px">${cap}</p>` : ""}</div>`; });
+  return `<div${r.ad ? ' class="shot rv"' : ""}><img class="lay lxRen" src="${pic(p)}" loading="lazy" alt="" style="margin:0 0 ${cap ? 4 : 12}px${small ? ";aspect-ratio:4/3;object-fit:cover" : ""}${l.fit ? ";height:" + l.fit + "vh;object-fit:contain" : ""}">${cap ? `<p style="text-align:center;font-size:${small ? 12.5 : 14}px;color:#4d473f;margin:0 0 ${small ? 6 : 18}px">${cap}</p>` : ""}</div>`; });
   return (g ? all.slice(0, g.from).join("") + `<h3>${g.title}</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin:12px 0 18px">${all.slice(g.from).join("")}</div>` : all.join(""))
   + (l.story ? `<div class="story"><h4${r.ad ? ` class="rv"` : ""}>${l.story.title}</h4><p${r.ad ? ` class="rv"` : ""}>${l.story.line}</p><ul>${l.story.points.map((x, i) => `<li${r.ad ? ` class="rv"` : ""} style="--d:${r.ad ? i * .1 : .2 + i * .12}s">${x}</li>`).join("")}</ul></div>` : ""); };
 // rough.ad: things come in when he scrolls to them
