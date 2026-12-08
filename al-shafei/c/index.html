@@ -2429,7 +2429,7 @@ async function dress3d(THREE, scene, root, K, ren) {
   // spots in the ceiling over the floor (light fittings only: the light itself comes from the spot lights below)
   const disc = new THREE.MeshBasicMaterial({ color: 0xfff6e8 }), ring = new THREE.MeshStandardMaterial({ color: 0xdcd9d4, roughness: .4, metalness: .3 });
   const nx = Math.max(1, Math.round((x1 - x0) / 1.3)), nz = Math.max(1, Math.round((z1 - z0) / 1.3));
-  for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
+  for (let i = 0; i < (C.design && C.design.solo ? 0 : nx); i++) for (let j = 0; j < nz; j++) {
     const p = new THREE.Vector3(x0 + (i + .5) * (x1 - x0) / nx, y1 - .002, z0 + (j + .5) * (z1 - z0) / nz);
     const r = new THREE.Mesh(new THREE.CircleGeometry(.055, 28), ring), d = new THREE.Mesh(new THREE.CircleGeometry(.04, 28), disc);
     r.position.copy(p); d.position.copy(p).setY(y1 - .003); r.rotation.x = d.rotation.x = Math.PI / 2; shell.add(r, d);
@@ -2572,11 +2572,11 @@ function liven(THREE, shell, K, o) {
   const drop = Math.max(.08, Math.min(.16, y1 - K.U.max.y - .03)), bw = Math.min(.42, (x1 - x0) / 6, (z1 - z0) / 6), cy = y1 - drop;
   const white = M(0xf1eadc, .95), glow = new THREE.MeshBasicMaterial({ color: 0xe9cfa6, toneMapped: false });
   const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
-  for (const [w, d, x, z] of [[x1 - x0, bw, cx, z0 + bw / 2], [x1 - x0, bw, cx, z1 - bw / 2], [bw, z1 - z0 - 2 * bw, x0 + bw / 2, cz], [bw, z1 - z0 - 2 * bw, x1 - bw / 2, cz]]) box(room, w, drop, d, white, x, cy + drop / 2, z).castShadow = false;
-  for (const [w, d, x, z] of [[x1 - x0 - 2 * bw, .02, cx, z0 + bw + .011], [x1 - x0 - 2 * bw, .02, cx, z1 - bw - .011], [.02, z1 - z0 - 2 * bw, x0 + bw + .011, cz], [.02, z1 - z0 - 2 * bw, x1 - bw - .011, cz]]) box(room, w, .024, d, glow, x, y1 - .018, z).castShadow = false;
+  for (const [w, d, x, z] of o.solo ? [] : [[x1 - x0, bw, cx, z0 + bw / 2], [x1 - x0, bw, cx, z1 - bw / 2], [bw, z1 - z0 - 2 * bw, x0 + bw / 2, cz], [bw, z1 - z0 - 2 * bw, x1 - bw / 2, cz]]) box(room, w, drop, d, white, x, cy + drop / 2, z).castShadow = false;
+  for (const [w, d, x, z] of o.solo ? [] : [[x1 - x0 - 2 * bw, .02, cx, z0 + bw + .011], [x1 - x0 - 2 * bw, .02, cx, z1 - bw - .011], [.02, z1 - z0 - 2 * bw, x0 + bw + .011, cz], [.02, z1 - z0 - 2 * bw, x1 - bw - .011, cz]]) box(room, w, .024, d, glow, x, y1 - .018, z).castShadow = false;
   const spot = new THREE.MeshBasicMaterial({ color: 0xfff6e8 });
   const along = (a, b) => { const n = Math.max(2, Math.round((b - a) / .9)); return Array.from({ length: n }, (_, i) => a + (i + .5) * (b - a) / n); };
-  for (const x of along(x0, x1)) for (const z of [z0 + bw / 2, z1 - bw / 2]) add(room, new THREE.CircleGeometry(.035, 20), spot, x, cy - .002, z).rotation.x = Math.PI / 2;
+  for (const x of o.solo ? [] : along(x0, x1)) for (const z of [z0 + bw / 2, z1 - bw / 2]) add(room, new THREE.CircleGeometry(.035, 20), spot, x, cy - .002, z).rotation.x = Math.PI / 2;
 
   if (!(wt > -Infinity)) return;
   const wallAt = { "x-": x0, "x+": x1, "z-": z0, "z+": z1 };
@@ -2679,7 +2679,7 @@ function liven(THREE, shell, K, o) {
     }
   }
   // two woven lamps hanging in front of the main run
-  if (main) { const n = main.f.clone().negate(), weave = canvasTex(256, (c, m) => { c.fillStyle = "#c39a66"; c.fillRect(0, 0, m, m); c.strokeStyle = "rgba(105,72,40,.55)"; c.lineWidth = 3;
+  if (main && !o.solo) { const n = main.f.clone().negate(), weave = canvasTex(256, (c, m) => { c.fillStyle = "#c39a66"; c.fillRect(0, 0, m, m); c.strokeStyle = "rgba(105,72,40,.55)"; c.lineWidth = 3;
       for (let i = 0; i <= m; i += 16) { c.beginPath(); c.moveTo(i, 0); c.lineTo(i, m); c.moveTo(0, i); c.lineTo(m, i); c.stroke(); } });
     weave.repeat.set(3, 1.5);
     const rattan = new THREE.MeshStandardMaterial({ map: weave, roughness: .9, side: THREE.DoubleSide, emissive: 0x3a2610, emissiveIntensity: .35 });
@@ -2845,7 +2845,7 @@ async function build3d(v, src) {
   const hall = now => {
     near = .05; bare(true); K.units.forEach(u => u.parts.forEach(p => p.o.visible = true));
     let y1 = 0; while (y1 - yaw > Math.PI) y1 -= 2 * Math.PI; while (y1 - yaw < -Math.PI) y1 += 2 * Math.PI;
-    const e1 = new THREE.Vector3((K.U.min.x + K.U.max.x) / 2 + .15, K.floor + 1.8, K.U.max.z + 3.0), p1 = -.2, f1 = 74;
+    const e1 = new THREE.Vector3((K.U.min.x + K.U.max.x) / 2 + .05, K.floor + 1.8, K.U.max.z + 3.9), p1 = -.2, f1 = 74;
     if (now) { yaw = y1; pitch = p1; fov = f1; cam.position.copy(e1); dirty = true; }
     else anim = { y0: yaw, y1, p0: pitch, p1, f0: fov, f1, e0: cam.position.clone(), e1 };
     chips.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.i === "-1"));
