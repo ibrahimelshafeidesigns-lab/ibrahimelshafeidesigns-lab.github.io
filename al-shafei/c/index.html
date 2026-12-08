@@ -1207,7 +1207,7 @@ function lxWire(r) {
     if (calm) el.textContent = end.toLocaleString("en-US"); else requestAnimationFrame(tick);
     LX_MAT.forEach(([k]) => q(`.lx [data-p="${k}"]`).textContent = lxMake(r, k).toLocaleString("en-US"));
     if (r.doors) q("#lxDoorName") && (q("#lxDoorName").textContent = lxDoor(r).name);
-    q("#lxMake").textContent = money(lxMake(r, LX.m)); q("#lxBody").textContent = l.body || lxName(r, LX.m);
+    q("#lxMake").textContent = money(lxMake(r, LX.m)); q("#lxBody").innerHTML = l.body || lxName(r, LX.m);
     if (!r.noPlan) lxPays(r, end).forEach((v, i) => q("#lxP" + (i + 1)).textContent = money(v));
   };
   const lxEndShow = () => { q("#lxEnd").innerHTML = lxEnd(r); if (r.each) q("#lxOk").style.display = LX.i < r.layouts.length - 1 ? "none" : "";
@@ -1215,7 +1215,7 @@ function lxWire(r) {
   const mark = (host, b) => [...host.children].forEach(x => x.classList.toggle("on", x === b));
   q("#lxLay").onclick = e => { const b = e.target.closest("button"); if (!b || +b.dataset.i === LX.i) return; LX.i = +b.dataset.i;
     mark(q("#lxLay"), b); lxPlanShow(r.layouts[LX.i]); q("#lxHas").innerHTML = lxHas(r.layouts[LX.i]);
-    q("#lxSpecs").innerHTML = lxSpecs(r, r.layouts[LX.i]); q("#lxBody").textContent = r.layouts[LX.i].body || lxName(r, LX.m); q("#lxRens").innerHTML = lxRens(r, r.layouts[LX.i]); zoomRens(); lxEndShow(); lxSee(); price(); };
+    q("#lxSpecs").innerHTML = lxSpecs(r, r.layouts[LX.i]); q("#lxBody").innerHTML = r.layouts[LX.i].body || lxName(r, LX.m); q("#lxRens").innerHTML = lxRens(r, r.layouts[LX.i]); zoomRens(); lxEndShow(); lxSee(); price(); };
   q("#lxMat").onclick = e => { const b = e.target.closest("button"); if (!b) return; LX.m = b.dataset.m; mark(q("#lxMat"), b); price(); };
   if (r.doors) q("#lxDoors").onclick = e => { const b = e.target.closest("button"); if (!b) return; LX.d = +b.dataset.d; mark(q("#lxDoors"), b); price(); };
   // full screen: the drawing first, then the pictures; arrows and swipes move between them
