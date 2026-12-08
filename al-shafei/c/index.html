@@ -2397,7 +2397,7 @@ async function dress3d(THREE, scene, root, K, ren) {
     return rr == null ? far : sign > 0 ? Math.max(rr, far) : Math.min(rr, far); };
   const x0 = at("x-", new THREE.Vector3(-1, 0, 0), -1), x1 = at("x+", new THREE.Vector3(1, 0, 0), 1);
   let z0 = at("z-", new THREE.Vector3(0, 0, -1), -1), z1 = at("z+", new THREE.Vector3(0, 0, 1), 1);
-  if (C.design && C.design.open === "z+") z1 = U.max.z + 5.2; const y0 = K.floor, y1 = Math.max(R.isEmpty() ? 2.6 : R.max.y, U.max.y + (SKETCH ? .2 : .02), y0 + (SKETCH ? 2.85 : 2.5)), H = y1 - y0;
+  if (C.design && C.design.open === "z+") z1 = U.max.z + 5.2; const y0 = K.floor, y1 = C.design && C.design.solo ? Math.max(U.max.y, y0 + 2.6) : Math.max(R.isEmpty() ? 2.6 : R.max.y, U.max.y + (SKETCH ? .2 : .02), y0 + (SKETCH ? 2.85 : 2.5)), H = y1 - y0;
   const shell = new THREE.Group(); scene.add(shell); K.shell = shell;
   const wallMat = (done.size && [...done.values()].map(d => d[0]).find(m => /wall/i.test(m.name) && !/top/i.test(m.name))) || new THREE.MeshPhysicalMaterial({ color: 0xece8e1, roughness: .93, envMapIntensity: .5 });
   const plane = (w, h, mat, pos, look) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.copy(pos); m.lookAt(look); m.receiveShadow = true; shell.add(m); return m; };
