@@ -568,10 +568,45 @@ body.terms #terms, body:not(.terms) #home { animation: fade .5s ease both; }
 @keyframes heroLine { from { transform: scaleX(0); } }
 @media (prefers-reduced-motion: reduce) { .hero *, .hero::before { animation: none !important; } }
 </style>
+<style id="al">
+:root{--paper:#f6f3ee;--ink:#22201d;--mute:#6b655d;--line:#ddd6ca}
+html body{background:var(--paper) repeating-linear-gradient(0deg,rgba(34,32,29,.022) 0 1px,transparent 1px 4px)}
+html body .wrap{padding-top:16px}
+/* the name on top, one row */
+html body .brand{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:12px;margin:0 -28px;padding:0 12px 14px;border-bottom:1px solid var(--line)}
+html body .brand b{display:inline;font-size:18px;letter-spacing:.3em;margin-right:-.3em}
+html body .brand i{width:1px;height:24px;background:var(--copper)}
+html body .brand em{font:400 21px/1.2 var(--ar-serif);font-style:normal}
+html body .brand span{flex-basis:100%;margin-top:5px;font-size:8px}
+/* greeting, the step, five bars */
+html body #home>h1{text-align:start;font:700 40px/1.35 var(--ar-serif);margin:20px 0 0}
+html body #home>p.sub{text-align:start;color:#55504a;font-size:14px;font-weight:400;letter-spacing:0;margin:4px 0 0}
+html body #home>p.sub.kicker{margin-top:22px}
+html body #home>p.sub::before,html body #home .card:not(.wait):not(.thanks):not(.pick)>h2::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--copper);margin-inline-end:8px;vertical-align:1px}
+html body #home .dots{gap:7px;margin:14px 0 0}
+html body #home .dots i{flex:1;width:auto;height:2px;border:0;border-radius:0;background:var(--line);box-shadow:none}
+html body #home .dots i.done{background:var(--ink)}
+html body #home .dots i.now{width:auto;height:3px;background:var(--copper);box-shadow:none}
+html body #home .card.main{margin-top:26px}
+html body #home .card.match.pick{margin-top:30px}
+html body #home .card:not(.wait):not(.thanks):not(.pick)>h2{text-align:start}
+html body #home .card>h2[hidden]{display:none}
+/* the drawing is the page: no box around it */
+html body .lx .plan{border:0;background:transparent;border-radius:0}
+/* square, flat */
+html body :is(.btn,.slot,.mapbox,#sure>div,.match .types button,.lx .seg button,.lx .boards button,.lx .shot,.lx .ad,.lx .sum,.lx .bar i,.promise,.promise>*,.brief .pk img,.mi .thumbs img,.hand input,.tick input,#v3d .unit,.card img){border-radius:0!important}
+html body :is(.promise){background:transparent}
+html body .promise>*{background:transparent}
+html body .lx .boards button.on{background:var(--paper)}
+html body .big{font-weight:500}
+html body :is(.lx .note,.lx .tap,.hint,.foot,.foot *){color:var(--mute);opacity:1}
+html body :is(.lx .note,.lx .tap,.hint){font-weight:400}
+html body .lx .boards button b{font-family:var(--serif);font-weight:500;font-size:29px}
+</style>
 </head>
 <body>
 <div class="wrap">
-  <div class="brand"><b>AL SHAFEI</b><span>Design &amp; Craft</span></div>
+  <div class="brand"><b>AL SHAFEI</b><i></i><em lang="ar">الشافعي</em><span>Design &amp; Craft</span></div>
 
   <div id="home"></div>
 
@@ -1196,7 +1231,16 @@ function lxWire(r) {
 }
 // A special opening for a quote that asks for one (rough.hero = {over, name, title, line}) in place of the greeting.
 const heroOf = o => `<div class="hero"><p class="ho">${o.over || ""}</p><h1>${o.name || ""}</h1><i></i><p class="ht">${o.title || ""}</p><p class="hl">${o.line || ""}</p></div>`;
+// The step's name joins the line under the greeting, so the drawing starts higher.
 function home() {
+  home0();
+  const h = q("#home .card > h2:first-child"), s = q("#home > p.sub");
+  if (h && s && !h.hidden && /^(عرض السعر|السعر المبدئي|السعر النهائي|التصميم|المقدم|Preliminary|Final|Design|Deposit)/.test(h.textContent.trim())) {
+    s.textContent = h.textContent.trim() + (s.textContent.trim() ? " · " + s.textContent.trim() : ""); h.hidden = true;
+  }
+  if (s && !s.textContent.trim()) s.hidden = true;
+}
+function home0() {
   if (BRIEF_ONLY) return briefOnly();
   // ?t=<token>&sign=1 (Ibrahim 2026-12-07): the sign-off alone; once signed, the last payment and the warranty.
   if (new URLSearchParams(location.search).get("sign") && works(ROOT).some(w => w.done)) {
