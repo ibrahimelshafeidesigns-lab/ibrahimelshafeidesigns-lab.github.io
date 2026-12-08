@@ -1764,7 +1764,7 @@ function wire() {
     let pics = []; const kinds = new Set(), said = [];
     const btn = q("#editSend"), ready = () => btn.disabled = !(q("#editText").value.trim() || pics.length || said.length || V3D.picks.length) || m.busy();
     const m = mic(q("#editMic"), said, () => ready()); V3D.ready = ready;
-    if (q("#walk3d")) q("#walk3d").onclick = () => open3d();
+    if (q("#walk3d")) q("#walk3d").onclick = () => open3d(); if (q("#walk3d") && C.design.direct && !V3D.opened && stepNow() === "design") { V3D.opened = true; open3d(); }
     if (q("#walls")) q("#walls").onclick = () => openWalls();
     drawPicks();
     document.querySelectorAll("#editKinds .chip").forEach(c => c.onclick = () => {
