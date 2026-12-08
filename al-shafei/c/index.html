@@ -1158,7 +1158,7 @@ function lxHtml(r) {
     ${r.rooms ? "" : `<div id="lxRens">${lxRens(r, l)}</div>`}
     <div id="lxHas">${lxHas(l)}</div>
     <div${r.noSpecs ? ' style="display:none"' : ""}><h3>المواصفات</h3>
-    ${lxRow("الهيكل", lxName(r, LX.m), "lxBody")}<div id="lxSpecs">${lxSpecs(r, l)}</div></div>
+    ${lxRow("الهيكل", l.body || lxName(r, LX.m), "lxBody")}<div id="lxSpecs">${lxSpecs(r, l)}</div></div>
     <h3${r.oneWood ? ' style="display:none"' : ""}>${r.layouts.length > 1 ? "٢" : "١"} · اختار الخشب</h3>
     <div class="boards" id="lxMat"${r.oneWood ? ' style="display:none"' : ""}>${LX_MAT.map(([k]) => `<button data-m="${k}" class="${k === LX.m ? "on" : ""}">${lxName(r, k)}<b data-p="${k}">${lxMake(r, k).toLocaleString("en-US")}</b><i></i></button>`).join("")}</div>
     ${r.doors ? `<h3>${(r.layouts.length > 1) + !r.oneWood + 1 > 2 ? "٣" : (r.layouts.length > 1) + !r.oneWood + 1 > 1 ? "٢" : "١"} · اختار الدرف</h3>
@@ -1207,7 +1207,7 @@ function lxWire(r) {
     if (calm) el.textContent = end.toLocaleString("en-US"); else requestAnimationFrame(tick);
     LX_MAT.forEach(([k]) => q(`.lx [data-p="${k}"]`).textContent = lxMake(r, k).toLocaleString("en-US"));
     if (r.doors) q("#lxDoorName") && (q("#lxDoorName").textContent = lxDoor(r).name);
-    q("#lxMake").textContent = money(lxMake(r, LX.m)); q("#lxBody").textContent = lxName(r, LX.m);
+    q("#lxMake").textContent = money(lxMake(r, LX.m)); q("#lxBody").textContent = l.body || lxName(r, LX.m);
     if (!r.noPlan) lxPays(r, end).forEach((v, i) => q("#lxP" + (i + 1)).textContent = money(v));
   };
   const lxEndShow = () => { q("#lxEnd").innerHTML = lxEnd(r); if (r.each) q("#lxOk").style.display = LX.i < r.layouts.length - 1 ? "none" : "";
