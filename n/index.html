@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Al Shafei · Your dressing</title></head>
+<body style="background:#f6f3ee;color:#221f1b;font:16px system-ui;text-align:center;padding:40px 20px">
+<p id="m">Opening…</p>
+<script>
+(async()=>{
+  try{
+    const code=location.search.slice(1).split('&')[0], t=new TextEncoder();
+    const sha=s=>crypto.subtle.digest('SHA-256',t.encode(s));
+    const id=[...new Uint8Array(await sha('id:'+code))].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,20);
+    const r=await fetch(id+'.bin',{cache:'no-cache'}); if(!r.ok)throw 0;
+    const b=await r.arrayBuffer();
+    const key=await crypto.subtle.importKey('raw',await sha('key:'+code),'AES-GCM',false,['decrypt']);
+    const page=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12));
+    document.open();document.write(new TextDecoder().decode(page));document.close();
+  }catch(e){document.getElementById('m').textContent='This link did not open. Check your internet and try again.'}
+})();
+</script></body></html>
