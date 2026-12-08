@@ -2218,7 +2218,7 @@ function close3d() { const v = q("#v3d"); if (v) v.classList.remove("on"); docum
 // Units and walls out of the model (metres, y up).
 function read3d(THREE, root) {
   while (root.children.length === 1 && root.children[0].children.length > 1) root = root.children[0];
-  const all = root.children.map(o => { const b = new THREE.Box3().setFromObject(o); return { o, b, s: b.getSize(new THREE.Vector3()), c: b.getCenter(new THREE.Vector3()), name: o.name || "" }; }).filter(x => !x.b.isEmpty());
+  const all = root.children.map(o => { const b = new THREE.Box3().setFromObject(o); return { o, b, s: b.getSize(new THREE.Vector3()), c: b.getCenter(new THREE.Vector3()), name: o.name || "" }; }).filter(x => !x.b.isEmpty() && x.name !== "Stools");
   // the room itself (walls, floor, ceiling, or the plugin's "Kitchen room"): very long, or full height and wide or thin
   const isWall = x => Math.max(x.s.x, x.s.z) > 4 || (x.s.y > 2.3 && (Math.min(x.s.x, x.s.z) < .3 || Math.min(x.s.x, x.s.z) > 1.5));
   const vol = s => s.x * s.y * s.z;
@@ -2260,6 +2260,8 @@ function read3d(THREE, root) {
         if (g < best) { best = g; side = k; } }
     }
     u.side = side || "island";
+    // a corner unit touches two walls: it belongs to the one it runs along
+    if (C.design && C.design.solo && u.side[0] === "x" && u.s.x > u.s.z * 1.3) { const z = ["z-", "z+"].find(k => u.gaps[k] <= 12); if (z) u.side = z; }
   }
 
   // Where he stands: the middle of the room at 160 cm; with no walls around, 2.2 m in front of the units.
@@ -2394,9 +2396,9 @@ async function dress3d(THREE, scene, root, K, ren) {
     const far = sign > 0 ? Math.max(e[k[0]] + 1.3, U.max[k[0]] + .9) : Math.min(e[k[0]] - 1.3, U.min[k[0]] - .9);
     return rr == null ? far : sign > 0 ? Math.max(rr, far) : Math.min(rr, far); };
   const x0 = at("x-", new THREE.Vector3(-1, 0, 0), -1), x1 = at("x+", new THREE.Vector3(1, 0, 0), 1);
-  const z0 = at("z-", new THREE.Vector3(0, 0, -1), -1), z1 = at("z+", new THREE.Vector3(0, 0, 1), 1);
-  const y0 = K.floor, y1 = Math.max(R.isEmpty() ? 2.6 : R.max.y, U.max.y + (SKETCH ? .2 : .02), y0 + (SKETCH ? 2.85 : 2.5)), H = y1 - y0;
-  const shell = new THREE.Group(); scene.add(shell);
+  let z0 = at("z-", new THREE.Vector3(0, 0, -1), -1), z1 = at("z+", new THREE.Vector3(0, 0, 1), 1);
+  if (C.design && C.design.open === "z+") z1 = U.max.z + 5.2; const y0 = K.floor, y1 = Math.max(R.isEmpty() ? 2.6 : R.max.y, U.max.y + (SKETCH ? .2 : .02), y0 + (SKETCH ? 2.85 : 2.5)), H = y1 - y0;
+  const shell = new THREE.Group(); scene.add(shell); K.shell = shell;
   const wallMat = (done.size && [...done.values()].map(d => d[0]).find(m => /wall/i.test(m.name) && !/top/i.test(m.name))) || new THREE.MeshPhysicalMaterial({ color: 0xece8e1, roughness: .93, envMapIntensity: .5 });
   const plane = (w, h, mat, pos, look) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.copy(pos); m.lookAt(look); m.receiveShadow = true; shell.add(m); return m; };
   const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, mid = new THREE.Vector3(cx, y0 + H / 2, cz), gap = .002;
@@ -2414,7 +2416,7 @@ async function dress3d(THREE, scene, root, K, ren) {
   // daylight: a window on a free wall (across from the first wall when it can, so the light falls on the units)
   const mainF = K.walls[0] ? K.walls[0].f : new THREE.Vector3(0, 0, 1);
   const free = sides.filter(s => !has(s.k)).sort((a, b) => (a.n.dot(mainF) - b.n.dot(mainF)) || (b.w - a.w));
-  const win = free.find(s => Math.abs(s.n.dot(mainF)) < .5 && s.w > 1.6) || free[0];
+  const win = C.design && C.design.solo ? undefined : free.find(s => Math.abs(s.n.dot(mainF)) < .5 && s.w > 1.6) || free[0];
   const ww = win ? Math.min(SKETCH ? 1.7 : 1.4, win.w - (SKETCH ? .5 : .6)) : 0, wh = SKETCH ? Math.min(1.6, H - 1.35) : Math.min(1.4, H - 1.25), wy0 = y0 + (SKETCH ? .9 : .95), wy1 = wy0 + wh;
   for (const s of sides) {
     const tan = new THREE.Vector3(-s.n.z, 0, s.n.x), look = p => p.clone().add(s.n);
@@ -2470,9 +2472,9 @@ async function dress3d(THREE, scene, root, K, ren) {
     const out = u.wall.f.clone().negate(), dep = Math.abs(u.wall.f.x) * u.s.x + Math.abs(u.wall.f.z) * u.s.z, w = u.cm / 100 - .04;
     const p = u.c.clone().addScaledVector(out, dep / 2 - .06).setY(u.b.min.y - .004);
     const a = new THREE.RectAreaLight(0xffe4c4, 9, w, .025); a.position.copy(p); a.lookAt(p.clone().setY(p.y - 1)); scene.add(a);
-    const strip = new THREE.Mesh(new THREE.PlaneGeometry(w, .012), led); strip.position.copy(p).setY(p.y - .001); strip.lookAt(p.clone().setY(p.y - 1)); scene.add(strip);
+    const strip = new THREE.Mesh(new THREE.PlaneGeometry(w, .012), led); strip.position.copy(p).setY(p.y - .001); strip.lookAt(p.clone().setY(p.y - 1)); if (!(C.design && C.design.solo)) scene.add(strip);
   }
-  if (SKETCH) liven(THREE, shell, K, { x0, x1, z0, z1, y0, y1, wt, canvasTex, rnd, win: win && win.k, root });
+  if (SKETCH) liven(THREE, shell, K, { x0, x1, z0, z1, y0, y1, wt, canvasTex, rnd, win: win && win.k, root, solo: !!(C.design && C.design.solo) });
   // the model's own walls light up but throw no shadow (the sun comes through them, as through the window)
   const noCast = new Set(K.wallObjs);
   const shadows = () => root.traverse(o => { if (o.isMesh && !o.userData.sh) { o.userData.sh = 1; o.castShadow = !noCast.has(o); o.receiveShadow = true; } });
@@ -2587,7 +2589,7 @@ function liven(THREE, shell, K, o) {
   // the window above the worktop, on the longest stretch of wall with nothing hung on it
   let best = null;
   for (const w of K.walls) {
-    if (w.k === "island") continue;
+    if (w.k === "island" || (C.design && w.k === C.design.open)) continue;
     const s = p => p.x * w.r.x + p.z * w.r.z, ends = b => { const a = s(b.min), c = s(b.max); return [Math.min(a, c), Math.max(a, c)]; };
     const base = w.units.filter(u => u.row === "سفلية"); if (!base.length) continue;
     const roomS = ends(new THREE.Box3(new THREE.Vector3(x0, 0, z0), new THREE.Vector3(x1, 0, z1)));
@@ -2599,7 +2601,7 @@ function liven(THREE, shell, K, o) {
     for (const [a, b] of free) if (b - a > .85 && (!best || b - a > best.len)) best = { w, len: b - a, mid: (a + b) / 2 };
   }
   let winBox = null;
-  if (best) {
+  if (best && !o.solo) {
     const w = best.w, plane = wallAt[w.k], ax = w.k[0], n = w.f.clone().negate(), ww = Math.min(1.5, best.len - .2);
     const bottom = wt + .27, top = Math.min(cy - .22, bottom + 1.15), at = w.r.clone().multiplyScalar(best.mid);
     at[ax] = plane; at.y = (bottom + top) / 2; at.addScaledVector(n, .004);
@@ -2623,7 +2625,7 @@ function liven(THREE, shell, K, o) {
       for (let i = 0; i < at.count; i++) if (at.getY(i) > 0) { at.setX(i, at.getX(i) * .52); at.setZ(i, at.getZ(i) > 0 ? .02 : at.getZ(i)); }
       geo.computeVertexNormals(); add(g, geo, paint, 0, .1 + hh / 2, .23); }
   }
-  if (hobC) { const pot = group(hobC.clone().setY(wt + .012)), teal = M(0x56707a, .6, .1);
+  if (hobC && !o.solo) { const pot = group(hobC.clone().setY(wt + .012)), teal = M(0x56707a, .6, .1);
     cyl(pot, .1, .09, .11, teal, -.14, .055, 0); cyl(pot, .106, .106, .012, teal, -.14, .117, 0); ball(pot, .018, M(0x9a6c42), -.14, .135, 0); }
   // things on the worktop, against the wall, on the units that carry neither hob nor sink
   const wood = M(0xa98055, .85), steel = M(0xb5b1a8, .5, .5), black = M(0x55514a, .6, .2), cream = M(0xe6dcc6, .7), red = M(0xd8ccb2, .6);
@@ -2639,7 +2641,7 @@ function liven(THREE, shell, K, o) {
   const plain = K.units.filter(u => u.row === "سفلية" && u.wall && u.wall.k !== "island" && u !== cooker && !/حوض|بوتاجاز|مسطح|فرن/.test(u.ap || "") && u.b.max.y > wt - .12
     && !(hobC && Math.hypot(hobC.x - u.c.x, hobC.z - u.c.z) < .35));
   const queue = ["coffee", "board", "jars", "fruit"]; let qi = 0, li = 0;
-  for (const u of plain) {
+  for (const u of o.solo ? [] : plain) {
     const f = u.wall.f, n = f.clone().negate(), p = u.c.clone().addScaledVector(f, depthOf(u, f) / 2 - .17).setY(wt + .001);
     const s = p.x * u.wall.r.x + p.z * u.wall.r.z, underWin = winBox && winBox.w === u.wall && Math.abs(s - winBox.mid) < winBox.half + .2;
     SETS[underWin ? ["fruit", "jars"][li++ % 2] : queue[qi++ % queue.length]](group(p, n));
@@ -2647,15 +2649,15 @@ function liven(THREE, shell, K, o) {
   // tall plants in the free corners, a runner on the floor and two frames on a bare wall
   const corners = [[x0 + .33, z0 + .33], [x1 - .33, z0 + .33], [x0 + .33, z1 - .33], [x1 - .33, z1 - .33]]
     .map(([x, z]) => { const p = new THREE.Vector3(x, y0, z); return { p, d: Math.min(...K.units.map(u => u.b.distanceToPoint(p.clone().setY(u.c.y)))) }; }).filter(c => c.d > .35).sort((a, b) => a.d - b.d);
-  corners.slice(0, 2).forEach(({ p }) => { const g = group(p); cyl(g, .2, .15, .36, M(0xcbb292, .9), 0, .18, 0); cyl(g, .018, .028, .8, M(0x6a4a30, .9), 0, .72, 0); leaves(g, 0, 1.12, 0, .26, 110, .085); });
+  corners.slice(0, o.solo ? 0 : 2).forEach(({ p }) => { const g = group(p); cyl(g, .2, .15, .36, M(0xcbb292, .9), 0, .18, 0); cyl(g, .018, .028, .8, M(0x6a4a30, .9), 0, .72, 0); leaves(g, 0, 1.12, 0, .26, 110, .085); });
   const main = K.walls.find(w => w.k !== "island");
-  if (main) { const f = main.f, n = f.clone().negate(), front = main.wc.clone().addScaledVector(n, depthOf(main.units[0], f) / 2 + .55).setY(y0 + .006), g = group(front, n);
+  if (main && !o.solo) { const f = main.f, n = f.clone().negate(), front = main.wc.clone().addScaledVector(n, depthOf(main.units[0], f) / 2 + .55).setY(y0 + .006), g = group(front, n);
     box(g, 1.7, .008, .62, M(0xbfae90, 1), 0, 0, 0); box(g, 1.58, .009, .5, M(0xddd1b8, 1), 0, .001, 0); }
   // cream tiles behind the worktop
   const brick = canvasTex(512, (c, n) => { c.fillStyle = "#c9bda4"; c.fillRect(0, 0, n, n); const bh = n / 8, bwd = n / 4;
     for (let r = 0; r < 8; r++) for (let i = -1; i < 4; i++) { const v = rnd() * 16 - 8; c.fillStyle = `rgb(${232 + v | 0},${222 + v | 0},${200 + v | 0})`; c.fillRect(i * bwd + (r % 2) * bwd / 2 + 1.5, r * bh + 1.5, bwd - 3, bh - 3); } });
   for (const w of K.walls) {
-    if (w.k === "island") continue;
+    if (w.k === "island" || (C.design && w.k === C.design.open)) continue;
     const base = w.units.filter(u => u.row === "سفلية"); if (!base.length) continue;
     const s = p => p.x * w.r.x + p.z * w.r.z, v = base.flatMap(u => [s(u.b.min), s(u.b.max)]), a = Math.min(...v), b = Math.max(...v), h = .55, ax = w.k[0];
     const t = brick.clone(); t.needsUpdate = true; t.repeat.set((b - a) / .8, h / .52);
@@ -2663,7 +2665,7 @@ function liven(THREE, shell, K, o) {
     add(group(at.addScaledVector(n, .002), n), new THREE.PlaneGeometry(b - a, h), new THREE.MeshStandardMaterial({ map: t, roughness: .85, envMapIntensity: .2 }), 0, 0, 0).castShadow = false;
   }
   // timber shelves with white pots on bare stretches beside the hood
-  if (hobC) for (const w of K.walls) {
+  if (hobC && !o.solo) for (const w of K.walls) {
     const ax = w.k[0]; if (w.k === "island" || Math.abs(hobC[ax] - wallAt[w.k]) > .8) continue;
     const s = p => p.x * w.r.x + p.z * w.r.z, rs = [s({ x: x0, z: z0 }), s({ x: x1, z: z1 })];
     for (const side of [-1, 1]) {
@@ -2790,31 +2792,65 @@ async function build3d(v, src) {
       if (k === 1) anim = null; dirty = true; }
     if (stepSwing(t)) dirty = true;
     if (!dirty) return; dirty = false;
-    cam.rotation.set(pitch, yaw, 0); cam.fov = fov; cam.updateProjectionMatrix(); paint(cam, W, H);
+    cam.rotation.set(pitch, yaw, 0); cam.fov = fov; cam.near = near; cam.updateProjectionMatrix(); paint(cam, W, H);
   };
   V3D.stop = () => cancelAnimationFrame(raf);
   V3D.go = () => { cancelAnimationFrame(raf); dirty = true; raf = requestAnimationFrame(frame); };
 
   // Face a wall: turn (the short way), aim at its units, and widen the view so the whole wall fits when it can.
   const chips = v.querySelector(".walls");
+  const SOLO = !!(C.design && C.design.solo);
+  if (SOLO) K.walls.forEach(w => { if (w.units.every(u => /^Bar/.test(u.name))) w.name = "البار"; });
+  let near = .05;
+  const bare = stools => { const o = gltf.scene.getObjectByName("Stools"); if (o) o.visible = stools; };
+  if (SOLO) v.querySelector(".tip").style.cssText += ";color:#2f2b27;text-shadow:none;background:rgba(255,250,242,.92);border-radius:99px;padding:7px 13px";
   chips.innerHTML = K.walls.map((w, i) => `<button data-i="${i}">${w.name}</button>`).join("");
   const face = (w, now) => {
     let y1 = Math.atan2(-w.f.x, -w.f.z); while (y1 - yaw > Math.PI) y1 -= 2 * Math.PI; while (y1 - yaw < -Math.PI) y1 += 2 * Math.PI;
     // he steps sideways to stand in front of the middle of that wall (same distance from it as the room's middle)
     const e1 = K.eye.clone(); if (w.k !== "island") e1.addScaledVector(w.r, (w.wc.x - e1.x) * w.r.x + (w.wc.z - e1.z) * w.r.z);
     let d = Math.max(.6, Math.abs((w.wc.x - e1.x) * w.f.x + (w.wc.z - e1.z) * w.f.z));
-    const span = Math.abs(w.r.x) * (w.box.max.x - w.box.min.x) + Math.abs(w.r.z) * (w.box.max.z - w.box.min.z);
+    let span = Math.abs(w.r.x) * (w.box.max.x - w.box.min.x) + Math.abs(w.r.z) * (w.box.max.z - w.box.min.z);
     // on a narrow phone he steps back (never through the wall behind him) until the whole wall fits
-    const need = (span / 2 + .25) / (Math.tan(44 * Math.PI / 180) * (cam.aspect || 1));
+    if (C.design && C.design.solo && span <= 2.4) span = 2; const need = (span / 2 + .25) / (Math.tan(44 * Math.PI / 180) * (cam.aspect || 1));
     if (need > d) { const back = new THREE.Vector3(-w.f.x, 0, -w.f.z).normalize(), room = K.hit(e1, back, 20) - .3;
       const step = Math.max(0, Math.min(need - d, room)); e1.addScaledVector(back, step); d += step; }
     const hf = 2 * Math.atan((span / 2 + .25) / d), vf = 2 * Math.atan(Math.tan(hf / 2) / (cam.aspect || 1)) * 180 / Math.PI;
-    const p1 = clamp(Math.atan2(w.wc.y - e1.y, d), -.4, .1), f1 = clamp(vf, 55, 88);
+    let p1 = clamp(Math.atan2(w.wc.y - e1.y, d), -.4, .1), f1 = clamp(vf, 55, 88);
+    near = .05;
+    const bar = w.name === "البار", alone = SOLO && (span > 2.4 || bar);
+    bare(!alone || bar);
+    K.units.forEach(u => u.parts.forEach(p => p.o.visible = !alone || u.wall === w || (bar && u.name === "Bar_end") || (bar && u.name === "Bar end")));
+    if (alone && !bar) {   // the long wall: stand back in the living space, inside the same room, with nothing in front of it
+      f1 = 70; const t = Math.tan(f1 * Math.PI / 360);
+      const dep = Math.abs(w.f.x) * (w.box.max.x - w.box.min.x) + Math.abs(w.f.z) * (w.box.max.z - w.box.min.z);
+      const far = (span / 2 + .12) / (t * (cam.aspect || 1)) + dep / 2;
+      e1.copy(w.wc).addScaledVector(w.f, -far); e1.y = K.floor + 1.5; p1 = -.07;
+    }
+    if (bar) {   // the bar from inside the kitchen, a little from above: its stools and the living space behind it
+      f1 = 66; const far = 3.1;
+      e1.copy(w.wc).addScaledVector(w.f, -far); e1.y = K.floor + 2.15; p1 = -.42;
+      near = Math.max(.05, far - 1.0);
+    }
     if (now) { yaw = y1; pitch = p1; fov = f1; cam.position.copy(e1); dirty = true; }
     else anim = { y0: yaw, y1, p0: pitch, p1, f0: fov, f1, e0: cam.position.clone(), e1 };
     chips.querySelectorAll("button").forEach(b => b.classList.toggle("on", K.walls[+b.dataset.i] === w));
   };
-  chips.querySelectorAll("button").forEach(b => b.onclick = () => { face(K.walls[+b.dataset.i]); });
+  const HALL = SOLO && C.design.open === "z+";
+  if (HALL) chips.insertAdjacentHTML("afterbegin", '<button data-i="-1">من الصالة</button>');
+  if (SOLO) {   // all the tabs in view at once on a phone
+    chips.style.cssText = "flex-wrap:wrap;justify-content:center;overflow:visible";
+    chips.querySelectorAll("button").forEach(b => { b.textContent = b.textContent.replace("حيطة ", ""); b.style.cssText = "padding-left:11px;padding-right:11px;flex:0 0 auto"; });
+  }
+  const hall = now => {
+    near = .05; bare(true); K.units.forEach(u => u.parts.forEach(p => p.o.visible = true));
+    let y1 = 0; while (y1 - yaw > Math.PI) y1 -= 2 * Math.PI; while (y1 - yaw < -Math.PI) y1 += 2 * Math.PI;
+    const e1 = new THREE.Vector3((K.U.min.x + K.U.max.x) / 2 + .15, K.floor + 1.8, K.U.max.z + 3.0), p1 = -.2, f1 = 74;
+    if (now) { yaw = y1; pitch = p1; fov = f1; cam.position.copy(e1); dirty = true; }
+    else anim = { y0: yaw, y1, p0: pitch, p1, f0: fov, f1, e0: cam.position.clone(), e1 };
+    chips.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.i === "-1"));
+  };
+  chips.querySelectorAll("button").forEach(b => b.onclick = () => { +b.dataset.i < 0 ? hall() : face(K.walls[+b.dataset.i]); });
 
   // Pick a unit: copper on it, its card at the bottom.
   const copper = new THREE.Color(0xa8714a);
@@ -3266,7 +3302,7 @@ async function build3d(v, src) {
     const r = canvas.getBoundingClientRect();
     ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
     caster.setFromCamera(ndc, cam);
-    const h = caster.intersectObject(gltf.scene, true).find(x => x.object.isMesh);
+    const h = caster.intersectObject(gltf.scene, true).find(x => x.object.isMesh && x.distance >= cam.near && (() => { for (let o = x.object; o; o = o.parent) if (!o.visible) return false; return true; })());
     const u = h && (h.object.userData.unit || K.unitOf(h.object));
     if (!say.hidden) closeSay();
     if (shopU) { closeShop(); if (!u) return; }
@@ -3303,7 +3339,7 @@ async function build3d(v, src) {
 
   v.querySelector(".load").hidden = true;
   cam.aspect = (canvas.clientWidth || 1) / (canvas.clientHeight || 1);
-  face(K.walls[0], true);
+  HALL ? hall(true) : face(K.walls[0], true);
   V3D.go(); drawCart(); sayLbl();
   // Until he has tapped a unit once: a finger taps the unit nearest the middle, so he knows a tap picks it (Ibrahim 2026-11-30)
   if (!localStorage.getItem("tap3d:" + id)) setTimeout(() => {
