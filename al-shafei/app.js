@@ -126,7 +126,18 @@
       m = document.createElement("div"); m.className = "shm";
       var w = document.createElement("a"); w.href = "https://wa.me/?text=" + encodeURIComponent(t + " · Al Shafei\n" + u); w.target = "_blank"; w.rel = "noopener"; w.textContent = "WhatsApp";
       var c = document.createElement("button"); c.type = "button"; c.textContent = ar ? "نسخ الرابط" : "Copy link";
-      w.addEventListener("click", function () { m.remove(); });
+      w.addEventListener("click", function (ev) {
+        m.remove();
+        // phones: wa.me opens WhatsApp's own "send to..." chat list. Computers: open the WhatsApp app (its chat list), else WhatsApp Web
+        if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) return;
+        ev.preventDefault();
+        var q = "text=" + encodeURIComponent(t + " · Al Shafei
+" + u), gone = false;
+        function hid() { gone = true; }
+        window.addEventListener("blur", hid, { once: true });
+        location.href = "whatsapp://send?" + q;
+        setTimeout(function () { window.removeEventListener("blur", hid); if (!gone) window.open("https://web.whatsapp.com/send?" + q, "_blank", "noopener"); }, 1500);
+      });
       c.addEventListener("click", function () { m.remove(); copy(); });
       m.appendChild(w); m.appendChild(c); bar.appendChild(m);
     });
