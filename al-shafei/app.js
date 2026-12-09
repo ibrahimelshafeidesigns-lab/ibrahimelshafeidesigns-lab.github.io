@@ -124,8 +124,7 @@
       var m = V.querySelector(".shm");
       if (m) { m.remove(); return; }
       m = document.createElement("div"); m.className = "shm";
-      var w = document.createElement("a"); w.href = "https://wa.me/?text=" + encodeURIComponent(t + " · Al Shafei
-" + u); w.target = "_blank"; w.rel = "noopener"; w.textContent = "WhatsApp";
+      var w = document.createElement("a"); w.href = "https://wa.me/?text=" + encodeURIComponent(t + " · Al Shafei\n" + u); w.target = "_blank"; w.rel = "noopener"; w.textContent = "WhatsApp";
       var c = document.createElement("button"); c.type = "button"; c.textContent = ar ? "نسخ الرابط" : "Copy link";
       w.addEventListener("click", function () { m.remove(); });
       c.addEventListener("click", function () { m.remove(); copy(); });
