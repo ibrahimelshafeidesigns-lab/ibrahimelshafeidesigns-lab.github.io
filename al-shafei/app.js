@@ -131,8 +131,7 @@
         // phones: wa.me opens WhatsApp's own "send to..." chat list. Computers: open the WhatsApp app (its chat list), else WhatsApp Web
         if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) return;
         ev.preventDefault();
-        var q = "text=" + encodeURIComponent(t + " · Al Shafei
-" + u), gone = false;
+        var q = "text=" + encodeURIComponent(t + " · Al Shafei\n" + u), gone = false;
         function hid() { gone = true; }
         window.addEventListener("blur", hid, { once: true });
         location.href = "whatsapp://send?" + q;
