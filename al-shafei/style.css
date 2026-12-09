@@ -275,3 +275,6 @@ img{pointer-events:auto}
 .briefintro b{display:block;margin:14px 0 8px;font:400 24px/1.4 var(--display);color:#22201d}
 .briefintro p{margin:0 0 20px;color:#4a4640;font-size:15px;line-height:1.7}
 .briefintro button{width:100%;min-height:54px;border:0;background:#22201d;color:#f6f3ee;font:inherit;font-size:15px;cursor:pointer}
+
+#viewer .shr{margin-inline-start:auto;margin-inline-end:6px;border:1px solid rgba(243,238,230,.35);background:none;color:inherit;font:400 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;padding:10px 14px;min-height:40px;cursor:pointer;white-space:nowrap}
+#viewer .shr:hover{border-color:var(--copper)}

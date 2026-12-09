@@ -106,6 +106,25 @@
   var track = V.querySelector(".track"), slides = [].slice.call(track.children), count = V.querySelector(".count");
   var cap = V.querySelector(".vc"), onClose = null;
   var cur = 0, z = { s: 1, x: 0, y: 0 }, pushed = false;
+  // Share: every project has its own page; this button sends that page's link (2026-12-09)
+  var shareUrl = location.href.split("#")[0], ar = document.documentElement.lang === "ar";
+  (function () {
+    var bar = V.querySelector(".bar"), x = V.querySelector(".x"); if (!bar || !x) return;
+    var b = document.createElement("button"); b.type = "button"; b.className = "shr";
+    b.textContent = ar ? "مشاركة" : "Share"; b.setAttribute("aria-label", ar ? "مشاركة رابط المشروع" : "Share this project's link");
+    bar.insertBefore(b, x);
+    b.addEventListener("click", function () {
+      var u = shareUrl, t = (cap && cap.querySelector("b").textContent) || document.title;
+      function done(m) { b.textContent = m; setTimeout(function () { b.textContent = ar ? "مشاركة" : "Share"; }, 1800); }
+      function copy() {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(function () { done(ar ? "تم نسخ الرابط" : "Link copied"); }, fb);
+        else fb();
+      }
+      function fb() { var ta = document.createElement("textarea"); ta.value = u; ta.style.cssText = "position:fixed;opacity:0"; V.appendChild(ta); ta.select(); try { document.execCommand("copy"); done(ar ? "تم نسخ الرابط" : "Link copied"); } catch (e) { prompt(u, u); } ta.remove(); }
+      if (navigator.share) navigator.share({ title: t + " · Al Shafei", url: u }).catch(function (e) { if (e && e.name !== "AbortError") copy(); });
+      else copy();
+    });
+  })();
   // Arabic pages run right to left: the photo strip then scrolls with negative scrollLeft
   function dir() { return getComputedStyle(track).direction === "rtl" ? -1 : 1; }
   function idxNow() { return Math.round(Math.abs(track.scrollLeft) / track.clientWidth); }
@@ -144,6 +163,7 @@
       count.textContent = (+s.getAttribute("data-i") + 1) + " / " + s.getAttribute("data-n");
       if (cap) { cap.querySelector("b").textContent = s.getAttribute("data-name"); cap.querySelector("small").textContent = s.getAttribute("data-kind"); }
     } else count.textContent = (cur + 1) + " / " + slides.length;
+    shareUrl = (s && s.getAttribute("data-href")) || location.href.split("#")[0];
     loadNear();
   }
   function goTo(i, smooth) {
@@ -310,7 +330,7 @@
           var name = p.querySelector(".c b").textContent, kind = p.querySelector(".c small").textContent;
           if (j === k) start = n;
           ph.forEach(function (f, i) {
-            html += '<div class="slide" data-p="' + j + '" data-i="' + i + '" data-n="' + ph.length + '" data-name="' + esc(name) +
+            html += '<div class="slide" data-href="' + esc(p.href) + '" data-p="' + j + '" data-i="' + i + '" data-n="' + ph.length + '" data-name="' + esc(name) +
               '" data-kind="' + esc(kind) + '"><img data-src="' + esc(base + f) + '" alt="' + esc(name + ", " + kind + " " + (i + 1)) + '" draggable="false"></div>';
             n++;
           });
@@ -376,7 +396,7 @@
       e.preventDefault();
       var html = "";
       ph.forEach(function (f, i) {
-        html += '<div class="slide" data-i="' + i + '" data-n="' + ph.length + '" data-name="' + esc(name) + '" data-kind="' + esc(kind) +
+        html += '<div class="slide" data-href="' + esc(t.href) + '" data-i="' + i + '" data-n="' + ph.length + '" data-name="' + esc(name) + '" data-kind="' + esc(kind) +
           '"><img data-src="' + esc(base + f) + '" alt="' + esc(name + ", " + kind + " " + (i + 1)) + '" draggable="false"></div>';
       });
       V.show(html, idx(), function (i) { show(i, false); });
