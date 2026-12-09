@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" data-logo="A">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kitchen, Kitchen · Al Shafei</title>
+<meta name="description" content="Dark grey and walnut kitchens with wood-grain wall cabinets, a bar top and lit backsplashes.">
+<meta name="theme-color" content="#f6f3ee">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Kitchen, Kitchen · Al Shafei">
+<meta property="og:description" content="Dark grey and walnut kitchens with wood-grain wall cabinets, a bar top and lit backsplashes.">
+<meta property="og:image" content="https://ibrahimelshafeidesigns-lab.github.io/al-shafei/img/kitchen-built-by-our-workshop-83/p78-04.jpg">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Jost:wght@300;400&family=Aref+Ruqaa:wght@400&family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans+Arabic:wght@400&display=swap">
+<link rel="stylesheet" href="../../style.css?v=kind1">
+</head>
+<body data-prev="../../p/arabesque-fostat-kitchen-58/" data-next="../../p/kitchen-kitchen-1003/">
+<header class="top"><a class="mark" href="../../" aria-label="Al Shafei, home"><span class="en">AL SHAFEI</span><i class="rule"></i><span class="ar" lang="ar">الشافعي</span></a>
+<nav><a href="../../#projects">Projects</a><a href="../../#studio">Workshop</a><a href="../../#contact">Contact</a><a class="lang" href="../../ar/p/kitchen-built-by-our-workshop-83/" lang="ar" hreflang="ar">عربي</a></nav></header>
+<main>
+<div class="ph"><a class="back" href="../../#projects" data-tab="kitchens">&larr;&nbsp; All projects</a>
+<h1>Kitchen</h1><span class="kind">Kitchen</span>
+<p>Dark grey and walnut kitchens with wood-grain wall cabinets, a bar top and lit backsplashes.</p></div>
+<div class="photos">
+<button type="button" data-open="0" class="solo" aria-label="Open photo 1 full screen"><img src="../../img/kitchen-built-by-our-workshop-83/p78-04-s.jpg" srcset="../../img/kitchen-built-by-our-workshop-83/p78-04-s.jpg 820w, ../../img/kitchen-built-by-our-workshop-83/p78-04.jpg 1188w" sizes="(min-width:760px) 50vw, 100vw" width="1188" height="1500" alt="Kitchen in Kitchen, photo 1" loading="eager" decoding="async"></button>
+</div>
+<p class="hint">Tap the photo to see it full screen, pinch to zoom.</p>
+<a class="next" href="../../p/kitchen-kitchen-1003/"><small>Next project &middot; Kitchen</small><b>Kitchen <span>&rarr;</span></b></a>
+</main>
+<div id="viewer" hidden role="dialog" aria-modal="true" aria-label="Kitchen photos">
+<div class="bar"><span class="count">1 / 1</span><button type="button" class="x" aria-label="Close">&times;</button></div>
+<div class="track">
+<div class="slide"><img data-src="../../img/kitchen-built-by-our-workshop-83/p78-04.jpg" alt="Kitchen in Kitchen, photo 1" draggable="false"></div>
+</div>
+<button type="button" class="nav prev" aria-label="Previous photo">&larr;</button><button type="button" class="nav nxt" aria-label="Next photo">&rarr;</button>
+</div>
+<footer><a class="mark" href="../../" aria-label="Al Shafei, home"><span class="en">AL SHAFEI</span><i class="rule"></i><span class="ar" lang="ar">الشافعي</span></a><span>Custom-made cabinetry &middot; Cairo, Egypt</span><span>&copy; 2026 Al Shafei</span></footer>
+<script src="../../app.js?v=kind1" defer></script>
+</body></html>

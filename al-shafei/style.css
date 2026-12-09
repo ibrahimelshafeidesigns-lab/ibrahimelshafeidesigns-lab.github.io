@@ -278,3 +278,9 @@ img{pointer-events:auto}
 
 #viewer .shr{margin-inline-start:auto;margin-inline-end:6px;border:1px solid rgba(243,238,230,.35);background:none;color:inherit;font:400 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;padding:10px 14px;min-height:40px;cursor:pointer;white-space:nowrap}
 #viewer .shr:hover{border-color:var(--copper)}
+
+#viewer .bar{position:relative}
+#viewer .shm{position:absolute;top:100%;inset-inline-end:56px;z-index:5;display:flex;flex-direction:column;background:#1b1713;border:1px solid rgba(243,238,230,.35);min-width:160px}
+#viewer .shm a,#viewer .shm button{display:block;border:0;background:none;color:#f3eee6;font:400 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;padding:14px 16px;min-height:44px;text-align:start;text-decoration:none;cursor:pointer}
+#viewer .shm a+button{border-top:1px solid rgba(243,238,230,.2)}
+#viewer .shm a:hover,#viewer .shm button:hover{color:var(--copper)}

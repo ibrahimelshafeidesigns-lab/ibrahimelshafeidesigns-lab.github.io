@@ -121,8 +121,15 @@
         else fb();
       }
       function fb() { var ta = document.createElement("textarea"); ta.value = u; ta.style.cssText = "position:fixed;opacity:0"; V.appendChild(ta); ta.select(); try { document.execCommand("copy"); done(ar ? "تم نسخ الرابط" : "Link copied"); } catch (e) { prompt(u, u); } ta.remove(); }
-      if (navigator.share) navigator.share({ title: t + " · Al Shafei", url: u }).catch(function (e) { if (e && e.name !== "AbortError") copy(); });
-      else copy();
+      var m = V.querySelector(".shm");
+      if (m) { m.remove(); return; }
+      m = document.createElement("div"); m.className = "shm";
+      var w = document.createElement("a"); w.href = "https://wa.me/?text=" + encodeURIComponent(t + " · Al Shafei
+" + u); w.target = "_blank"; w.rel = "noopener"; w.textContent = "WhatsApp";
+      var c = document.createElement("button"); c.type = "button"; c.textContent = ar ? "نسخ الرابط" : "Copy link";
+      w.addEventListener("click", function () { m.remove(); });
+      c.addEventListener("click", function () { m.remove(); copy(); });
+      m.appendChild(w); m.appendChild(c); bar.appendChild(m);
     });
   })();
   // Arabic pages run right to left: the photo strip then scrolls with negative scrollLeft
