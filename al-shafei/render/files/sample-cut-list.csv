@@ -1,0 +1,39 @@
+﻿Cabinet,Part no,Part,Qty,Length mm,Width mm,Thickness mm,Board,Band long sides,Band short sides,Grain,Cut length mm,Cut width mm
+SB-80,SB-80-01,Left side,1,770,580,17,Boardium (White),1,0,length,770,580
+SB-80,SB-80-02,Right side,1,770,580,17,Boardium (White),1,0,length,770,580
+SB-80,SB-80-03,Bottom,1,766,580,17,Boardium (White),1,0,length,766,580
+SB-80,SB-80-04,Rear top rail,1,766,100,17,Boardium (White),1,0,length,766,100
+SB-80,SB-80-05,Rear bottom rail,1,766,100,17,Boardium (White),1,0,length,766,100
+SB-80,SB-80-06,Door,2,729,397,17,Boardium (White),2,2,length,727,395
+SB-80,SB-80-07,Finger rail,1,766,70,17,Boardium (White),1,0,length,766,70
+DB-50,DB-50-01,Left side,1,770,580,17,Boardium (White),1,0,length,770,580
+DB-50,DB-50-02,Right side,1,770,580,17,Boardium (White),1,0,length,770,580
+DB-50,DB-50-03,Bottom,1,580,466,17,Boardium (White),0,1,width,580,466
+DB-50,DB-50-04,Rear top rail,1,466,100,17,Boardium (White),1,0,length,466,100
+DB-50,DB-50-05,Back panel,1,750,480,5,MDF White - 5mm,0,0,length,750,480
+DB-50,DB-50-06,Drawer 1 - front,1,497,156,17,Boardium (White),2,2,width,495,154
+DB-50,DB-50-07,Drawer 1 - left side,1,500,80,17,Boardium (White),2,0,length,500,80
+DB-50,DB-50-08,Drawer 1 - right side,1,500,80,17,Boardium (White),2,0,length,500,80
+DB-50,DB-50-09,Drawer 1 - box front,1,419,80,17,Boardium (White),1,0,length,419,80
+DB-50,DB-50-10,Drawer 1 - box back,1,419,80,17,Boardium (White),1,0,length,419,80
+DB-50,DB-50-11,Drawer 1 - bottom,1,480,433,5,MDF White - 5mm,0,0,width,480,433
+DB-50,DB-50-12,Drawer 2 - front,1,497,220,17,Boardium (White),2,2,width,495,218
+DB-50,DB-50-13,Drawer 2 - left side,1,500,150,17,Boardium (White),2,0,width,500,150
+DB-50,DB-50-14,Drawer 2 - right side,1,500,150,17,Boardium (White),2,0,width,500,150
+DB-50,DB-50-15,Drawer 2 - box front,1,419,150,17,Boardium (White),1,0,width,419,150
+DB-50,DB-50-16,Drawer 2 - box back,1,419,150,17,Boardium (White),1,0,width,419,150
+DB-50,DB-50-17,Drawer 2 - bottom,1,480,433,5,MDF White - 5mm,0,0,width,480,433
+DB-50,DB-50-18,Drawer 3 - front,1,497,283,17,Boardium (White),2,2,width,495,281
+DB-50,DB-50-19,Drawer 3 - left side,1,500,200,17,Boardium (White),2,0,width,500,200
+DB-50,DB-50-20,Drawer 3 - right side,1,500,200,17,Boardium (White),2,0,width,500,200
+DB-50,DB-50-21,Drawer 3 - box front,1,419,200,17,Boardium (White),1,0,width,419,200
+DB-50,DB-50-22,Drawer 3 - box back,1,419,200,17,Boardium (White),1,0,width,419,200
+DB-50,DB-50-23,Drawer 3 - bottom,1,480,433,5,MDF White - 5mm,0,0,width,480,433
+DB-50,DB-50-24,Finger rail,1,466,70,17,Boardium (White),1,0,length,466,70
+WU-90,WU-90-01,Left side,1,680,350,17,Boardium (White),1,0,length,680,350
+WU-90,WU-90-02,Right side,1,680,350,17,Boardium (White),1,0,length,680,350
+WU-90,WU-90-03,Bottom,1,866,350,17,Boardium (White),1,0,length,866,350
+WU-90,WU-90-04,Top,1,866,350,17,Boardium (White),1,0,length,866,350
+WU-90,WU-90-05,Back panel,1,880,660,5,MDF White - 5mm,0,0,width,880,660
+WU-90,WU-90-06,Door,2,687,447,17,Boardium (White),2,2,length,685,445
+WU-90,WU-90-07,Shelf,1,866,325,17,Boardium (White),1,0,length,866,325
