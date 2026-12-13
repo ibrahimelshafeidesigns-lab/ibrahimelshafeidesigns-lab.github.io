@@ -9,13 +9,13 @@
 <meta name="theme-color" content="#f6f3ee">
 <meta property="og:title" content="Al Shafei | 3D design and rendering">
 <meta property="og:description" content="Bring your vision. Leave reality to us.">
-<meta property="og:image" content="https://ibrahimelshafeidesigns-lab.github.io/al-shafei/render/img/wide.jpg">
+<meta property="og:image" content="https://ibrahimelshafeidesigns-lab.github.io/al-shafei/render/img/wide.jpg?v=6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Jost:wght@300;400&family=Aref+Ruqaa&display=swap">
 <style>
 :root{--paper:#f6f3ee;--paper-2:#efeae2;--ink:#22201d;--ink-2:#4a4640;--muted:#8a847a;--line:#e2dcd2;--copper:#a8714a;--display:"Cormorant Garamond",Georgia,serif;--text:"Jost","Segoe UI",system-ui,sans-serif;--head:60px}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:70px;-webkit-text-size-adjust:100%}
+html{scroll-padding-top:70px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font:300 16px/1.7 var(--text);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 img,video,svg{display:block;max-width:100%}
 a{color:inherit}
@@ -105,6 +105,11 @@ button.btn.f{background:var(--copper);color:#fff}
 .hero h1{animation-delay:.12s}.hero .sub{animation-delay:.26s}
 .full{overflow:hidden}.full .z img{animation:settle 2.2s cubic-bezier(.2,.7,.2,1) both}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.tall{max-width:min(620px,58vh);width:100%;margin-left:auto;margin-right:auto}
+@media(max-width:700px){.tall{max-width:none}}
+.only-phone{display:none}
+picture{display:block}
+@media(max-width:700px){.only-phone{display:grid}.g .z,.sheets .z,video{width:calc(100% + 40px);max-width:none;margin-left:-20px}.g.three .z img,.g.two.eq .z img{aspect-ratio:4/5}figcaption{font-size:15px}}
 .end{margin-top:90px;padding:64px 0 calc(64px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--paper)}
 .end p{color:#cfc8bc;max-width:34em}
 .btn{display:inline-flex;align-items:center;min-height:52px;padding:0 28px;border:1px solid var(--copper);text-decoration:none;font-size:12px;font-weight:400;letter-spacing:.18em;text-transform:uppercase;margin:14px 14px 0 0}
@@ -123,7 +128,7 @@ dialog button{position:fixed;top:10px;right:10px;width:48px;height:48px;border:0
 <h1>Bring your vision. Leave reality to us.</h1>
 <p class="sub">I help you achieve your vision without worrying about reality: we take care of the sizes, the appliances, the drawings and the making. One full service: interior design, photo-real pictures, 2D plans and elevations, shop drawings and factory files, 15× faster than drawing it in normal software. From a studio that builds in its own workshop.</p>
 </div>
-<figure class="full"><button class="z" type="button" aria-label="Enlarge: the whole kitchen"><img width="2400" height="1805" src="img/wide.jpg?v=2" alt="Kitchen render: cream and oak with a marble bar"></button><figcaption><b>The whole kitchen</b>Tap any picture to see it large. <a href="files/sample-8k.jpg">Open the full room in 8K</a></figcaption></figure>
+<figure class="full"><button class="z" type="button" aria-label="Enlarge: the whole kitchen"><picture><source media="(max-width:700px)" srcset="img/m/wide.jpg?v=6" width="1440" height="1093"><img width="2400" height="1805" src="img/wide.jpg?v=6" alt="Kitchen render: cream and oak with a marble bar"></picture></button><figcaption><b>The whole kitchen</b>Tap any picture to see it large. <a href="files/sample-8k.jpg?v=6">Open the full room in 8K</a></figcaption></figure>
 
 <section class="nums"><div class="wrap"><div class="ng">
 <div><b data-n="4">4<i>K</i></b><span>video walk along the wall</span></div>
@@ -135,12 +140,16 @@ dialog button{position:fixed;top:10px;right:10px;width:48px;height:48px;border:0
 </div></div></section>
 
 <section id="details"><div class="wrap"><span class="label">Render quality</span><h2>Close enough to judge the materials.</h2>
-<div class="g hero2"><figure class=""><button class="z" type="button" aria-label="Enlarge: Sink wall"><img width="2200" height="1690" src="img/sink.jpg" alt="Sink wall" loading="lazy"></button><figcaption><b>Sink wall</b>Matte cream fronts, oak grain running one way, light under the cupboards.</figcaption></figure><figure class=""><button class="z" type="button" aria-label="Enlarge: Cooker wall"><img width="1600" height="2133" src="img/cooker.jpg" alt="Cooker wall" loading="lazy"></button><figcaption><b>Cooker wall</b>The client’s own range, the hood over it, lit open shelves in the corner.</figcaption></figure></div>
-<div class="g three"><figure class=""><button class="z" type="button" aria-label="Enlarge: Oak and tile"><img width="900" height="1124" src="img/d-oak.jpg" alt="Oak and tile" loading="lazy"></button><figcaption><b>Oak and tile</b>Grain, grout joints and the line of light.</figcaption></figure><figure class=""><button class="z" type="button" aria-label="Enlarge: Marble edge"><img width="900" height="1299" src="img/d-marble.jpg" alt="Marble edge" loading="lazy"></button><figcaption><b>Marble edge</b>Veining and worktop thickness at the dishwasher.</figcaption></figure><figure class=""><button class="z" type="button" aria-label="Enlarge: Bar stools"><img width="900" height="1045" src="img/d-stool.jpg" alt="Bar stools" loading="lazy"></button><figcaption><b>Bar stools</b>Fabric texture and timber joints.</figcaption></figure></div>
+<div class="g hero2"><figure class=""><button class="z" type="button" aria-label="Enlarge: Sink wall"><picture><source media="(max-width:700px)" srcset="img/m/sink.jpg?v=6" width="1200" height="1500"><img width="2200" height="1689" src="img/sink.jpg?v=6" alt="Sink wall" loading="lazy"></picture></button><figcaption><b>Sink wall</b>Matte cream fronts, oak grain running one way, light under the cupboards.</figcaption></figure><figure class=""><button class="z" type="button" aria-label="Enlarge: Cooker wall"><picture><source media="(max-width:700px)" srcset="img/m/cooker.jpg?v=6" width="1200" height="1500"><img width="1600" height="2133" src="img/cooker.jpg?v=6" alt="Cooker wall" loading="lazy"></picture></button><figcaption><b>Cooker wall</b>The client’s own range, the hood over it, lit open shelves in the corner.</figcaption></figure></div>
+<div class="g only-phone"><figure class=""><button class="z" type="button" aria-label="Enlarge: Fridge wall"><img width="1200" height="1500" src="img/m/fridge.jpg?v=6" alt="Fridge wall" loading="lazy"></button><figcaption><b>Fridge wall</b>The built-in pair and the window.</figcaption></figure></div>
+<div class="g three"><figure class=""><button class="z" type="button" aria-label="Enlarge: Oak and tile"><img width="900" height="1124" src="img/d-oak.jpg?v=6" alt="Oak and tile" loading="lazy"></button><figcaption><b>Oak and tile</b>Grain, grout joints and the line of light.</figcaption></figure><figure class=""><button class="z" type="button" aria-label="Enlarge: Marble edge"><img width="900" height="1297" src="img/d-marble.jpg?v=6" alt="Marble edge" loading="lazy"></button><figcaption><b>Marble edge</b>Veining and worktop thickness at the dishwasher.</figcaption></figure><figure class=""><button class="z" type="button" aria-label="Enlarge: Bar stools"><img width="900" height="1046" src="img/d-stool.jpg?v=6" alt="Bar stools" loading="lazy"></button><figcaption><b>Bar stools</b>Fabric texture and timber joints.</figcaption></figure></div>
 </div></section>
 
+<section id="dressing"><div class="wrap"><span class="label">Dressing rooms</span><h2>Every shirt has its place.</h2>
+<div class="g tall"><figure class=""><button class="z" type="button" aria-label="Enlarge: Walk-in dressing"><picture><source media="(max-width:700px)" srcset="img/m/dressing.jpg?v=6" width="1200" height="1500"><img width="1600" height="2133" src="img/dressing.jpg?v=6" alt="Walk-in dressing" loading="lazy"></picture></button><figcaption><b>Walk-in dressing</b>Glass doors, warm light inside, hanging, shelves and drawers planned to what you own.</figcaption></figure></div></div></section>
+
 <section><div class="wrap"><span class="label">Movement</span><h2>Walk the client along the wall.</h2>
-<video width="3840" height="2160" src="img/pan.mp4?v=2" poster="img/sink.jpg" autoplay muted loop playsinline controls preload="metadata"></video></div></section>
+<video width="3840" height="2160" src="img/pan.mp4?v=2" poster="img/sink.jpg?v=6" autoplay muted loop playsinline controls preload="metadata"></video></div></section>
 
 <section id="thinking"><div class="wrap"><span class="label">Interior design thinking</span><h2>Problems solved on screen, not on site.</h2>
 <div class="rows">
@@ -155,12 +164,12 @@ dialog button{position:fixed;top:10px;right:10px;width:48px;height:48px;border:0
 
 <section id="sizes"><div class="wrap"><span class="label">2D floor plans and elevations</span><h2>Drawings a client enjoys and an engineer can use.</h2>
 <p class="sub">Sizes in centimetres, to be confirmed on site. Tap a sheet to enlarge it.</p>
-<div class="sheets"><figure class=""><button class="z" type="button" aria-label="Enlarge: Floor plan"><img width="1620" height="2806" src="img/plan.jpg" alt="Floor plan" loading="lazy"></button><figcaption><b>Floor plan</b>4.10 × 2.00 m, 90 cm aisle, bar for three.</figcaption></figure><figure class=""><button class="z" type="button" aria-label="Enlarge: Sink wall"><img width="1620" height="1778" src="img/el-sink.jpg" alt="Sink wall" loading="lazy"></button><figcaption><b>Sink wall</b>Every unit width, worktop and cupboard height.</figcaption></figure><figure class=""><button class="z" type="button" aria-label="Enlarge: Cooker wall"><img width="1620" height="2444" src="img/el-cooker.jpg" alt="Cooker wall" loading="lazy"></button><figcaption><b>Cooker wall</b>Range, hood and wall cupboards.</figcaption></figure><figure class=""><button class="z" type="button" aria-label="Enlarge: Fridge wall"><img width="1620" height="2444" src="img/el-fridge.jpg" alt="Fridge wall" loading="lazy"></button><figcaption><b>Fridge wall</b>The tall appliances and the storage over them.</figcaption></figure><figure class=""><button class="z" type="button" aria-label="Enlarge: Sink wall, inside"><img width="1620" height="1778" src="img/in-sink.jpg" alt="Sink wall, inside" loading="lazy"></button><figcaption><b>Sink wall, inside</b>What goes where, before it is built.</figcaption></figure><figure class=""><button class="z" type="button" aria-label="Enlarge: Cooker wall, inside"><img width="1620" height="2444" src="img/in-cooker.jpg" alt="Cooker wall, inside" loading="lazy"></button><figcaption><b>Cooker wall, inside</b>Shelves and storage behind the doors.</figcaption></figure></div>
+<div class="sheets"><figure class=""><button class="z" type="button" aria-label="Enlarge: Floor plan"><img width="1600" height="2511" src="img/plan.jpg?v=6" alt="Floor plan" loading="lazy"></button><figcaption><b>Floor plan</b>4.10 × 2.00 m, 90 cm aisle, bar for three.</figcaption></figure><figure class=""><button class="z" type="button" aria-label="Enlarge: Sink wall"><img width="1600" height="1426" src="img/el-sink.jpg?v=6" alt="Sink wall" loading="lazy"></button><figcaption><b>Sink wall</b>Every unit width, worktop and cupboard height.</figcaption></figure><figure class=""><button class="z" type="button" aria-label="Enlarge: Cooker wall"><img width="1600" height="2149" src="img/el-cooker.jpg?v=6" alt="Cooker wall" loading="lazy"></button><figcaption><b>Cooker wall</b>Range, hood and wall cupboards.</figcaption></figure><figure class=""><button class="z" type="button" aria-label="Enlarge: Fridge wall"><img width="1600" height="2149" src="img/el-fridge.jpg?v=6" alt="Fridge wall" loading="lazy"></button><figcaption><b>Fridge wall</b>The tall appliances and the storage over them.</figcaption></figure><figure class=""><button class="z" type="button" aria-label="Enlarge: Sink wall, inside"><img width="1600" height="1426" src="img/in-sink.jpg?v=6" alt="Sink wall, inside" loading="lazy"></button><figcaption><b>Sink wall, inside</b>What goes where, before it is built.</figcaption></figure><figure class=""><button class="z" type="button" aria-label="Enlarge: Cooker wall, inside"><img width="1600" height="2149" src="img/in-cooker.jpg?v=6" alt="Cooker wall, inside" loading="lazy"></button><figcaption><b>Cooker wall, inside</b>Shelves and storage behind the doors.</figcaption></figure></div>
 <a class="btn dl" href="files/sample-kitchen-drawings.pdf">Sample drawing set · PDF</a></div></section>
 
 <section id="shop"><div class="wrap"><span class="label">Shop drawings</span><h2>Ready for the factory floor.</h2>
 <p class="sub">Each cabinet with front, inside, side and top views, every part with its size, board, edge banding and number, and the hardware. These samples are three standard units made by the same system our own workshop cuts from.</p>
-<div class="sheets"><figure class=""><button class="z" type="button" aria-label="Enlarge: Drawer base 50"><img width="1400" height="1463" src="img/shop-drawers.jpg" alt="Drawer base 50" loading="lazy"></button><figcaption><b>Drawer base 50</b>24 parts, three drawer boxes.</figcaption></figure><figure class=""><button class="z" type="button" aria-label="Enlarge: Sink base 80"><img width="1400" height="885" src="img/shop-sink.jpg" alt="Sink base 80" loading="lazy"></button><figcaption><b>Sink base 80</b>Rails, doors, hinges and legs.</figcaption></figure><figure class=""><button class="z" type="button" aria-label="Enlarge: Wall unit 90"><img width="1400" height="885" src="img/shop-wall.jpg" alt="Wall unit 90" loading="lazy"></button><figcaption><b>Wall unit 90</b>Carcass, back, shelf and two doors.</figcaption></figure></div></div></section>
+<div class="sheets"><figure class=""><button class="z" type="button" aria-label="Enlarge: Drawer base 50"><picture><source media="(max-width:700px)" srcset="img/m/shop-drawers.jpg?v=6" width="1140" height="3650"><img width="1400" height="1463" src="img/shop-drawers.jpg?v=6" alt="Drawer base 50" loading="lazy"></picture></button><figcaption><b>Drawer base 50</b>24 parts, three drawer boxes.</figcaption></figure><figure class=""><button class="z" type="button" aria-label="Enlarge: Sink base 80"><picture><source media="(max-width:700px)" srcset="img/m/shop-sink.jpg?v=6" width="1140" height="2317"><img width="1400" height="885" src="img/shop-sink.jpg?v=6" alt="Sink base 80" loading="lazy"></picture></button><figcaption><b>Sink base 80</b>Rails, doors, hinges and legs.</figcaption></figure><figure class=""><button class="z" type="button" aria-label="Enlarge: Wall unit 90"><picture><source media="(max-width:700px)" srcset="img/m/shop-wall.jpg?v=6" width="1140" height="2317"><img width="1400" height="885" src="img/shop-wall.jpg?v=6" alt="Wall unit 90" loading="lazy"></picture></button><figcaption><b>Wall unit 90</b>Carcass, back, shelf and two doors.</figcaption></figure></div></div></section>
 
 <section id="files"><div class="wrap"><span class="label">Factory files</span><h2>Works with any factory. Built around ours.</h2>
 <div class="rows">
@@ -198,7 +207,7 @@ dialog button{position:fixed;top:10px;right:10px;width:48px;height:48px;border:0
 <dialog><button type="button" aria-label="Close">×</button><img alt=""></dialog>
 <script>
 var d=document.querySelector('dialog'),di=d.querySelector('img');
-document.querySelectorAll('.z').forEach(function(b){b.onclick=function(){var i=b.querySelector('img');di.src=i.src;di.alt=i.alt;d.showModal()}});
+document.querySelectorAll('.z').forEach(function(b){b.onclick=function(){var i=b.querySelector('img');di.src=i.currentSrc||i.src;di.alt=i.alt;d.showModal()}});
 d.onclick=function(){d.close()};
 var up=document.getElementById('up'),ux=document.getElementById('upx'),un=document.getElementById('upn'),files=[];
 document.getElementById('upb').onclick=function(){up.click()};
@@ -213,5 +222,6 @@ if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion:reduce
  document.querySelectorAll('section h2,section .label,figure:not(.full),.row,.ng div,ol.steps li,video,.big,.end h2').forEach(function(el){el.classList.add('rv');io.observe(el)});
 }
 </script>
+<script>addEventListener("load",()=>{const e=location.hash&&document.querySelector(location.hash);if(e)e.scrollIntoView()})</script>
 </body>
 </html>
