@@ -81,7 +81,7 @@ R.stack=(d,i)=>{const col=['#ffd08a','#5fe3ff','#35a8ff','#6a7dff'];
   return {el:e,steps:4,dur:1700}};
 
 R.table=(d,i)=>{const [h,...body]=d.rows, per=Math.max(1,Math.ceil(body.length/6)), n=Math.ceil(body.length/per);
-  const cols=h.length===4?'1.15fr 1.25fr 1.15fr 1.4fr':h.length===3?'1fr 2.2fr 1.3fr':'1fr 1.8fr';
+  const cols=h[2]==='Medium'?'1.1fr 1.3fr .6fr 1.8fr':h.length===4?'1.15fr 1.25fr 1.15fr 1.4fr':h.length===3?'1fr 2.2fr 1.3fr':'1fr 1.8fr';
   const e=make('table',`${photoBg(ph(i),'dim heavy')}${chrome(i,d.kick)}${head(d.kick,d.title)}
   <div class="tbl ${body.length>11?'tight':body.length>8?'mid':''}" style="--cols:${cols}"><div class="tr th">${h.map(c=>`<span>${esc(c)}</span>`).join('')}</div>
   ${body.map((r,j)=>`<div class="tr" data-k="${Math.floor(j/per)}">${r.map(c=>`<span>${esc(c)}</span>`).join('')}</div>`).join('')}</div>${d.foot?`<div class="foot">${esc(d.foot)}</div>`:''}`);
@@ -109,7 +109,7 @@ R.journey=(d,i)=>{const e=make('journey',`${photoBg(ph(i+2),'dim heavy')}${chrom
   return {el:e,steps:6,dur:2000,show:k=>{w.style.left=(232+k*176)+'px';bar.style.width=(k*20)+'%'}}};
 
 /* thirty scenarios, five different stagings */
-const SPOT=[[300,470],[430,360],[640,300],[330,300],[760,380],[520,440]];
+const SPOT=[[300,390],[430,330],[640,290],[330,280],[760,350],[520,380]];
 const hudBits=s=>`<b>${esc(s.h)}</b><p>${esc(s.p)}</p><span class="chip">${esc(s.tag)}</span>`;
 const SC=[
  (d,i)=>{ /* camera: the view moves to each step */
@@ -122,7 +122,7 @@ const SC=[
  (d,i)=>({el:make('scen list',`${photoBg(ph(d.num+2))}<div class="shade right strong"></div>${chrome(i,'SCENARIO '+d.num+' / 30')}<div class="outline">${String(d.num).padStart(2,'0')}</div>
   <div class="panel">${head(d.kick,d.name)}<div class="flow">${d.st.map((s,j)=>`<div class="fs" data-k="${j}"><u>${j+1}</u><div class="glass">${hudBits(s)}</div></div>`).join('')}</div></div>`)}),
  (d,i)=>{ /* orbit around a live core */
-  const P=[[640,185],[930,285],[930,500],[640,590],[350,500],[350,285]];
+  const P=[[640,185],[975,285],[975,500],[640,590],[305,500],[305,285]];
   const e=make('scen orbit',`${chrome(i,'SCENARIO '+d.num+' / 30')}${head(d.kick+' · '+d.num,d.name)}
   <svg class="links" viewBox="0 0 1280 720"><circle cx="640" cy="392" r="128"/><circle class="c2" cx="640" cy="392" r="166"/>${P.map((p,j)=>`<path data-k="${j}" d="M640 392 L${p[0]} ${p[1]}"/>`).join('')}</svg>
   <div class="core"><em></em><span></span></div>${d.st.map((s,j)=>`<div class="glass on6" data-k="${j}" style="left:${P[j][0]-135}px;top:${P[j][1]-52}px"><b>${j+1}. ${esc(s.h)}</b><p>${esc(s.p)}</p></div>`).join('')}`);
