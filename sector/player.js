@@ -16,7 +16,6 @@ function open(i,atEnd){
   stage.append(api.el);
   if(old){old.classList.add('out');setTimeout(()=>old.remove(),STILL?0:750)}
   setStep(STILL||atEnd?api.steps-1:0);
-  if(!STILL)history.replaceState(null,'','?s='+(i+1));
   mark(i);
 }
 function setStep(k){step=Math.max(0,Math.min(k,api.steps-1));clock=0;
@@ -61,4 +60,5 @@ addEventListener('keydown',e=>{const act={Space:()=>pause(),KeyK:()=>pause(),Arr
   if(act){e.preventDefault();act()}});
 addEventListener('resize',fit);
 if(STILL)document.body.classList.add('still');
-fit();open((+Q.get('s')||1)-1);requestAnimationFrame(t=>{last=t;tick(t)});
+fit();if(!STILL&&location.search)history.replaceState(null,'',location.pathname);
+open(STILL?(+Q.get('s')||1)-1:0);requestAnimationFrame(t=>{last=t;tick(t)});
