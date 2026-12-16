@@ -502,3 +502,12 @@
     document.body.appendChild(intro);
   }
 })();
+
+/* Whole picture in every project tile (2026-12-16): the tile takes the shape of its cover photo, so nothing is cut off;
+   other photos in its swipe show whole inside that shape. */
+(function () {
+  [].forEach.call(document.querySelectorAll(".tile .pic"), function (p) {
+    var im = p.querySelector("img"), w = im && +im.getAttribute("width"), h = im && +im.getAttribute("height");
+    if (w && h) p.style.setProperty("--ar", w + " / " + h);
+  });
+})();
