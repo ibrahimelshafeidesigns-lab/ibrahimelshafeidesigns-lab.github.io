@@ -13,7 +13,8 @@
 .hot{position:absolute;border-radius:3px}.hot:active{background:#c2a36b2e}.hot .chip{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);width:42px;height:42px;padding:0;border-radius:21px;font:500 21px/40px 'Cormorant Garamond',serif;letter-spacing:0;text-align:center}
 .hot.ch{outline:1.5px solid #c2a36b;outline-offset:-2px}.hot.ch .chip{background:#c2a36b;border-color:#c2a36b;color:#141210}
 .bay{position:relative;height:100%;overflow:hidden}.blur{position:absolute;left:-30px;top:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(26px) brightness(.5)}
-.bay .now{position:absolute;left:0;right:0;top:calc(12px + env(safe-area-inset-top));bottom:calc(292px + env(safe-area-inset-bottom));display:flex;justify-content:center}.now img{height:100%;display:block;border-radius:4px;box-shadow:0 10px 40px #000a;animation:in .4s ease-out}
+.bay .now{position:absolute;left:0;right:0;top:calc(12px + env(safe-area-inset-top));height:calc(100% - 304px - 2 * env(safe-area-inset-top));display:flex;align-items:center;justify-content:center;container-type:inline-size}.now .pic{overflow:hidden;box-shadow:0 10px 40px #000a}
+.ov{position:absolute;object-fit:cover;animation:in .4s ease-out}.pic .ov{width:auto;height:auto}.now .hot .chip{width:30px;height:30px;font-size:16px;line-height:28px}.hot.sel{outline:2px solid #c2a36b;outline-offset:-2px;box-shadow:0 0 0 2000px #0000005c}.hot.sel .chip{display:none}
 .sheet{position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));padding:10px;border-radius:20px;background:#1b191799;-webkit-backdrop-filter:blur(22px) saturate(1.2);backdrop-filter:blur(22px) saturate(1.2);border:1px solid #f3ede32e;box-shadow:0 8px 30px #0008}
 .kinds{display:flex;gap:9px;overflow-x:auto;padding:2px;scrollbar-width:none}.kinds::-webkit-scrollbar{display:none}
 .kind{flex:0 0 86px;position:relative;display:flex;flex-direction:column;border-radius:6px;overflow:hidden;background:#141210;outline:1px solid #f3ede326}.kind img{width:100%;aspect-ratio:1/2;object-fit:cover;display:block;flex:none}
@@ -32,34 +33,38 @@ const $ = id => document.getElementById(id), esc = t => t.replace(/&/g, '&amp;')
 const pick = {}, notes = {}; let who = null, on = null;
 const img = id => pick[id] ? D.opts[pick[id] + (BAYS[id].wide ? '_w' : '_n')] : D.now[id];
 const pos = s => `left:${(s.l * 100).toFixed(2)}%;width:${((s.r - s.l) * 100).toFixed(2)}%;top:${(s.t * 100).toFixed(2)}%;height:${((s.b - s.t) * 100).toFixed(2)}%`;
+const wkey = id => [who + '.front', who + '.side'].find(k => D.walls[k].spots.some(x => x.id === id));
+function wall(k, sel) { const W = D.walls[k];
+  return `<div class="pic" data-w="${k}" style="aspect-ratio:${W.ar.toFixed(3)};height:min(100%,calc(${sel ? '100cqw' : '100vw'} / ${W.ar.toFixed(3)}))"><img src="${W.src}" alt="">` +
+    W.spots.map(s => (pick[s.id] ? `<img class="ov" src="${img(s.id)}" style="${pos(s)}" alt="">` : '') + `<button class="hot${pick[s.id] || notes[s.id] ? ' ch' : ''}${s.id === sel ? ' sel' : ''}" data-id="${s.id}" style="${pos(s)}"><span class="chip">${s.id}</span></button>`).join('') + '</div>'; }
 function show() {
   let h = '';
   if (!who) h = `<div class="room"><div class="pic" style="aspect-ratio:${D.rar.toFixed(3)};width:min(100%,calc(100dvh * ${D.rar.toFixed(3)}))"><img src="${D.room}" alt="">` + ['her', 'his'].map((w, n) => `<button class="half" data-who="${w}" style="left:${n * 50}%"><span class="chip">${w === 'her' ? 'Her side' : 'His side'}</span></button>`).join('') + '</div></div>';
-  else if (!on) h = '<div class="snap">' + ['front', 'side'].map((w, n) => { const W = D.walls[who + '.' + w];
-    return `<div class="wall"><div class="pic" style="aspect-ratio:${W.ar.toFixed(3)};height:min(100%,calc(100vw / ${W.ar.toFixed(3)}))"><img src="${W.src}" alt="">` + W.spots.map(s => `<button class="hot${pick[s.id] || notes[s.id] ? ' ch' : ''}" data-id="${s.id}" style="${pos(s)}"><span class="chip">${s.id}</span></button>`).join('') + `</div>${n ? '' : '<span class="more chip">↓ side wall</span>'}</div>`; }).join('') + '</div>';
-  else { const b = BAYS[on];
-    h = `<div class="bay"><img class="blur" src="${img(on)}" alt=""><div class="now"><img src="${img(on)}" alt=""></div><div class="sheet"><div class="kinds"><button class="kind sent" data-k="" aria-pressed="${!pick[on]}"><img src="${D.now[on]}" alt=""><span>Sent design</span></button>` +
-      b.offer.map(k => `<button class="kind" data-k="${k}" aria-pressed="${pick[on] === k}" ><img src="${D.opts[k + (b.wide ? '_w' : '_n')]}" alt=""><span>${KINDS[k]}</span></button>`).join('') +
+  else if (!on) h = '<div class="snap">' + ['front', 'side'].map((w, n) => `<div class="wall">${wall(who + '.' + w)}${n ? '' : '<span class="more chip">↓ side wall</span>'}</div>`).join('') + '</div>';
+  else { const b = BAYS[on], k = wkey(on);
+    h = `<div class="bay"><img class="blur" src="${D.walls[k].src}" alt=""><div class="now">${wall(k, on)}</div><div class="sheet"><div class="kinds"><button class="kind sent" data-k="" aria-pressed="${!pick[on]}"><img src="${D.now[on]}" alt=""><span>Sent design</span></button>` +
+      b.offer.map(o => `<button class="kind" data-k="${o}" aria-pressed="${pick[on] === o}"><img src="${D.opts[o + (b.wide ? '_w' : '_n')]}" alt=""><span>${KINDS[o]}</span></button>`).join('') +
       `</div><div class="row"><input id="say" placeholder="Note" value="${esc(notes[on] || '')}"><button class="ok" data-go="side">✓</button></div></div></div>`; }
   $('view').innerHTML = h;
+  if (who && !on && lw === 'side') $('view').querySelector('.snap').scrollTop = 1e5;
   $('back').hidden = !who || !!on;
   const n = Object.keys(BAYS).filter(i => pick[i] || notes[i]).length;
   $('send').hidden = !!who; $('mark').hidden = !!who; $('reset').hidden = !!who || !n; $('send').textContent = n ? `Send my layout (${n})` : 'Approve';
 }
+let lw = 'front';
 document.body.addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return; const d = t.dataset;
   if ($('say')) { const v = $('say').value.trim(); if (v) notes[on] = v; else delete notes[on]; }
+  const v = $('view').getBoundingClientRect();
   if (t.id === 'back') who = null; else if (t.id === 'reset') { for (const i in BAYS) { delete pick[i]; delete notes[i]; } } else if (d.go === 'side') on = null;
-  else if (d.who) { const W = D.walls[d.who + '.front'], v = $('view').getBoundingClientRect(), h = Math.min(v.height, v.width / W.ar), w = h * W.ar;
+  else if (d.who) { const W = D.walls[d.who + '.front'], h = Math.min(v.height, v.width / W.ar), w = h * W.ar; lw = 'front';
     return zoom(t, D.zoomto[d.who], { x: v.left + (v.width - w) / 2, y: (v.height - h) / 2, w, h }, () => { who = d.who; swap(); }); }
-  else if (d.id) { const S = D.walls[who + '.' + (t.closest('.wall') === document.querySelector('.wall') ? 'front' : 'side')].spots.find(x => x.id === +d.id), v = $('view').getBoundingClientRect(), a = t.getBoundingClientRect(),
-      top = parseFloat(getComputedStyle($('back')).top) - 2, h = v.height - top - (parseFloat(getComputedStyle($('send')).bottom) + 270), w = h * a.width / a.height;
-    return zoom(t, S, { x: v.left + (v.width - w) / 2, y: top, w, h }, () => { on = +d.id; swap(); }); }
-  else if ('k' in d) { if (d.k) pick[on] = d.k; else delete pick[on];
-    document.querySelectorAll('.kind').forEach(k => k.setAttribute('aria-pressed', k.dataset.k === (pick[on] || '')));
-    const i = document.querySelector('.now img'), c = i.cloneNode(); c.src = img(on); i.replaceWith(c); document.querySelector('.blur').src = img(on); return; } else return;
+  else if (d.id) { if (on) { on = +d.id; return show(); }
+    const k = wkey(+d.id), top = parseFloat(getComputedStyle($('back')).top) - 2, hm = v.height - 2 * top - 280, h = Math.min(hm, v.width / D.walls[k].ar), w = h * D.walls[k].ar; lw = k.split('.')[1];
+    return zoom(t, { l: 0, t: 0, r: 1, b: 1 }, { x: v.left + (v.width - w) / 2, y: top + (hm - h) / 2, w, h }, () => { on = +d.id; swap(); }); }
+  else if ('k' in d) { if (d.k) pick[on] = d.k; else delete pick[on]; const x = document.querySelector('.kinds').scrollLeft; show(); document.querySelector('.kinds').scrollLeft = x; return; } else return;
   swap(); });
 function swap() { const v = $('view'), g = v.cloneNode(true), sc = v.querySelector('.snap'); g.id = 'ghost'; document.body.appendChild(g); if (sc) g.querySelector('.snap').scrollTop = sc.scrollTop;
-  show(); requestAnimationFrame(() => requestAnimationFrame(() => { g.style.opacity = 0; })); setTimeout(() => g.remove(), 480); }
+  show(); requestAnimationFrame(() => requestAnimationFrame(() => { g.style.opacity = 0; })); setTimeout(() => g.remove(), 520); }
 function zoom(el, r, T, then) { const p = el.closest('.pic'); if (!p || matchMedia('(prefers-reduced-motion: reduce)').matches) return then();
   const b = p.getBoundingClientRect(), kx = T.w / (b.width * (r.r - r.l)), ky = T.h / (b.height * (r.b - r.t));
   p.style.transformOrigin = '0 0'; p.classList.add('zoom');
