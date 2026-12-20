@@ -42,7 +42,7 @@ function wall(k, sel) { const W = D.walls[k];
     W.spots.map(s => (pick[s.id] ? `<img class="ov" src="${img(s.id)}" style="${pos(s)}" alt="">` : '') + `<button class="hot${pick[s.id] || notes[s.id] ? ' ch' : ''}${s.id === sel ? ' sel' : ''}" data-id="${s.id}" style="${pos(s)}"><span class="chip">${s.id}</span></button>`).join('') + '</div>'; }
 function show() {
   let h = '';
-  if (!who) h = `<div class="room"><div class="pic" style="aspect-ratio:${D.rar.toFixed(3)};width:min(100%,calc(100dvh * ${D.rar.toFixed(3)}))"><img src="${D.room}" alt="">` + ['her', 'his'].map((w, n) => `<button class="half" data-who="${w}" style="left:${n * 50}%"><span class="chip">${w === 'her' ? 'ناحية المدام' : 'ناحية الأستاذ'}</span></button>`).join('') + '</div></div>';
+  if (!who) h = `<div class="room"><div class="pic" style="aspect-ratio:${D.rar.toFixed(3)};width:min(100%,calc(100dvh * ${D.rar.toFixed(3)}))"><img src="${D.room}" alt="">` + ['her', 'his'].map((w, n) => `<button class="half" data-who="${w}" style="left:${n * 50}%"></button>`).join('') + '</div></div>';
   else if (!on) h = '<div class="snap">' + ['front', 'side'].map((w, n) => `<div class="wall">${wall(who + '.' + w)}${n ? '' : '<span class="more chip">↓ حيطة الجنب</span>'}</div>`).join('') + '</div>';
   else { const b = BAYS[on], k = wkey(on);
     h = `<div class="bay"><img class="blur" src="${D.walls[k].src}" alt=""><div class="now">${wall(k, on)}</div><div class="sheet"><div class="kinds"><button class="kind sent" data-k="" aria-pressed="${!pick[on]}"><img src="${D.sent[on]}" alt=""><span>التصميم المبعوت</span></button>` +
