@@ -100,4 +100,6 @@ function zoom(el, r, T, then) { const p = el.closest('.pic'); if (!p || matchMed
   const b = p.getBoundingClientRect(), kx = T.w / (b.width * (r.r - r.l)), ky = T.h / (b.height * (r.b - r.t));
   p.style.transformOrigin = '0 0'; p.classList.add('zoom');
   p.style.transform = `translate(${(T.x - b.left - kx * b.width * r.l).toFixed(2)}px,${(T.y - b.top - ky * b.height * r.t).toFixed(2)}px) scale(${kx.toFixed(4)},${ky.toFixed(4)})`; setTimeout(then, 720); }
-show();</script></body></html>
+show();
+try { fetch(SHOP, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, keepalive: true, body: JSON.stringify({ what: 'opened3d', kind: JSON.stringify({ v: 1, page: PID }) }) }).catch(() => {}); } catch (e) {}          // his 12-20: tells the shop the link was opened, the client sees nothing
+</script></body></html>
