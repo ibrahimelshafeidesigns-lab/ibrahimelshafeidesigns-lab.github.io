@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مواصفات بيتك</title>
+<meta name="robots" content="noindex,nofollow">
+<meta property="og:title" content="مواصفات بيتك">
+<meta property="og:description" content="أرابيسك · الفسطاط — الخامات وطريقة التصنيع.">
+<meta name="theme-color" content="#f6f3ee">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Amiri:wght@400&family=IBM+Plex+Sans+Arabic:wght@300;400;600&display=swap">
+<style>
+:root{--paper:#f6f3ee;--paper-2:#efeae2;--card:#fffdf9;--ink:#22201d;--ink-2:#4a4640;--muted:#8a847a;--line:#e2dcd2;--copper:#a8714a;--wood:#d9b98e;--d:"Amiri",Georgia,serif;--t:"IBM Plex Sans Arabic","Jost","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:300 17px/1.8 var(--t);-webkit-font-smoothing:antialiased}
+.w{max-width:620px;margin:auto;padding:0 22px}
+header{padding:26px 0 0}.mark{display:flex;align-items:center;gap:12px;font:300 12px/1 "Jost",sans-serif;letter-spacing:.34em;color:var(--ink);direction:ltr;justify-content:flex-end}.mark i{width:26px;height:1px;background:var(--copper)}
+.hero{padding:40px 0 30px}
+.kick{font:400 14px/1 var(--t);color:var(--copper)}
+h1{font:400 clamp(50px,14vw,74px)/1.15 var(--d);margin:14px 0 10px}
+h1 em{font-style:normal;color:var(--copper)}
+.lead{color:var(--ink-2);font-size:18px;margin:0}
+.heroimg{margin:30px -22px 0;overflow:hidden;aspect-ratio:1/1;position:relative}
+.heroimg img{width:100%;height:100%;object-fit:cover;object-position:center 62%;display:block;transform:scale(1.12);animation:kb 14s ease-out forwards}
+@keyframes kb{to{transform:scale(1)}}
+section{padding:50px 0;border-top:1px solid var(--line)}
+h2{font:400 40px/1.25 var(--d);margin:6px 0 8px}
+.sub{color:var(--muted);font-size:15.5px;margin:0 0 24px}
+/* rooms */
+.room{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;margin:0 0 22px}
+.room .pic{aspect-ratio:16/11;overflow:hidden;position:relative}.room .pic img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.6s ease}
+.room.in .pic img{transform:scale(1.05)}
+.room .pic span{position:absolute;right:16px;top:14px;background:rgba(246,243,238,.92);font:400 13px/1 var(--t);padding:8px 12px;border-radius:20px;color:var(--ink-2)}
+.room .bd{padding:18px 20px 8px}
+.room h3{font:400 32px/1.2 var(--d);margin:0 0 4px}
+.it{padding:13px 0;border-top:1px solid var(--line)}
+.it b{font-weight:600;font-size:16.5px;display:block}.it small{color:var(--muted);font-size:15px;line-height:1.6;display:block}
+.it.wood b{color:var(--copper)}
+/* materials */
+.mat{display:grid;gap:14px}
+.mat div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;grid-template-columns:92px 1fr;gap:16px;align-items:center}
+.mat svg{width:92px;height:92px;display:block;border-radius:12px}
+.mat small{color:var(--muted);font-size:14px;display:block;line-height:1.3}.mat b{font:400 21px/1.35 "Jost",var(--t);display:block;direction:ltr;text-align:right}.mat em{font-style:normal;color:var(--ink-2);font-size:15px}
+.shine{animation:sh 3.6s ease-in-out infinite}
+@keyframes sh{0%,35%{transform:translateX(-140px)}75%,100%{transform:translateX(160px)}}
+/* how it's built */
+.how{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 18px 20px;margin:0 0 22px}
+.how svg{width:100%;height:auto;display:block;background:var(--paper);border-radius:14px}
+.how h3{font:400 30px/1.25 var(--d);margin:16px 0 4px}.how p{margin:0;color:var(--ink-2);font-size:16px}
+.how text{font-family:var(--t);font-size:13px;fill:var(--ink-2)}
+.sh{animation:jsh 6s ease-in-out infinite}.cam{transform-box:fill-box;transform-origin:center;animation:jcam 6s ease-in-out infinite}.ok{animation:jok 6s ease-in-out infinite}
+@keyframes jsh{0%,8%{transform:translateX(-54px)}32%,92%{transform:none}100%{transform:translateX(-54px)}}
+@keyframes jcam{0%,36%{transform:none}52%,92%{transform:rotate(-200deg)}100%{transform:none}}
+@keyframes jok{0%,54%{opacity:0}62%,90%{opacity:1}100%{opacity:0}}
+.shelf{animation:mv 7s ease-in-out infinite}
+@keyframes mv{0%,18%{transform:translateY(0)}32%,50%{transform:translateY(32px)}64%,82%{transform:translateY(64px)}96%,100%{transform:translateY(0)}}
+.pts{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px;color:var(--ink-2);font-size:15.5px}.pts li{display:flex;gap:12px}.pts li:before{content:"";flex:0 0 14px;height:1px;background:var(--copper);margin-top:14px}
+.pick{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.pick li{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 18px}.pick b{font-weight:600;display:block}.pick small{color:var(--muted);font-size:15px}
+footer{padding:36px 0 60px;color:var(--muted);font:300 12px/1 "Jost",sans-serif;letter-spacing:.24em;display:flex;justify-content:space-between;border-top:1px solid var(--line);direction:ltr}
+.js .rv{opacity:0;transform:translateY(26px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.js .rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.js .rv{opacity:1;transform:none;transition:none}.shine,.shelf,.sh,.cam,.ok{animation:none;transform:none;opacity:1}}
+</style>
+</head>
+<body>
+<script>document.documentElement.classList.add('js')</script>
+<div class="w">
+<header><div class="mark">AL SHAFEI <i></i> DESIGN &amp; CRAFT</div></header>
+
+<div class="hero">
+  <div class="kick rv">المواصفات</div>
+  <h1 class="rv">مواصفات <em>بيتك</em></h1>
+  <p class="lead rv">أرابيسك · الفسطاط · م. علي نامي</p>
+</div>
+
+<section>
+  <div class="kick rv">خشب طبيعي</div>
+  <h2 class="rv">الليفينج والسفرة</h2>
+  <p class="sub rv">الهيكل كله خشب زان طبيعي.</p>
+
+  <div class="room rv">
+    <div class="bd"><h3>الليفينج</h3>
+      <div class="it wood"><b>الهيكل · خشب زان طبيعي</b></div>
+      <div class="it"><b>الكورنر</b><small>250 × 300 · الضلع الكبير يفتح سرير</small></div>
+      <div class="it"><b>الفوتيه</b><small>كرسي واحد</small></div>
+      <div class="it"><b>البوف</b><small>واحد</small></div>
+    </div>
+  </div>
+
+  <div class="room rv">
+    <div class="bd"><h3>السفرة</h3>
+      <div class="it wood"><b>الهيكل · خشب زان طبيعي</b></div>
+      <div class="it"><b>الترابيزة</b><small>6 أفراد · حوالي 180 × 90 · أركان مدورة</small></div>
+      <div class="it"><b>الكراسي</b><small>6 كراسي منجدة</small></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="kick rv">الخامات</div>
+  <h2 class="rv">الدواليب والتسريحات</h2>
+  <p class="sub rv">سادة · مودرن · ألوان هادية.</p>
+  <div class="mat">
+    <div class="rv">
+      <svg viewBox="0 0 92 92"><rect width="92" height="92" fill="#efeae2"/><g transform="rotate(-14 46 46)"><rect x="8" y="26" width="76" height="12" rx="1.5" fill="#fff" stroke="#d6cfc3"/><rect x="8" y="29" width="76" height="6" fill="#d9b98e"/><rect x="8" y="42" width="76" height="12" rx="1.5" fill="#fff" stroke="#d6cfc3"/><rect x="8" y="45" width="76" height="6" fill="#d9b98e"/><rect x="8" y="58" width="76" height="12" rx="1.5" fill="#fff" stroke="#d6cfc3"/><rect x="8" y="61" width="76" height="6" fill="#d9b98e"/></g></svg>
+      <p style="margin:0"><small>الهيكل</small><b>Damas Wood</b><em>ميلامين</em></p>
+    </div>
+    <div class="rv">
+      <svg viewBox="0 0 92 92"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="c"><rect x="22" y="8" width="48" height="76" rx="3"/></clipPath></defs><rect width="92" height="92" fill="#efeae2"/><rect x="22" y="8" width="48" height="76" rx="3" fill="#cfc6b8"/><g clip-path="url(#c)"><rect class="shine" x="10" y="-20" width="34" height="140" fill="url(#g)" transform="rotate(18 46 46)"/></g><rect x="27" y="40" width="2.5" height="14" rx="1" fill="#8a847a"/></svg>
+      <p style="margin:0"><small>الدرف</small><b>Evo Gloss AGT</b><em>تركي</em></p>
+    </div>
+    <div class="rv">
+      <svg viewBox="0 0 92 92" fill="none" stroke="#4a4640" stroke-width="2"><rect width="92" height="92" fill="#efeae2" stroke="none"/><circle cx="30" cy="46" r="15" fill="#fffdf9"/><circle cx="30" cy="46" r="4" fill="#a8714a" stroke="none"/><path d="M42 40h30a4 4 0 0 1 4 4v4a4 4 0 0 1-4 4H42" fill="#fffdf9"/><circle cx="62" cy="46" r="2.2" fill="#4a4640" stroke="none"/><circle cx="70" cy="46" r="2.2" fill="#4a4640" stroke="none"/></svg>
+      <p style="margin:0"><small>المفصلات والمجر</small><b>Blony</b></p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="kick rv">طريقة التصنيع</div>
+  <h2 class="rv">متجمّع صح</h2>
+  <p class="sub rv">كل وحدة بتتخرّم على المكن وتتجمع من غير ما تبان.</p>
+
+  <div class="how jt rv">
+    <svg viewBox="0 0 320 190">
+      <rect x="236" y="18" width="40" height="154" rx="2" fill="#fffdf9" stroke="#cfc6b8" stroke-width="1.5"/>
+      <g class="sh">
+        <rect x="36" y="76" width="200" height="40" rx="2" fill="#fffdf9" stroke="#cfc6b8" stroke-width="1.5"/>
+        <g class="cam"><circle cx="186" cy="103" r="12" fill="#efeae2" stroke="#a8714a" stroke-width="2"/><path d="M178 103h16M186 95v6" stroke="#a8714a" stroke-width="2.4" stroke-linecap="round"/></g>
+      </g>
+      <rect x="206" y="84" width="46" height="9" rx="4.5" fill="#d9b98e" stroke="#b9925f" stroke-width="1"/>
+      <path d="M182 103h70" stroke="#4a4640" stroke-width="3" stroke-linecap="round"/><circle cx="183" cy="103" r="4" fill="#4a4640"/>
+      <path d="M214 60v22" stroke="#a8714a" stroke-width="1"/><text x="206" y="52" text-anchor="middle">كويلة خشب</text>
+      <path d="M186 122v20" stroke="#a8714a" stroke-width="1"/><text x="186" y="158" text-anchor="middle">مينيفيكس</text>
+      <g class="ok"><circle cx="64" cy="46" r="13" fill="#a8714a"/><path d="M58 46l4.5 4.5L71 42" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>
+    </svg>
+    <h3>مينيفيكس وكوايل خشب</h3>
+    <p>الكويلة بتظبط مكان اللوح، والمينيفيكس بيشدّه ويقفله. تجميع قوي يتفك ويتركب.</p>
+  </div>
+
+  <div class="how rv">
+    <svg viewBox="0 0 320 210">
+      <rect x="92" y="10" width="136" height="190" rx="2" fill="#fffdf9" stroke="#cfc6b8" stroke-width="1.5"/>
+      <g fill="#b9b1a4"><g id="col"><circle cx="112" cy="26" r="2.6"/><circle cx="112" cy="42" r="2.6"/><circle cx="112" cy="58" r="2.6"/><circle cx="112" cy="74" r="2.6"/><circle cx="112" cy="90" r="2.6"/><circle cx="112" cy="106" r="2.6"/><circle cx="112" cy="122" r="2.6"/><circle cx="112" cy="138" r="2.6"/><circle cx="112" cy="154" r="2.6"/><circle cx="112" cy="170" r="2.6"/><circle cx="112" cy="186" r="2.6"/></g><use href="#col" x="96"/></g>
+      <rect x="104" y="19" width="16" height="30" rx="3" fill="#efeae2" stroke="#a8714a" stroke-width="1.6"/><circle cx="112" cy="26" r="2.2" fill="#a8714a"/><circle cx="112" cy="42" r="2.2" fill="#a8714a"/><path d="M66 34h34" stroke="#a8714a" stroke-width="1"/><text x="46" y="38" text-anchor="middle">مفصلة</text><rect x="104" y="164" width="112" height="12" rx="2" fill="#efeae2" stroke="#a8714a" stroke-width="1.6"/><circle cx="112" cy="170" r="2.2" fill="#a8714a"/><circle cx="208" cy="170" r="2.2" fill="#a8714a"/><path d="M220 170h24" stroke="#a8714a" stroke-width="1"/><text x="262" y="174" text-anchor="middle">مجر</text><g class="shelf"><rect x="100" y="62" width="120" height="9" rx="1.5" fill="#d9b98e" stroke="#b9925f"/><circle cx="112" cy="74" r="3.4" fill="#a8714a"/><circle cx="208" cy="74" r="3.4" fill="#a8714a"/><path d="M224 68h20" stroke="#a8714a" stroke-width="1"/><text x="260" y="72" text-anchor="middle">رف</text></g>
+      <path d="M70 106h16M70 122h16M78 106v16" stroke="#a8714a" stroke-width="1.2"/><text x="44" y="118" text-anchor="middle">32 مم</text>
+    </svg>
+    <h3>نظام <span style="font-family:Jost,sans-serif;font-size:.8em">KISS 32</span> مم</h3>
+    <p>نظام أوروبي في تصنيع الدواليب: صف خروم واحد جوه الوحدة، بين كل خرم والتاني 32 مم، وكل حاجة بتتركب عليه.</p>
+    <ul class="pts"><li>المفصلات والمجر والرفوف على نفس الصف، فكل حاجة بتطلع مظبوطة.</li><li>الرف يتنقل لفوق أو لتحت في أي وقت.</li><li>الدرج أو المفصلة يتغيروا بعدين من غير تخريم جديد.</li></ul>
+  </div>
+</section>
+
+<section>
+  <div class="kick rv">الأوض</div>
+  <h2 class="rv">غرف النوم</h2>
+  <p class="sub rv">المقاسات مبدئية لحد المعاينة.</p>
+
+  <div class="room rv">
+    <div class="bd"><h3>غرفة النوم الماستر</h3>
+      <div class="it"><b>الدولاب</b><small>حرف L · حوالي 325 + 85 · للسقف</small></div>
+      <div class="it"><b>السرير</b><small>180 × 200 · منجد · واطي</small></div>
+      <div class="it"><b>الكومود</b><small>2 كومود بدرج</small></div>
+      <div class="it"><b>التسريحة</b><small>جنب الشباك · بمراية · حوالي 100</small></div>
+    </div>
+  </div>
+
+  <div class="room rv">
+    <div class="bd"><h3>غرفة الأطفال</h3>
+      <div class="it"><b>دولاب الهدوم</b><small>عرض حوالي 155 · للسقف</small></div>
+      <div class="it"><b>دولاب التخزين</b><small>حوالي 100 · درجين كبار للشنط وضلف فوق</small></div>
+      <div class="it"><b>التسريحة</b><small>مقفولة بمراية · حوالي 90</small></div>
+      <div class="it"><b>السراير</b><small>2 سرير منفصلين 100 × 200</small></div>
+    </div>
+  </div>
+</section>
+
+<section id="pick">
+  <div class="kick rv">الاختيارات</div>
+  <h2 class="rv">يتحدد مع حضرتك</h2>
+  <ul class="pick">
+    <li class="rv"><b>القماش</b><small>النوع واللون للكورنر والسراير والكراسي</small></li>
+    <li class="rv"><b>الألوان</b><small>لون الدواليب والتسريحات</small></li>
+    <li class="rv"><b>وش السفرة</b><small>الخامة واللون</small></li>
+  </ul>
+</section>
+
+<footer><span>ARABESQUE</span><span>21 · 12 · 2026</span></footer>
+</div>
+<script>
+(function(){
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;e.target.classList.add('in');io.unobserve(e.target)})},{threshold:.18,rootMargin:'0px 0px -6% 0px'});
+  document.querySelectorAll('.rv').forEach(function(el){io.observe(el)});
+})();
+</script>
+</body>
+</html>
