@@ -8,7 +8,7 @@
 #mark{position:fixed;left:0;right:0;top:calc(26px + env(safe-area-inset-top));z-index:4;text-align:center;pointer-events:none}#mark b{display:block;font:500 15px Tajawal,sans-serif;color:#a8854a}#mark i{display:block;margin-top:6px;font:normal 500 28px 'El Messiri',serif}
 #reset{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));z-index:5}
 .room{height:100%;display:flex;align-items:center;justify-content:center}.half{position:absolute;top:0;height:100%;width:50%}.half:active{background:#a8854a22}.half::after{content:'';position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:#fff9;border:1.5px solid #fff;box-shadow:0 0 0 0 #fffc,0 2px 10px #0003;animation:tap 1.8s ease-out infinite}.half:nth-of-type(2)::after{animation-delay:.9s}@keyframes tap{0%{transform:scale(.8);box-shadow:0 0 0 0 #fffc,0 2px 10px #0003}70%{transform:scale(1);box-shadow:0 0 0 22px #fff0,0 2px 10px #0003}100%{transform:scale(.8);box-shadow:0 0 0 0 #fff0,0 2px 10px #0003}}#mark u{display:block;margin-top:10px;text-decoration:none;font:500 14px Tajawal,sans-serif;color:#7a7268}.half .chip{position:absolute;left:50%;bottom:10%;transform:translateX(-50%)}
-.snap{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}.snap::-webkit-scrollbar{display:none}.wall{height:100%;scroll-snap-align:start;display:flex;align-items:center;justify-content:center;position:relative}
+.all .chip{animation:go 1.8s ease-out infinite}@keyframes go{0%{box-shadow:0 0 0 0 #a8854a99,0 2px 12px #0000001f}70%,100%{box-shadow:0 0 0 12px #a8854a00,0 2px 12px #0000001f}}.snap{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}.snap::-webkit-scrollbar{display:none}.wall{height:100%;scroll-snap-align:start;display:flex;align-items:center;justify-content:center;position:relative}
 .pic{position:relative;direction:ltr}.pic img{display:block;width:100%;height:100%}.more{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));font-size:13px;padding:9px 14px 7px}
 .hot{position:absolute;border-radius:3px}.hot:active{background:#a8854a2e}.hot .chip{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);width:42px;height:42px;padding:0;border-radius:21px;font:500 22px/40px 'Cormorant Garamond',serif;text-align:center}
 .hot.ch{outline:2px solid #a8854a;outline-offset:-2px}.hot.ch .chip{background:#a8854a;border-color:#a8854a;color:#fffdf9}
@@ -40,18 +40,19 @@ const HANG = { none: 'رفوف', short: 'تعليق قصير', long: 'تعليق
 const BAYS = {"1": ["none", 0, 6], "2": ["double", 0, 0], "3": ["none", 6, 2], "4": ["long", 2, 0], "5": ["none", 0, 4]};      // where + and − start from: the nearest to the sent design
 const $ = id => document.getElementById(id), esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const NOD = ({ merna: [2] })['marwa'] || [], LIM = (id, h) => (D.bl[id] || {})[h] ? D.bl[id][h] : NOD.includes(+id) ? D.lim[h].slice(0, 1) : D.lim[h];          // 30 cm deep corner shelves: no drawers and no hanging
-const pick = {}, notes = {}; let who = null, on = null;
+const pick = {}, notes = {}; let who = null, on = null; const ONE = D.order.length === 1;          // his 12-22: one wall = it opens on all its bays, each one tapped straight away, no zoom
 // Send goes to the shop's client record (the same one the 2D links answer to); his list of what they changed reads it. WhatsApp only if that fails.
 const SHOP = 'https://edith.tail4ca497.ts.net/c/wo60jvab1w0ex2eckmpcswda/answer', PID = 'marwa'; let sentKey = null;
 const own = id => 'b' + id + '_' + pick[id].join('_') in D.opts, img = id => pick[id] ? D.opts[(own(id) ? 'b' + id : D.set[id]) + '_' + pick[id].join('_')] : D.now[id];
 const pos = s => `left:${(s.l * 100).toFixed(2)}%;width:${((s.r - s.l) * 100).toFixed(2)}%;top:${(s.t * 100).toFixed(2)}%;height:${((s.b - s.t) * 100).toFixed(2)}%`;
 const wkey = id => D.order.find(k => D.walls[k].spots.some(x => x.id === id));
 function wall(k, sel) { const W = D.walls[k];
-  return `<div class="pic" data-w="${k}" style="aspect-ratio:${W.ar.toFixed(3)};height:min(100%,calc(${sel ? '100cqw' : '100vw'} / ${W.ar.toFixed(3)}))"><img src="${W.src}" alt="">` +
+  return `<div class="pic" data-w="${k}" style="aspect-ratio:${W.ar.toFixed(3)};height:min(100%,calc(${sel ? '100cqw' : 'min(100vw, 560px)'} / ${W.ar.toFixed(3)}))"><img src="${W.src}" alt="">` +
     W.spots.map(s => (pick[s.id] && pick[s.id].join() !== BAYS[s.id].join() ? `<img class="ov${own(s.id) ? '' : ' std'}" src="${img(s.id)}" style="${pos(own(s.id) && s.o ? s.o : s)}" alt="">` : '') + `<button class="hot${pick[s.id] || notes[s.id] ? ' ch' : ''}${s.id === sel ? ' sel' : ''}" data-id="${s.id}" style="${pos(s)}"><span class="chip">${s.id}</span></button>`).join('') + '</div>'; }
 function show() {
   let h = '';
-  if (!who) h = `<div class="room"><div class="pic" style="aspect-ratio:${D.rar.toFixed(3)};width:min(100%,calc(100dvh * ${D.rar.toFixed(3)}))"><img src="${D.room}" alt="">` + D.order.map(w => `<button class="half" data-who="${w}" style="left:${(D.band[w][0] * 100).toFixed(2)}%;width:${((D.band[w][1] - D.band[w][0]) * 100).toFixed(2)}%"></button>`).join('') + '</div></div>';
+  if (ONE && !on) h = `<div class="room all">${wall(D.order[0])}</div>`;
+  else if (!who && !on) h = `<div class="room"><div class="pic" style="aspect-ratio:${D.rar.toFixed(3)};width:min(100%,calc(100dvh * ${D.rar.toFixed(3)}))"><img src="${D.room}" alt="">` + D.order.map(w => `<button class="half" data-who="${w}" style="left:${(D.band[w][0] * 100).toFixed(2)}%;width:${((D.band[w][1] - D.band[w][0]) * 100).toFixed(2)}%"></button>`).join('') + '</div></div>';
   else if (!on) h = '<div class="snap">' + D.order.map((w, n) => `<div class="wall">${wall(w)}${n < D.order.length - 1 ? '<span class="more chip">↓ باقي الدريسنج</span>' : ''}</div>`).join('') + '</div>';
   else { const k = wkey(on), [hg, nd, ns] = pick[on] || BAYS[on], L = LIM(on, hg), st = (w, n, max, t) => `<div class="step"><button data-st="${w},1"${n >= max ? ' disabled' : ''}>+</button><b>${t} <u>${pick[on] ? n : ''}</u></b><button data-st="${w},-1"${n <= 0 ? ' disabled' : ''}>−</button></div>`;
     h = `<div class="bay"><img class="blur" src="${D.walls[k].src}" alt=""><div class="now">${wall(k, on)}</div><div class="sheet"><div class="seg">` +
@@ -60,17 +61,17 @@ function show() {
       `</div><div class="row"><button class="sent" data-sent="" aria-pressed="${!pick[on]}">التصميم المبعوت</button><input id="say" placeholder="ملاحظة" value="${esc(notes[on] || '')}"><button class="ok" data-go="side">✓</button></div></div></div>`; }
   $('view').innerHTML = h;
   if (who && !on) { const sn = $('view').querySelector('.snap'); sn.scrollTop = D.order.indexOf(lw) * sn.clientHeight; }
-  $('back').hidden = !who;
+  $('back').hidden = !who && !on;
   const n = Object.keys(BAYS).filter(i => pick[i] || notes[i]).length;
-  $('send').hidden = !!who; $('mark').hidden = !!who; $('reset').hidden = !!who || !n; const was = JSON.stringify([pick, notes]) === sentKey; $('send').disabled = was; $('send').textContent = was ? 'وصلنا ✓ شكراً' : n ? `ابعت تعديلاتي (${n})` : 'موافق على التصميم';
+  const inn = !!who || !!on; $('send').hidden = inn; $('mark').hidden = inn; $('reset').hidden = inn || !n; const was = JSON.stringify([pick, notes]) === sentKey; $('send').disabled = was; $('send').textContent = was ? 'وصلنا ✓ شكراً' : n ? `ابعت تعديلاتي (${n})` : 'موافق على التصميم';
 }
 let lw = D.order[0], keep = '';
 document.body.addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return; const d = t.dataset;
   if ($('say')) { const v = $('say').value.trim(); if (v) notes[on] = v; else delete notes[on]; }
   const v = $('view').getBoundingClientRect();
-  if (t.id === 'back' && on) on = null;
-  else if (t.id === 'back') { if (JSON.stringify([pick, notes]) !== keep) { $('ask').hidden = false; return; } who = null; }
-  else if (d.ask) { if (d.ask === 'no') { const [p, n] = JSON.parse(keep); for (const i in BAYS) { delete pick[i]; delete notes[i]; } Object.assign(pick, p); Object.assign(notes, n); } $('ask').hidden = true; who = null; }
+  if (t.id === 'back' && on && !ONE) on = null;
+  else if (t.id === 'back') { if (JSON.stringify([pick, notes]) !== keep) { $('ask').hidden = false; return; } who = on = null; }
+  else if (d.ask) { if (d.ask === 'no') { const [p, n] = JSON.parse(keep); for (const i in BAYS) { delete pick[i]; delete notes[i]; } Object.assign(pick, p); Object.assign(notes, n); } $('ask').hidden = true; who = on = null; }
   else if (d.sure === 'no') { $('sure').hidden = true; return; }
   else if (t.id === 'send' || d.sure) { const L = Object.keys(BAYS).filter(i => pick[i] || notes[i]).map(i => 'رقم ' + i + ': ' + (pick[i] ? HANG[pick[i][0]] + '، أدراج ' + pick[i][1] + '، أرفف ' + pick[i][2] : 'التصميم المبعوت') + (notes[i] ? ' (' + notes[i] + ')' : ''));
     if (!L.length && !d.sure) { $('sure').hidden = false; return; }   // approve asks once more
@@ -87,6 +88,7 @@ document.body.addEventListener('click', e => { const t = e.target.closest('butto
   else if (d.who) { const W = D.walls[d.who], h = Math.min(v.height, v.width / W.ar), w = h * W.ar; lw = d.who;
     return zoom(t, D.zoomto[d.who], { x: v.left + (v.width - w) / 2, y: (v.height - h) / 2, w, h }, () => { who = d.who; keep = JSON.stringify([pick, notes]); swap(); }); }
   else if (d.id) { if (on) { on = +d.id; return show(); }
+    if (ONE) { keep = JSON.stringify([pick, notes]); on = +d.id; return swap(); }
     const k = wkey(+d.id), top = parseFloat(getComputedStyle($('back')).top) - 2, hm = v.height - 2 * top - 238, h = Math.min(hm, v.width / D.walls[k].ar), w = h * D.walls[k].ar; lw = k;
     return zoom(t, { l: 0, t: 0, r: 1, b: 1 }, { x: v.left + (v.width - w) / 2, y: top + (hm - h) / 2, w, h }, () => { on = +d.id; swap(); }); }
   else if (d.h || d.st) { let [h, nd, ns] = pick[on] || BAYS[on]; if (d.h) h = d.h; if (d.st) { const [w, dv] = d.st.split(','); if (w === 'd') nd += +dv; else ns += +dv; }
