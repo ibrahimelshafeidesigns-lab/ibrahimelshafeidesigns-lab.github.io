@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:title" content="اختيارات المطبخ">
+<meta property="og:description" content="Al Shafei · Design &amp; Craft">
+<meta property="og:image" content="https://ibrahimelshafeidesigns-lab.github.io/q/r4n8d2/img/1.jpg">
+<title>اختيارات المطبخ</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500&display=swap">
+<style>
+:root,:root[data-theme]{color-scheme:light;--paper:#f7f5f1;--ink:#1f1d1b;--mute:#6f675e;--line:#ddd5ca;--copper:#96603b}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;touch-action:pan-y}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 "IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+main{max-width:640px;margin:0 auto}
+img{display:block;width:100%;height:auto}
+bdi{direction:ltr;unicode-bidi:isolate}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--copper);outline-offset:3px}
+header{text-align:center;padding:30px 20px 26px}
+.brand{direction:ltr;font:500 22px/1 "Cormorant Garamond",Georgia,serif}
+.brand small{display:block;margin-top:7px;font:400 13px/1 "IBM Plex Sans Arabic",sans-serif;color:var(--copper)}
+h1{font:400 38px/1.25 Amiri,Georgia,serif;margin:30px 0 4px}
+header p{margin:0;color:var(--mute)}
+section{padding-bottom:64px}
+.name{padding:0 20px 18px}
+h2{font:400 32px/1.3 Amiri,Georgia,serif;margin:0}
+.name span{color:var(--copper);font-weight:500}
+.shot{display:block;width:100%}
+.boards{display:grid;gap:12px;padding:18px 20px 24px}
+.boards div{display:flex;gap:12px;align-items:center}
+.boards img{width:64px;height:64px;flex:none;border-radius:4px;border:1px solid var(--line);object-fit:cover}
+.boards b{display:block;font-weight:500;line-height:1.35}
+.boards span{display:block;font-size:15px;line-height:1.4;color:var(--mute)}
+.close{display:grid;gap:8px}
+#compare{background:#1f1d1b;color:#f7f5f1;padding:24px 0 44px}
+#compare h2,#compare p{padding-inline:20px}
+#compare p{margin:0;color:#c9c0b5}
+.pick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px 12px 14px}
+.pick button{min-height:60px;border:1px solid #57504a;border-radius:6px;font-size:15px;line-height:1.35;padding:8px 2px}
+.pick button b{display:block;font-weight:500;font-size:20px}
+.pick button[aria-pressed=true]{background:#f7f5f1;color:#1f1d1b;border-color:#f7f5f1}
+.pick button:focus-visible{outline-color:#e0a57c}
+dialog{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:#141312}
+#pan{position:absolute;inset:0;overflow:hidden;direction:ltr;touch-action:none;cursor:grab}
+#zimg{position:absolute;top:0;left:0;max-width:none;transform-origin:0 0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none;pointer-events:none}
+#zb{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:10px;direction:ltr}
+#zb button{width:54px;height:54px;border-radius:27px;background:#f7f5f1;color:#1f1d1b;font:400 30px/1 "IBM Plex Sans Arabic",sans-serif}
+#shut{position:fixed;top:12px;left:12px;min-width:64px;height:44px;border-radius:22px;background:#f7f5f1;color:#1f1d1b;font-size:16px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand">Al Shafei<small>Design &amp; Craft</small></div>
+  <h1>مطبخكم في 4 اختيارات</h1>
+  <p>دوسوا على أي صورة، وكبّروا وصغّروا بصباعين</p>
+</header>
+<div id="options"></div>
+<div id="compare">
+  <h2>قارنوا بينهم</h2>
+  <p>نفس الزاوية، دوسوا على الرقم</p>
+  <div class="pick" id="pick"></div>
+  <button class="shot" id="cmpShot"><img id="cmp" width="1200" height="1500" alt="" src="img/1a.jpg"></button>
+</div>
+</main>
+<dialog id="zoom" aria-label="صورة مكبرة"><div id="pan"><img id="zimg" alt="" draggable="false"></div><div id="zb"><button id="zout" aria-label="صغّر">−</button><button id="zin" aria-label="كبّر">+</button></div><button id="shut">اقفل</button></dialog>
+<script>{
+const W={p6008:'<bdi>6008</bdi> مط',k086:'خشب <bdi>K086</bdi>',k107:'خشب <bdi>K107</bdi>'};
+const O=[
+ {t:'خشب <bdi>K107</bdi> تحت',s:'<bdi>K107</bdi> تحت',b:[['k107','الوحدات السفلية والبار والعمود، وجوه الإزاز'],['p6008','الوحدات العلوية']]},
+ {t:'<bdi>6008</bdi> في كل المطبخ',s:'<bdi>6008</bdi>',b:[['p6008','الوحدات العلوية والسفلية والبار'],['k086','جوه الوحدة الإزاز']]},
+ {t:'خشب <bdi>K086</bdi> فوق',s:'<bdi>K086</bdi> فوق',b:[['k086','الوحدات العلوية، وجوه الوحدة الإزاز'],['p6008','الوحدات السفلية والبار']]},
+ {t:'خشب <bdi>K107</bdi> فوق',s:'<bdi>K107</bdi> فوق',b:[['k107','الوحدات العلوية، وجوه الوحدة الإزاز'],['p6008','الوحدات السفلية والبار']]}];
+const $=i=>document.getElementById(i), plain=h=>h.replace(/<[^>]+>/g,'');
+const shot=(f,w,h,a,l)=>`<button class="shot" data-z="${f}"><img src="img/${f}.jpg" width="${w}" height="${h}" alt="${a}"${l?' loading="lazy"':''}></button>`;
+$('options').innerHTML=O.map((o,i)=>{const n=i+1,a=`الاختيار ${n}، ${plain(o.t)}`;
+ return `<section id="option-${n}"><div class="name"><span>الاختيار ${n}</span><h2>${o.t}</h2></div>${shot(n,2000,1598,a,i)}
+ <div class="boards">${o.b.map(([k,p])=>`<div><img src="img/${k}.jpg" alt=""><p style="margin:0"><b>${W[k]}</b><span>${p}</span></p></div>`).join('')}</div>
+ <div class="close">${shot(n+'a',1200,1500,a+'، من قريب عند الحوض',1)}${shot(n+'b',1200,1500,a+'، من قريب عند البار',1)}</div></section>`}).join('');
+$('pick').innerHTML=O.map((o,i)=>`<button id="pick-${i+1}" data-n="${i+1}" aria-pressed="${!i}"><b>${i+1}</b>${o.s}</button>`).join('');
+let cur=1;
+$('pick').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.n;$('cmp').src=`img/${cur}a.jpg`;
+ for(const x of $('pick').children)x.setAttribute('aria-pressed',x===b)};
+const z=$('zoom'),pan=$('pan'),im=$('zimg'),MAX=6;
+let W0=1,H0=1,k=1,x=0,y=0,pts=new Map(),last=null,moved=0,tapT=0;
+const keep=(v,size,box)=>size<=box?(box-size)/2:Math.min(0,Math.max(box-size,v));
+const draw=()=>{x=keep(x,W0*k,pan.clientWidth);y=keep(y,H0*k,pan.clientHeight);im.style.transform=`translate(${x}px,${y}px) scale(${k})`};
+const zoom=(to,cx,cy)=>{to=Math.min(MAX,Math.max(1,to));x=cx-(cx-x)*to/k;y=cy-(cy-y)*to/k;k=to;draw()};
+const fit=()=>{const r=im.naturalWidth/im.naturalHeight||1,w=pan.clientWidth,h=pan.clientHeight;W0=Math.min(w,h*r);H0=W0/r;im.style.width=W0+'px';im.style.height=H0+'px'};
+const mid=()=>[pan.clientWidth/2,pan.clientHeight/2];
+const at=e=>{const r=e.target.getBoundingClientRect();return e.clientX?[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]:[.5,.5]};
+let ready=0,g=null;
+const show=async(f,p,whole)=>{ready=0;im.src=`img/${f}.jpg`;z.showModal();history.pushState({zoom:1},'');try{await im.decode()}catch{}
+ fit();k=whole?1:Math.min(3,Math.max(1.6,pan.clientHeight/H0));ready=1;x=pan.clientWidth/2-p[0]*W0*k;y=pan.clientHeight/2-p[1]*H0*k;draw();
+ const big=new Image();big.src=`img/${f}z.jpg`;try{await big.decode();if(z.open&&im.src.endsWith(`/${f}.jpg`))im.src=big.src}catch{}};
+document.querySelector('main').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(b)show(b.dataset.z,at(e))});
+$('cmpShot').onclick=e=>show(cur+'a',at(e));
+const main=document.querySelector('main'),dist=t=>({d:Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY)||1,x:(t[0].clientX+t[1].clientX)/2,y:(t[0].clientY+t[1].clientY)/2});
+main.addEventListener('touchstart',e=>{if(e.touches.length!==2||z.open)return;const b=e.target.closest('.shot');if(!b)return;if(e.cancelable)e.preventDefault();g=dist(e.touches);show(b.dataset.z||cur+'a',[.5,.5],1)},{passive:false});
+main.addEventListener('touchmove',e=>{if(!g||e.touches.length!==2)return;if(e.cancelable)e.preventDefault();if(!ready)return;const n=dist(e.touches);x+=n.x-g.x;y+=n.y-g.y;zoom(k*n.d/g.d,n.x,n.y);g=n},{passive:false});
+for(const t of['touchend','touchcancel'])main.addEventListener(t,e=>{if(e.touches.length<2)g=null});
+document.addEventListener('gesturestart',e=>e.preventDefault());
+const two=()=>{const[a,b]=[...pts.values()];return b?{d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,x:(a[0]+b[0])/2,y:(a[1]+b[1])/2}:{d:0,x:a[0],y:a[1]}};
+pan.onpointerdown=e=>{if(!pts.size)moved=0;else moved=99;pts.set(e.pointerId,[e.clientX,e.clientY]);try{pan.setPointerCapture(e.pointerId)}catch{}last=pts.size<3?two():last};
+pan.onpointermove=e=>{if(!pts.has(e.pointerId)||pts.size>2)return;pts.set(e.pointerId,[e.clientX,e.clientY]);const n=two();
+ moved+=Math.hypot(n.x-last.x,n.y-last.y);x+=n.x-last.x;y+=n.y-last.y;if(n.d&&last.d)zoom(k*n.d/last.d,n.x,n.y);else draw();last=n};
+pan.onpointerup=pan.onpointercancel=e=>{if(!pts.delete(e.pointerId))return;if(pts.size){last=two();return}
+ if(e.type==='pointerup'&&moved<10){if(e.timeStamp-tapT<320){zoom(k>1.05?1:2.6,e.clientX,e.clientY);tapT=0}else tapT=e.timeStamp}};
+pan.onwheel=e=>{e.preventDefault();zoom(k*Math.exp(-e.deltaY/400),e.clientX,e.clientY)};
+$('zin').onclick=()=>zoom(k*1.5,...mid());$('zout').onclick=()=>zoom(k/1.5,...mid());
+addEventListener('resize',()=>{if(z.open){fit();draw()}});
+const shut=()=>{if(history.state&&history.state.zoom)history.back();else z.close()};
+$('shut').onclick=shut;z.oncancel=e=>{e.preventDefault();shut()};
+addEventListener('popstate',()=>{pts.clear();if(z.open)z.close()});
+}</script>
+</body>
+</html>
