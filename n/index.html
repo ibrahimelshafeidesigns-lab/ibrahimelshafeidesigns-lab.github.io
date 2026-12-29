@@ -2,7 +2,28 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>Al Shafei · Your dressing</title></head>
 <body style="background:#f6f3ee;color:#221f1b;font:16px system-ui;text-align:center;padding:40px 20px">
-<p id="m">Opening…</p>
+<!--opening--><div id="op" role="status" aria-label="Al Shafei"><style>
+#op{position:fixed;inset:0;z-index:99999;display:grid;place-content:center;justify-items:center;background:#f7f5f1;color:#221f1c;direction:ltr;text-align:center;transition:opacity .5s,background-color .5s;padding:24px;font:17px/1.5 system-ui,"Segoe UI",sans-serif;letter-spacing:normal}
+#op svg{width:84px;height:auto;display:block;overflow:visible;transition:transform .5s cubic-bezier(.5,0,.2,1)}
+#op .d{fill:none;stroke:currentColor;stroke-width:64;stroke-dasharray:1 1.02;stroke-dashoffset:1.01;animation:opd .6s var(--d) cubic-bezier(.6,0,.25,1) forwards}
+#op .b{animation:opb .5s calc(.4s - var(--o,0s)) both}
+#op b{display:block;font:500 11px/1 "Jost",system-ui,sans-serif;letter-spacing:.34em;margin:22px -.34em 0 0}
+#op s{display:block;width:84px;height:1px;margin-top:16px;background:#22201d1f;overflow:hidden;border-radius:2px}#op s i{display:block;height:100%;background:#b87a4e;transform:scaleX(0);transform-origin:0 0;transition:transform .35s ease-out}
+#op p{margin:22px 0 0;max-width:21em}#op p span{display:block}#op p span+span{margin-top:10px;font-size:15px;opacity:.7}#op.again>*{animation:opb .25s .35s both}
+@media(min-width:800px){#op svg,#op s{width:112px}}
+#op p:empty{display:none}#op.no s{display:none}
+#op svg,#op b,#op s{transition:opacity .18s,transform .5s cubic-bezier(.5,0,.2,1)}#op.bye>*{opacity:0}#op.bye{opacity:0;pointer-events:none;transition-delay:.12s}
+@keyframes opd{to{stroke-dashoffset:0}}@keyframes opb{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){#op .d{animation:none;stroke-dashoffset:0}#op .b{animation:none}#op svg{transition:none}}
+</style><svg viewBox="289 315 1313 1355" aria-hidden="true"><clipPath id="opk"><path d="M582 300H1700V1700H289V690H582Z"/></clipPath><g id="opg"></g></svg><b>AL SHAFEI</b><s><i></i></s><p></p></div><script>
+/* The opening screen of every client link (Ibrahim 2026-12-29): the logo draws itself, small and quick ("keep it down", same day), the thin line shows the real progress. Master: Assets\Brand\Client\opening.html, put in by opening.py */
+window.opening=(()=>{const o=document.getElementById("op"),g=document.getElementById("opg"),bar=o.querySelector("s i"),P=["M321 850V1634H1602","M469 690V1484H1477L870 394L560 943","M614 1337V1158L872 690L1230 1337Z"];
+let t0=Date.now(),seen=0;try{seen=localStorage.getItem("opSeen");if(seen)o.classList.add("again");const k=+sessionStorage.getItem("op0");if(k&&t0-k<9000)t0=k;else sessionStorage.setItem("op0",t0)}catch(e){}
+const gone=(Date.now()-t0)/1000;o.style.setProperty("--o",gone+"s");g.innerHTML=["d"].map(c=>P.map((d,i)=>`<path class="${c}" pathLength="1" d="${d}" style="--d:${(i*.06-gone).toFixed(2)}s"${i===1?' clip-path="url(#opk)"':""}/>`).join("")).join("")+'<path class="b" fill="currentColor" d="M757 1156H1005L1042 1221H720Z"/>';
+let at=0,end=0;const to=v=>{at=Math.max(at,Math.min(1,v));bar.style.transform=`scaleX(${at})`};const creep=setInterval(()=>to(at+(.9-at)*.05),250);
+return{to,say(t){clearInterval(creep);o.classList.add("no");o.classList.remove("again");const p=o.querySelector("p"),ar=/not working/.test(t)?"اللينك ده مش شغال. كلّمنا نبعت لحضرتك لينك جديد.":/did not open|check the internet/i.test(t)?"اللينك مفتحش. ممكن تتأكد من النت وتجرب تاني.":"";p.textContent="";for(const [x,d] of [[ar,"rtl"],[t,"ltr"]])if(x){const e=document.createElement("span");e.dir=d;e.lang=d=="rtl"?"ar":"en";e.textContent=x;p.append(e)}},
+done(go,colour){if(end)return;end=1;clearInterval(creep);to(1);const left=seen?0:Math.max(0,750-(Date.now()-t0));setTimeout(()=>{try{sessionStorage.removeItem("op0");localStorage.setItem("opSeen",1)}catch(e){}if(colour)o.style.backgroundColor=colour;if(go){setTimeout(go,colour?(seen?120:400):0);return}o.classList.add("bye");setTimeout(()=>o.remove(),550)},left)}}})();
+</script><!--/opening-->
 <script>
 (async()=>{
   try{
@@ -10,10 +31,10 @@
     const sha=s=>crypto.subtle.digest('SHA-256',t.encode(s));
     const id=[...new Uint8Array(await sha('id:'+code))].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,20);
     const r=await fetch(id+'.bin',{cache:'no-cache'}); if(!r.ok)throw 0;
-    const b=await r.arrayBuffer();
+    const b=await (async()=>{const n=+r.headers.get('Content-Length'),q=r.body&&r.body.getReader();if(!q||!n)return r.arrayBuffer();const a=[];let g=0;for(;;){const {done,value}=await q.read();if(done)break;a.push(value);g+=value.length;opening.to(.12+.8*g/n)}return new Blob(a).arrayBuffer()})();
     const key=await crypto.subtle.importKey('raw',await sha('key:'+code),'AES-GCM',false,['decrypt']);
-    const page=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12));
-    document.open();document.write(new TextDecoder().decode(page));document.close();
-  }catch(e){document.getElementById('m').textContent='This link did not open. Check your internet and try again.'}
+    const page=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12)));
+    const c=(page.match(/<meta name="theme-color" content="(#[0-9a-f]{3,8})"/i)||[])[1];opening.done(()=>{document.open();document.write(page);document.close()},c);
+  }catch(e){opening.say('This link did not open. Check your internet and try again.')}
 })();
 </script></body></html>
